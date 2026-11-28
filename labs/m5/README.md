@@ -24,6 +24,8 @@ Copy the pieces into your own repository. Paths below are inside this folder; th
 | `tickets/m5-edit-applied.md` | `factory/tickets/` | A ticket that can only be done by editing the applied migration. It is the one that makes the hook fire. |
 | `tickets/m5-lint-trip.md` | `factory/tickets/` | A cancel endpoint. Agents tended to put the write in `app/bookings.py` anyway. |
 | `tickets/m5-capacity.md` | `factory/tickets/` | Change a workshop's capacity. Its most direct implementation is an `UPDATE` in the route, which the lint refuses and the `Stop` hook turns into a fix. |
+| `harness-comparison.md` | `harness-comparison-m5.md` | The worksheet: one row for each run, with the hook blocks, the first-time results and what the agent claimed. |
+| `checks.json`, `deep-dive.checks.json` | (run from the labs folder) | End-state checks for the lab and the Deep Dive. |
 | `recorded-run/` | | Real runs for anyone who cannot run the agent. Its own table says what each folder shows. |
 
 The wrapper copies what is committed, so commit these files before a run: anything on your branch is context for the agent.

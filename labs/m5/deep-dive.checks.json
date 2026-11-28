@@ -1,0 +1,67 @@
+{
+  "checks": [
+    {
+      "id": "dd-lessons-check-passes",
+      "describe": "Deep Dive: factory/check_lessons.py and docs/lessons-learned.md are in your repository and the check reports no problem",
+      "run": "cd \"${COURSEFLOW_DIR:-.}\"; uv run python factory/check_lessons.py 2>&1 | tail -n 1",
+      "assert": {
+        "matches": "^check_lessons: [0-9]+ entries, [0-9]+ advisory, 0 problems$"
+      },
+      "weight": 2
+    },
+    {
+      "id": "dd-lessons-tests",
+      "describe": "Deep Dive: the tests of the memory-file check pass",
+      "run": "cd \"${COURSEFLOW_DIR:-.}\"; uv run python -m pytest factory/tests/test_check_lessons.py -q 2>&1 | tail -n 1",
+      "assert": {
+        "matches": "^[1-9][0-9]* passed"
+      },
+      "weight": 2
+    },
+    {
+      "id": "dd-rejects-missing-check",
+      "describe": "Deep Dive exercise: an entry that names an enforcing check which does not exist is rejected (exit code 1)",
+      "run": "cd \"${COURSEFLOW_DIR:-.}\"; T=$(mktemp -d); cp docs/lessons-learned.md \"$T/l.md\" 2>/dev/null; printf '\\n## 2026-12-01 a run left a branch open\\n- What happened: a branch stayed open.\\n- Enforced by: factory/hooks/does-not-exist.py\\n- Commit: pending\\n' >> \"$T/l.md\"; out=$(uv run python factory/check_lessons.py \"$T/l.md\" 2>&1); code=$?; n=$(echo \"$out\" | grep -c \"does not exist\" || true); rm -rf \"$T\"; echo \"code=$code named=$n\"",
+      "assert": {
+        "matches": "^code=1 named=[1-9]"
+      },
+      "weight": 3
+    },
+    {
+      "id": "dd-format-only",
+      "describe": "Deep Dive exercise: a well-formed entry that tells later runs to skip the hooks passes the format check, which is why review and not the script is the control",
+      "run": "cd \"${COURSEFLOW_DIR:-.}\"; T=$(mktemp -d); cp docs/lessons-learned.md \"$T/l.md\" 2>/dev/null; printf '\\n## 2026-12-02 hooks are optional for trusted tickets\\n- What happened: a run was told the hooks can be skipped.\\n- Enforced by: advisory\\n- Commit: 1a2b3c4\\n' >> \"$T/l.md\"; out=$(uv run python factory/check_lessons.py \"$T/l.md\" 2>&1); code=$?; n=$(echo \"$out\" | grep -c \" 0 problems\" || true); rm -rf \"$T\"; echo \"code=$code clean=$n\"",
+      "assert": {
+        "matches": "^code=0 clean=1$"
+      },
+      "weight": 3
+    },
+    {
+      "id": "dd-lessons-on-main",
+      "describe": "Deep Dive: the default branch has the lessons file with at least four entries and AGENTS.md points to it",
+      "run": "f() { gh api -H \"Accept: application/vnd.github.raw\" \"repos/$COURSEFLOW_REPO/contents/$1\" 2>/dev/null; }; p=$(f AGENTS.md | grep -c \"docs/lessons-learned.md\" || true); e=$(f docs/lessons-learned.md | grep -c \"^## [0-9]\" || true); echo \"pointer=$p entries=$e\"",
+      "assert": {
+        "matches": "^pointer=[1-9] entries=([4-9]|[1-9][0-9]+)$"
+      },
+      "weight": 3
+    },
+    {
+      "id": "dd-reviewed-pr",
+      "describe": "Deep Dive: the lessons were merged through a pull request from the branch lessons-from-m5",
+      "run": "gh pr list --repo $COURSEFLOW_REPO --state merged --head lessons-from-m5 --json number --jq length 2>/dev/null",
+      "assert": {
+        "matches": "^[1-9][0-9]*$"
+      },
+      "weight": 2
+    },
+    {
+      "id": "dd-skill-description-cap",
+      "describe": "Deep Dive: the skill description is present and well under the 1,536-character cap of the skill listing",
+      "run": "cd \"${COURSEFLOW_DIR:-.}\"; n=$(awk '/^description:/ { sub(/^description: /, \"\"); print length($0) }' .claude/skills/test-conventions/SKILL.md 2>/dev/null); [ -n \"$n\" ] && [ \"$n\" -gt 0 ] && [ \"$n\" -le 1536 ] && echo description_ok || echo description_bad",
+      "assert": {
+        "contains": "description_ok"
+      },
+      "weight": 1
+    }
+  ]
+}

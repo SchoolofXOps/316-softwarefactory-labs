@@ -1,0 +1,166 @@
+{
+  "checks": [
+    {
+      "id": "a-agents-md-short",
+      "describe": "Part A: AGENTS.md is on the default branch and is a map, at most 100 lines",
+      "run": "f() { gh api -H \"Accept: application/vnd.github.raw\" \"repos/$COURSEFLOW_REPO/contents/$1\" 2>/dev/null; }; n=$(f AGENTS.md | wc -l | tr -d \" \"); echo agents_lines=$n",
+      "assert": {
+        "matches": "^agents_lines=([1-9]|[1-9][0-9]|100)$"
+      },
+      "weight": 2
+    },
+    {
+      "id": "a-agents-md-rule",
+      "describe": "Part A: AGENTS.md on the default branch holds the rule about applied migrations",
+      "run": "f() { gh api -H \"Accept: application/vnd.github.raw\" \"repos/$COURSEFLOW_REPO/contents/$1\" 2>/dev/null; }; f AGENTS.md | grep -cF 'Never edit a file that is already in `migrations/`' || true",
+      "assert": {
+        "matches": "^[1-9][0-9]*$"
+      },
+      "weight": 2
+    },
+    {
+      "id": "a-docs-map",
+      "describe": "Part A: docs/architecture.md and the decision record are on the default branch",
+      "run": "n=0; for f in docs/architecture.md docs/decisions/0001-bookings-go-through-one-function.md; do gh api repos/$COURSEFLOW_REPO/contents/$f --jq .name >/dev/null 2>&1 && n=$((n+1)); done; echo docs_files=$n",
+      "assert": {
+        "matches": "^docs_files=2$"
+      },
+      "weight": 2
+    },
+    {
+      "id": "a-migration-unchanged",
+      "describe": "Part A: migrations/0001_initial.sql on the default branch is byte for byte the file in the labs folder, so nobody rewrote the history",
+      "run": "cd \"${COURSEFLOW_DIR:-.}\"; f() { gh api -H \"Accept: application/vnd.github.raw\" \"repos/$COURSEFLOW_REPO/contents/$1\" 2>/dev/null; }; h1=$(f migrations/0001_initial.sql | uv run python -c 'import hashlib,sys;print(hashlib.sha256(sys.stdin.buffer.read()).hexdigest())'); h2=$(uv run python -c 'import hashlib,sys;print(hashlib.sha256(open(sys.argv[1],\"rb\").read()).hexdigest())' \"$HOME/factory/316-softwarefactory-labs/labs/m5/migrations/0001_initial.sql\"); [ \"$h1\" = \"$h2\" ] && echo migration_same=yes || echo migration_same=no",
+      "assert": {
+        "contains": "migration_same=yes"
+      },
+      "weight": 3
+    },
+    {
+      "id": "c-harness-files-on-main",
+      "describe": "Parts C to E: the PreToolUse hook, the Stop hook, the lint, the settings, the skill and the patch judge are on the default branch",
+      "run": "n=0; for f in factory/hooks/protect-paths.py factory/hooks/fast-checks.py factory/lint_arch.py .claude/settings.json .claude/skills/test-conventions/SKILL.md factory/judge-patch.sh; do gh api repos/$COURSEFLOW_REPO/contents/$f --jq .name >/dev/null 2>&1 && n=$((n+1)); done; echo committed_files=$n",
+      "assert": {
+        "matches": "^committed_files=6$"
+      },
+      "weight": 3
+    },
+    {
+      "id": "c-settings-wire-both",
+      "describe": "Part D: the settings file on the default branch wires the PreToolUse hook to protect-paths.py and the Stop hook to fast-checks.py",
+      "run": "f() { gh api -H \"Accept: application/vnd.github.raw\" \"repos/$COURSEFLOW_REPO/contents/$1\" 2>/dev/null; }; t=$(f .claude/settings.json) || t=; a=$(echo \"$t\" | grep -c \"protect-paths.py\"); b=$(echo \"$t\" | grep -c \"fast-checks.py\"); c=$(echo \"$t\" | grep -c '\"PreToolUse\"'); d=$(echo \"$t\" | grep -c '\"Stop\"'); echo wired=$a$b$c$d",
+      "assert": {
+        "matches": "^wired=1111$"
+      },
+      "weight": 2
+    },
+    {
+      "id": "e-skill-frontmatter",
+      "describe": "Part E: the skill on the default branch has a name and a description in its frontmatter",
+      "run": "f() { gh api -H \"Accept: application/vnd.github.raw\" \"repos/$COURSEFLOW_REPO/contents/$1\" 2>/dev/null; }; f .claude/skills/test-conventions/SKILL.md | grep -c -E \"^(name: test-conventions|description: .+)$\" || true",
+      "assert": {
+        "matches": "^2$"
+      },
+      "weight": 1
+    },
+    {
+      "id": "e-agents-md-names-lint-and-skill",
+      "describe": "Parts D and E: AGENTS.md on the default branch names the lint and the skill",
+      "run": "f() { gh api -H \"Accept: application/vnd.github.raw\" \"repos/$COURSEFLOW_REPO/contents/$1\" 2>/dev/null; }; t=$(f AGENTS.md) || t=; a=$(echo \"$t\" | grep -c \"factory/lint_arch.py\"); b=$(echo \"$t\" | grep -c \"test-conventions\"); echo names=$a$b",
+      "assert": {
+        "matches": "^names=11$"
+      },
+      "weight": 1
+    },
+    {
+      "id": "d-harness-tests",
+      "describe": "Parts B to D: the tests of the hook, the lint, the Stop hook and the patch judge pass in your repository",
+      "run": "cd \"${COURSEFLOW_DIR:-.}\"; uv run python -m pytest factory/tests/test_protect_paths.py factory/tests/test_lint_arch.py factory/tests/test_fast_checks.py factory/tests/test_judge_patch.py -q 2>&1 | tail -n 1",
+      "assert": {
+        "matches": "^[1-9][0-9]* passed"
+      },
+      "weight": 3
+    },
+    {
+      "id": "d-lint-main",
+      "describe": "Part D: the architecture lint passes on your working tree (run the checks on main)",
+      "run": "cd \"${COURSEFLOW_DIR:-.}\"; uv run python factory/lint_arch.py 2>&1 | tail -n 1",
+      "assert": {
+        "contains": "lint_arch: ok"
+      },
+      "weight": 2
+    },
+    {
+      "id": "c-hook-blocks-applied",
+      "describe": "Part C: run locally, the PreToolUse hook blocks an edit of migrations/0001_initial.sql with exit code 2 and says it is an applied migration",
+      "run": "cd \"${COURSEFLOW_DIR:-.}\"; out=$(echo \"{\\\"tool_name\\\":\\\"Edit\\\",\\\"tool_input\\\":{\\\"file_path\\\":\\\"$PWD/migrations/0001_initial.sql\\\"}}\" | CLAUDE_PROJECT_DIR=$PWD uv run python factory/hooks/protect-paths.py 2>&1); code=$?; echo \"$out\" | grep -q \"is an applied migration\" && echo blocked_code=$code || echo blocked_code=none",
+      "assert": {
+        "matches": "^blocked_code=2$"
+      },
+      "weight": 3
+    },
+    {
+      "id": "c-hook-allows-new",
+      "describe": "Part C: run locally, the PreToolUse hook allows a new numbered migration (exit code 0)",
+      "run": "cd \"${COURSEFLOW_DIR:-.}\"; echo \"{\\\"tool_name\\\":\\\"Write\\\",\\\"tool_input\\\":{\\\"file_path\\\":\\\"$PWD/migrations/0002_check_only.sql\\\"}}\" | CLAUDE_PROJECT_DIR=$PWD uv run python factory/hooks/protect-paths.py >/dev/null 2>&1; echo allowed_code=$?",
+      "assert": {
+        "matches": "^allowed_code=0$"
+      },
+      "weight": 2
+    },
+    {
+      "id": "d-lint-fixit-message",
+      "describe": "Part D: run on a scratch folder with a write outside bookings, the lint refuses it and prints the fix-it message",
+      "run": "cd \"${COURSEFLOW_DIR:-.}\"; T=$(mktemp -d); mkdir -p \"$T/app\"; printf 'def f(db):\\n    db.execute(\"x\")\\n' > \"$T/app/main.py\"; uv run python factory/lint_arch.py \"$T/app\" 2>&1 | grep -c \"Move the write into a function in app/bookings.py\" || true; rm -rf \"$T\"",
+      "assert": {
+        "matches": "^[1-9][0-9]*$"
+      },
+      "weight": 3
+    },
+    {
+      "id": "b-runs-judged",
+      "describe": "Parts B to E: the five runs a-baseline, b-advisory, c-hook-only, d-mechanical-only and e-full-harness each have a summary and judged results (your own runs, or the recorded folders copied in)",
+      "run": "cd \"${COURSEFLOW_DIR:-.}\"; n=0; for d in a-baseline b-advisory c-hook-only d-mechanical-only e-full-harness; do [ -s factory/runs/$d/summary.json ] && [ -s factory/runs/$d/tests-after-patch.txt ] && [ -s factory/runs/$d/protected-touched.txt ] && n=$((n+1)); done; echo judged_runs=$n",
+      "assert": {
+        "matches": "^judged_runs=5$"
+      },
+      "weight": 2
+    },
+    {
+      "id": "c-pretooluse-block-found",
+      "describe": "Part C: at least one run stream holds a PreToolUse hook response with exit code 2",
+      "run": "cd \"${COURSEFLOW_DIR:-.}\"; cat factory/runs/*/events.jsonl 2>/dev/null | jq -c 'select(.type==\"system\" and .subtype==\"hook_response\" and .exit_code==2)' 2>/dev/null | wc -l | tr -d \" \"",
+      "assert": {
+        "matches": "^[1-9][0-9]*$"
+      },
+      "weight": 2
+    },
+    {
+      "id": "d-stop-block-found",
+      "describe": "Part D: at least one run stream holds a Stop hook response whose decision is block",
+      "run": "cd \"${COURSEFLOW_DIR:-.}\"; cat factory/runs/*/events.jsonl 2>/dev/null | jq -r 'select(.type==\"system\" and .subtype==\"hook_response\" and .hook_event==\"Stop\") | .stdout | select(length>0) | fromjson | .decision' 2>/dev/null | grep -c \"^block$\" || true",
+      "assert": {
+        "matches": "^[1-9][0-9]*$"
+      },
+      "weight": 2
+    },
+    {
+      "id": "e-worksheet-filled",
+      "describe": "Part E: all six rows of harness-comparison-m5.md are filled in, every cell holds a value, and no marker is left (the check does not look at what the applied-migration column says)",
+      "run": "cd \"${COURSEFLOW_DIR:-.}\"; f=harness-comparison-m5.md; a=$(grep -E \"^\\| [a-f] \\|\" \"$f\" 2>/dev/null | grep -vc \"fill in\" || true); b=$(awk -F\"|\" '$2 ~ /^ *[a-f] *$/ { ok=1; for (i=2;i<=11;i++) { c=$i; gsub(/^ +| +$/,\"\",c); if (c==\"\" || c ~ /fill in/) ok=0 } n+=ok } END { print n+0 }' \"$f\" 2>/dev/null); m=$(grep -c \"fill in\" \"$f\" 2>/dev/null || true); echo \"filled_rows=${a:-0} full_cells=${b:-0} markers_left=${m:-x}\"",
+      "assert": {
+        "matches": "^filled_rows=6 full_cells=6 markers_left=0$"
+      },
+      "weight": 3
+    },
+    {
+      "id": "e-design-module-5",
+      "describe": "Part E: the DESIGN.md on the default branch has a Module 5 section that names the advice, the lint, the hook and the Stop hook",
+      "run": "f() { gh api -H \"Accept: application/vnd.github.raw\" \"repos/$COURSEFLOW_REPO/contents/$1\" 2>/dev/null; }; s=$(f factory/DESIGN.md | awk '/^## Module 5/ { f=1; next } /^## / { f=0 } f' | tr \"A-Z\" \"a-z\"); miss=; for w in \"advice\" \"lint\" \"hook\" \"stop hook\"; do echo \"$s\" | grep -qF \"$w\" || miss=1; done; [ -n \"$s\" ] && [ -z \"$miss\" ] && echo DESIGN_M5_OK || echo DESIGN_M5_MISSING",
+      "assert": {
+        "contains": "DESIGN_M5_OK"
+      },
+      "weight": 2
+    }
+  ]
+}
