@@ -1,0 +1,4 @@
+$ git log origin/factory/issue-7 --oneline -n 3
+696eec6 Implement issue #7
+18f1af3 Quote the run name so the issue number is not read as a YAML comment
+6752f00 Add a concurrency group and a guard job to demo-implementer

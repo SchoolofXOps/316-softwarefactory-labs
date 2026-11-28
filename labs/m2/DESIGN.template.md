@@ -2,7 +2,8 @@
 
 Copy this file into your `courseflow-factory` repository as `factory/DESIGN.md`, then replace every
 fill-in marker (the words in angle brackets) with your own words. One short sentence per item is
-enough. The lab check looks for leftover markers, so do not leave any behind.
+enough. The lab checks look for leftover markers and for a real product name in each of the six slot rows,
+so do not leave either behind.
 
 Use the course words and only those: task, trigger, run, runner, ticket tracker, ticket source,
 git host, orchestrator, observability platform.

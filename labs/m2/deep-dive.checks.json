@@ -11,8 +11,8 @@
     },
     {
       "id": "dd-scorecard-verdict",
-      "describe": "the scorecard states a verdict for the implementer task of at least ten characters",
-      "run": "f=\"${COURSEFLOW_DIR:-.}/runner-scorecard-m2.md\"; grep -E '^- The option I would use' \"$f\" 2>/dev/null | grep -cE ': .{10,}'",
+      "describe": "the scorecard verdict line names one of the two options scored (the CI runner or the microVM API)",
+      "run": "f=\"${COURSEFLOW_DIR:-.}/runner-scorecard-m2.md\"; grep -E '^- The option I would use' \"$f\" 2>/dev/null | grep -ciE ': .*(CI runner|microVM|Option A|Option B)'",
       "assert": {
         "matches": "^1$"
       },

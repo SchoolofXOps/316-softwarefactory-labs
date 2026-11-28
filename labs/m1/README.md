@@ -23,4 +23,4 @@ export COURSEFLOW_DIR=$HOME/courseflow-factory               # where you cloned 
 
 Run the checks before the lab's Teardown step, because the health check needs the container up.
 Each check is a shell command with an assertion on its exit code or output. The course runner
-`run-checks.mjs` executes them; you can also run any `run` command by hand.
+`labs/tools/run-checks.py` executes them (`uv run python labs/tools/run-checks.py labs/m1/checks.json`, with `COURSEFLOW_REPO` and `COURSEFLOW_DIR` set as the lab page shows); you can also run any `run` command by hand.

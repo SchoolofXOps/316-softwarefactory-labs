@@ -1,6 +1,4 @@
-Deep Dive, as captured after Part C. Run ids are from the validation run. The guard-less run (46120441763)
-is from the collision, before the fix. Two runs with the title "demo-implementer for issue" are from a
-first proof attempt that exposed a run-name quoting error; they are not part of the lab flow.
+Deep Dive commands, as captured after Part C. The runs 46120599778 and 46120594173 are the two extra runs described in README.md.
 
 $ gh run list --workflow demo-implementer --limit 20 --json databaseId,conclusion,startedAt,updatedAt --jq '.[] | {id: .databaseId, conclusion, seconds: ((.updatedAt | fromdateiso8601) - (.startedAt | fromdateiso8601))}'
 {"conclusion":"success","id":46120744068,"seconds":59}
