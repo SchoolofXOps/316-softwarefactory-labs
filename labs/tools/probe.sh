@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # probe.sh — check that the tools this course needs are installed.
 #
-#   bash labs/tools/probe.sh            # tools for Modules 1 to 9 and 12 to 14
+#   bash labs/tools/probe.sh            # tools for Modules 1 to 9 and 12 to 14 (jq is used from Module 3)
 #   bash labs/tools/probe.sh --cluster  # also the cluster tools for Modules 10 and 11
 #
 # Exit code 0 means every required tool answered. Any other exit code means at
@@ -37,6 +37,7 @@ check gh     gh --version
 check docker docker version --format '{{.Server.Version}}'
 check claude claude --version
 check uv     uv --version
+check jq     jq --version
 
 if [ "$want_cluster" -eq 1 ]; then
   check kind    kind --version

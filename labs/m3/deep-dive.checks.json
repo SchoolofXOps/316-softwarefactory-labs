@@ -1,0 +1,40 @@
+{
+  "checks": [
+    {
+      "id": "dd-tool-calls",
+      "describe": "the Deep Dive exercise: factory/runs/tool-calls.txt holds the number of tool calls in the recorded stream",
+      "run": "f=\"${COURSEFLOW_DIR:-.}/factory/runs/tool-calls.txt\"; e=$(jq -s '[.[] | select(.type==\"assistant\") | .message.content[] | select(.type==\"tool_use\")] | length' $HOME/factory/316-softwarefactory-labs/labs/m3/recorded-run/stream/events.jsonl 2>/dev/null); g=$(tr -d ' \\n' < \"$f\" 2>/dev/null); if [ -n \"$g\" ] && [ \"$g\" = \"$e\" ]; then echo TOOL_CALLS_OK; else echo TOOL_CALLS_WRONG; fi",
+      "assert": {
+        "contains": "TOOL_CALLS_OK"
+      },
+      "weight": 2
+    },
+    {
+      "id": "dd-stub-ok",
+      "describe": "the stub agent ran through the wrapper and completed, with two changed files",
+      "run": "cd \"${COURSEFLOW_DIR:-.}\" && f=factory/runs/stub-ok/summary.json && grep -c -e '\"exit_reason\": \"completed\"' -e '\"files_changed\": 2' $f",
+      "assert": {
+        "matches": "^2$"
+      },
+      "weight": 2
+    },
+    {
+      "id": "dd-stub-hang",
+      "describe": "the stub agent that never returns was stopped by the wrapper's timeout",
+      "run": "cd \"${COURSEFLOW_DIR:-.}\" && grep -c '\"exit_reason\": \"timeout\"' factory/runs/stub-hang/summary.json",
+      "assert": {
+        "matches": "^1$"
+      },
+      "weight": 2
+    },
+    {
+      "id": "dd-no-container-left",
+      "describe": "no factory-agent container is left after the stub runs",
+      "run": "[ -s \"${COURSEFLOW_DIR:-.}/factory/runs/stub-hang/summary.json\" ] && echo containers_left=$(docker ps -a --filter name=factory-agent- --format '{{.Names}}' | wc -l | tr -d ' ')",
+      "assert": {
+        "matches": "^containers_left=0$"
+      },
+      "weight": 1
+    }
+  ]
+}

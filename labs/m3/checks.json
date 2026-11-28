@@ -1,0 +1,121 @@
+{
+  "checks": [
+    {
+      "id": "a-token-file",
+      "describe": "Part A: the token file exists outside any repository, holds one line, and has mode 600 (the value is never read)",
+      "run": "f=\"${FACTORY_AGENT_ENV:-$HOME/factory/.agent.env}\"; if [ -f \"$f\" ] && [ \"$(wc -l < \"$f\" | tr -d ' ')\" = \"1\" ] && [ \"$(ls -l \"$f\" | cut -c1-10)\" = \"-rw-------\" ]; then echo TOKEN_FILE_OK; else echo TOKEN_FILE_BAD; fi",
+      "assert": {
+        "contains": "TOKEN_FILE_OK"
+      },
+      "weight": 2
+    },
+    {
+      "id": "a-image-built",
+      "describe": "Part A: the factory-agent image exists and runs as the non-root user agent",
+      "run": "docker image inspect factory-agent --format '{{.Config.User}}'",
+      "assert": {
+        "matches": "^agent$"
+      },
+      "weight": 2
+    },
+    {
+      "id": "a-wrapper-tests",
+      "describe": "Part A: the wrapper's own test suite passes with no failures",
+      "run": "cd \"${COURSEFLOW_DIR:-.}\" && env -u ANTHROPIC_API_KEY bash factory/tests/test_run_agent.sh 2>&1 | tail -1",
+      "assert": {
+        "matches": "^[1-9][0-9]* passed, 0 failed$"
+      },
+      "weight": 3
+    },
+    {
+      "id": "bc-six-runs",
+      "describe": "Parts B and C: all six run folders exist with a summary.json (live runs only)",
+      "run": "cd \"${COURSEFLOW_DIR:-.}\"; n=0; for d in a-no-limits b-max-turns-3 c-tight-tools d-cannot-finish e-timeout-8 f-budget; do [ -s factory/runs/$d/summary.json ] && n=$((n+1)); done; echo runs=$n",
+      "assert": {
+        "matches": "^runs=6$"
+      },
+      "weight": 2
+    },
+    {
+      "id": "c-timeout-run",
+      "describe": "Part C: the timeout run ended with exit_reason timeout (live runs only)",
+      "run": "cd \"${COURSEFLOW_DIR:-.}\" && grep -c '\"exit_reason\": \"timeout\"' factory/runs/e-timeout-8/summary.json",
+      "assert": {
+        "matches": "^1$"
+      },
+      "weight": 2
+    },
+    {
+      "id": "c-no-container-left",
+      "describe": "Part C: the image exists and no factory-agent container is left behind, running or stopped",
+      "run": "docker image inspect factory-agent >/dev/null 2>&1 && echo containers_left=$(docker ps -a --filter name=factory-agent- --format '{{.Names}}' | wc -l | tr -d ' ')",
+      "assert": {
+        "matches": "^containers_left=0$"
+      },
+      "weight": 2
+    },
+    {
+      "id": "bc-worksheet-filled",
+      "describe": "Parts B and C: all six rows of run-comparison-m3.md are filled in and no fill-in marker is left",
+      "run": "f=\"${COURSEFLOW_DIR:-.}/run-comparison-m3.md\"; echo \"filled_rows=$(grep -E '^\\| [a-f] \\|' \"$f\" 2>/dev/null | grep -vc 'fill in')\"; grep -c '<fill in>' \"$f\" 2>/dev/null || true",
+      "assert": {
+        "matches": "^filled_rows=6$"
+      },
+      "weight": 3
+    },
+    {
+      "id": "bc-worksheet-has-124",
+      "describe": "Part C: one row of the worksheet has exit code 124",
+      "run": "f=\"${COURSEFLOW_DIR:-.}/run-comparison-m3.md\"; awk -F'|' '{ c=$4; gsub(/ /,\"\",c); if (c==\"124\") ok=1 } END { print (ok ? \"FOUND_124\" : \"MISSING_ROW\") }' \"$f\" 2>/dev/null || echo MISSING_ROW",
+      "assert": {
+        "contains": "FOUND_124"
+      },
+      "weight": 2
+    },
+    {
+      "id": "bc-worksheet-has-is-error",
+      "describe": "Parts B and C: one row of the worksheet has exit_reason is_error",
+      "run": "f=\"${COURSEFLOW_DIR:-.}/run-comparison-m3.md\"; awk -F'|' '{ c=$5; gsub(/ /,\"\",c); if (c==\"is_error\") ok=1 } END { print (ok ? \"FOUND_IS_ERROR\" : \"MISSING_ROW\") }' \"$f\" 2>/dev/null || echo MISSING_ROW",
+      "assert": {
+        "contains": "FOUND_IS_ERROR"
+      },
+      "weight": 2
+    },
+    {
+      "id": "d-wrapper-on-main",
+      "describe": "Part D: run-agent.sh, agent.Dockerfile and the test script are on the default branch of the repository",
+      "run": "n=0; for f in run-agent.sh agent.Dockerfile tests/test_run_agent.sh; do gh api repos/$COURSEFLOW_REPO/contents/factory/$f --jq .name >/dev/null 2>&1 && n=$((n+1)); done; echo committed_files=$n",
+      "assert": {
+        "matches": "^committed_files=3$"
+      },
+      "weight": 3
+    },
+    {
+      "id": "d-wrapper-content",
+      "describe": "Part D: the committed wrapper refuses a stray ANTHROPIC_API_KEY and passes the budget flag",
+      "run": "gh api -H \"Accept: application/vnd.github.raw\" repos/$COURSEFLOW_REPO/contents/factory/run-agent.sh | grep -cF -e '--max-budget-usd' -e 'ANTHROPIC_API_KEY'",
+      "assert": {
+        "matches": "^([2-9]|[1-9][0-9]+)$"
+      },
+      "weight": 2
+    },
+    {
+      "id": "d-runs-ignored",
+      "describe": "Part D: factory/runs/ is in .gitignore on the default branch and git ignores a file under it",
+      "run": "cd \"${COURSEFLOW_DIR:-.}\"; if git show main:.gitignore 2>/dev/null | grep -qxF 'factory/runs/' && git check-ignore -q factory/runs/x/summary.json; then echo RUNS_IGNORED; else echo RUNS_NOT_IGNORED; fi",
+      "assert": {
+        "contains": "RUNS_IGNORED"
+      },
+      "weight": 2
+    },
+    {
+      "id": "d-design-updated",
+      "describe": "Part D: DESIGN.md names the container runner (run-agent.sh) and the three stops (turns, timeout, budget)",
+      "run": "cd \"${COURSEFLOW_DIR:-.}\"; if grep -qF 'run-agent.sh' factory/DESIGN.md && grep -qF -- '--max-turns' factory/DESIGN.md && grep -qF -- '--timeout' factory/DESIGN.md && grep -qF -- '--budget' factory/DESIGN.md && grep -qi 'container' factory/DESIGN.md; then echo DESIGN_M3_OK; else echo DESIGN_M3_MISSING; fi",
+      "assert": {
+        "contains": "DESIGN_M3_OK"
+      },
+      "weight": 2
+    }
+  ]
+}

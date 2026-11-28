@@ -1,6 +1,6 @@
 # Module 3: Coding Agents in Headless Mode (lab assets)
 
-Copy `factory/` and `tickets/` into your own repository (the tickets go to `factory/tickets/`), then build the agent image and run the tests.
+Copy `factory/` and `tickets/` into your own repository (the tickets go to `factory/tickets/`), then build the agent image and run the tests. The lab on the course site walks through every step.
 
 | File | What it is |
 |---|---|
@@ -10,6 +10,9 @@ Copy `factory/` and `tickets/` into your own repository (the tickets go to `fact
 | `factory/tests/stub-agent.sh` | A deterministic stand-in for `claude` (modes: success with a change, `is_error`, hang, no JSON, token check). Selected with `FACTORY_AGENT_CMD`. |
 | `tickets/m3-list-capacity.md` | A small ticket: one new endpoint, three acceptance criteria. |
 | `tickets/m3-cannot-finish.md` | A ticket the agent cannot honestly finish: its criteria contradict an existing test that it may not change. |
+| `run-comparison.md` | The worksheet. Copy it to `run-comparison-m3.md` in your repository and fill in one row per run. |
+| `checks.json` | Machine-readable end-state checks for the lab. |
+| `deep-dive.checks.json` | End-state checks for the Deep Dive. |
 | `recorded-run/` | Recorded runs (summary.json, result.json, change.patch, console.txt, tests-after-patch.txt per folder), for anyone who cannot run the agent; see the folder's own README. |
 
 Add this line to `.gitignore` in your repository: `factory/runs/`.
@@ -28,4 +31,16 @@ export FACTORY_AGENT_ENV=$HOME/factory/.agent.env   # one line: CLAUDE_CODE_OAUT
 factory/run-agent.sh factory/tickets/m3-list-capacity.md --max-turns 25 --timeout 600
 ```
 
-Options: `--max-turns N`, `--timeout SECONDS`, `--budget USD`, `--tools "<allowed tools>"`, `--out DIR`, and `--stream` (stream-json events, used by the Deep Dive). Exit codes: 0 completed, 1 `is_error` or no result, 124 timeout, 2 refused to start.
+Options: `--max-turns N`, `--timeout SECONDS`, `--budget USD`, `--tools` with a quoted list of allowed tools, `--out DIR`, and `--stream` (stream-json events, used by the Deep Dive). Exit codes: 0 completed, 1 `is_error` or no result, 124 timeout, 2 refused to start.
+
+## Running the checks
+
+The checks read two environment variables, the same two as Module 2:
+
+```bash
+export COURSEFLOW_REPO=YOUR-GITHUB-USER/courseflow-factory   # owner/name of your repository
+export COURSEFLOW_DIR=$HOME/factory/courseflow-factory       # where you cloned it
+uv run python labs/tools/run-checks.py labs/m3/checks.json
+```
+
+Run them from the root of the labs folder, before Teardown and with no agent run in flight.
