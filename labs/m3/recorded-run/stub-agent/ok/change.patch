@@ -1,0 +1,16 @@
+diff --git a/README.md b/README.md
+index 443ed3a..3cce8e8 100644
+--- a/README.md
++++ b/README.md
+@@ -103,3 +103,4 @@ uv run python scripts/reproduce_last_seat.py
+ ```
+ 
+ The script exits with code 1 when the workshop was overbooked. Almost every run overbooks. To use a server you started yourself, pass `--url http://localhost:8000`. Its database must be fresh.
++stub edit
+diff --git a/stub-new-file.txt b/stub-new-file.txt
+new file mode 100644
+index 0000000..911ecb9
+--- /dev/null
++++ b/stub-new-file.txt
+@@ -0,0 +1 @@
++stub new file

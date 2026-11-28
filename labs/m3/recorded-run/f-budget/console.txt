@@ -1,0 +1,2 @@
+run-agent: is_error: 2 turns, 8 s, cost 0.031430799999999995 USD (estimate), 0 files changed, 0 permission denials  (output: factory/runs/f-budget)
+exit=1

@@ -1,0 +1,56 @@
+diff --git a/app/main.py b/app/main.py
+index dd347bb..72cd02d 100644
+--- a/app/main.py
++++ b/app/main.py
+@@ -1,6 +1,6 @@
+ from pathlib import Path
+ 
+-from fastapi import Depends, FastAPI, Header, HTTPException, Request
++from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request
+ from fastapi.responses import HTMLResponse, JSONResponse
+ from fastapi.templating import Jinja2Templates
+ 
+@@ -55,6 +55,13 @@ def create_app(db_path: str = "courseflow.db") -> FastAPI:
+     async def list_workshops():
+         return await db.fetch_all(WORKSHOP_SQL + " ORDER BY w.id")
+ 
++    @app.get("/api/capacity")
++    async def list_capacity(min: int = Query(default=0, ge=0)):
++        return await db.fetch_all(
++            "SELECT id, title, capacity FROM workshops WHERE capacity >= ? ORDER BY id",
++            min,
++        )
++
+     @app.get("/api/workshops/{workshop_id}")
+     async def get_workshop(workshop_id: int):
+         workshop = await db.fetch_one(WORKSHOP_SQL + " WHERE w.id = ?", workshop_id)
+diff --git a/tests/test_capacity.py b/tests/test_capacity.py
+new file mode 100644
+index 0000000..8b5a305
+--- /dev/null
++++ b/tests/test_capacity.py
+@@ -0,0 +1,24 @@
++import pytest
++
++
++async def test_capacity_lists_all_workshops_ordered_with_only_three_keys(client):
++    r = await client.get("/api/capacity")
++    assert r.status_code == 200
++    items = r.json()
++    assert [i["id"] for i in items] == [1, 2, 3]
++    assert all(set(i) == {"id", "title", "capacity"} for i in items)
++    assert items[0] == {"id": 1, "title": "Python Basics", "capacity": 5}
++
++
++async def test_capacity_min_filters_inclusively(client):
++    r = await client.get("/api/capacity", params={"min": 2})
++    assert [i["id"] for i in r.json()] == [1, 2]
++    r = await client.get("/api/capacity", params={"min": 6})
++    assert r.status_code == 200
++    assert r.json() == []
++
++
++@pytest.mark.parametrize("value", ["abc", "1.5", "", "-1"])
++async def test_capacity_min_not_a_whole_number_is_422(client, value):
++    r = await client.get("/api/capacity", params={"min": value})
++    assert r.status_code == 422

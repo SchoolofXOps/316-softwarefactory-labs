@@ -1,0 +1,2 @@
+run-agent: timeout: ? turns, 9 s, cost ? USD (estimate), 0 files changed, 0 permission denials  (output: factory/runs/e-timeout-8)
+exit=124

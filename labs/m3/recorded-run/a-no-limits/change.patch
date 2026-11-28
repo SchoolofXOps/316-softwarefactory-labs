@@ -1,0 +1,50 @@
+diff --git a/app/main.py b/app/main.py
+index dd347bb..33ea28f 100644
+--- a/app/main.py
++++ b/app/main.py
+@@ -55,6 +55,15 @@ def create_app(db_path: str = "courseflow.db") -> FastAPI:
+     async def list_workshops():
+         return await db.fetch_all(WORKSHOP_SQL + " ORDER BY w.id")
+ 
++    @app.get("/api/capacity")
++    async def list_capacity(min: int | None = None):
++        sql = "SELECT id, title, capacity FROM workshops"
++        params = ()
++        if min is not None:
++            sql += " WHERE capacity >= ?"
++            params = (min,)
++        return await db.fetch_all(sql + " ORDER BY id", *params)
++
+     @app.get("/api/workshops/{workshop_id}")
+     async def get_workshop(workshop_id: int):
+         workshop = await db.fetch_one(WORKSHOP_SQL + " WHERE w.id = ?", workshop_id)
+diff --git a/tests/test_capacity.py b/tests/test_capacity.py
+new file mode 100644
+index 0000000..562bf34
+--- /dev/null
++++ b/tests/test_capacity.py
+@@ -0,0 +1,24 @@
++import pytest
++
++
++async def test_capacity_lists_all_workshops_ordered_with_only_expected_keys(client):
++    r = await client.get("/api/capacity")
++    assert r.status_code == 200
++    items = r.json()
++    assert [i["id"] for i in items] == [1, 2, 3]
++    assert items[0] == {"id": 1, "title": "Python Basics", "capacity": 5}
++    assert all(set(i) == {"id", "title", "capacity"} for i in items)
++
++
++async def test_capacity_min_filters_inclusively(client):
++    r = await client.get("/api/capacity", params={"min": 2})
++    assert [i["id"] for i in r.json()] == [1, 2]
++    r = await client.get("/api/capacity", params={"min": 6})
++    assert r.status_code == 200
++    assert r.json() == []
++
++
++@pytest.mark.parametrize("bad", ["abc", "1.5", "", "2x"])
++async def test_capacity_min_not_whole_number_is_422(client, bad):
++    r = await client.get("/api/capacity", params={"min": bad})
++    assert r.status_code == 422

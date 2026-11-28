@@ -1,0 +1,32 @@
+{
+  "ticket": "factory/tickets/m3-list-capacity.md",
+  "exit_reason": "completed",
+  "is_error": false,
+  "num_turns": 8,
+  "duration_ms": 21884,
+  "total_cost_usd": 0.0755332,
+  "permission_denials": [
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_01R5FDb7CfQxEMerosqq1r9q",
+      "tool_input": {
+        "command": "python - <<'E'\np='app/main.py'\ns=open(p).read()\na='''    @app.get(\"/api/workshops/{workshop_id}\")'''\nn='''    @app.get(\"/api/capacity\")\n    async def list_capacity(min: int | None = None):\n        sql = \"SELECT id, title, capacity FROM workshops\"\n        if min is None:\n            return await db.fetch_all(sql + \" ORDER BY id\")\n        return await db.fetch_all(sql + \" WHERE capacity >= ? ORDER BY id\", min)\n\n'''\ns=s.replace(a,n+a,1)\nopen(p,'w').write(s)\nE\ncat > tests/test_capacity.py <<'E'\nasync def test_capacity_lists_all_workshops_ordered_with_exact_keys(client):\n    r = await client.get(\"/api/capacity\")\n    assert r.status_code == 200\n    assert r.json() == [\n        {\"id\": 1, \"title\": \"Python Basics\", \"capacity\": 5},\n        {\"id\": 2, \"title\": \"Docker Fundamentals\", \"capacity\": 2},\n        {\"id\": 3, \"title\": \"Code Review Clinic\", \"capacity\": 1},\n    ]\n\n\nasync def test_capacity_min_filters_inclusively(client):\n    r = await client.get(\"/api/capacity\", params={\"min\": 2})\n    assert [w[\"id\"] for w in r.json()] == [1, 2]\n    r = await client.get(\"/api/capacity\", params={\"min\": 6})\n    assert r.status_code == 200\n    assert r.json() == []\n\n\nasync def test_capacity_min_not_a_whole_number_is_422(client):\n    for bad in [\"abc\", \"1.5\", \"\"]:\n        r = await client.get(\"/api/capacity\", params={\"min\": bad})\n        assert r.status_code == 422, bad\nE\npython -m pytest -q 2>&1 | tail -8 || uv run pytest -q | tail -8"
+      }
+    },
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_01CDBP5VT8mUBci5RgLQ5ixi",
+      "tool_input": {
+        "command": "(uv run pytest -q || python -m pytest -q) 2>&1 | tail -15"
+      }
+    }
+  ],
+  "files_changed": 2,
+  "wall_seconds": 24,
+  "limits": {
+    "max_turns": 25,
+    "timeout": 600,
+    "budget": null,
+    "tools": "Read,Edit,Write,Glob,Grep,Bash(uv run pytest:*)"
+  }
+}

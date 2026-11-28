@@ -1,0 +1,57 @@
+PASS: refuse: ANTHROPIC_API_KEY set -> exit 2
+PASS: refuse: API key message names the variable
+PASS: refuse: nothing written to --out
+PASS: refuse: missing ticket -> exit 2
+PASS: refuse: missing ticket message
+PASS: refuse: Docker not running -> exit 2
+PASS: refuse: Docker message
+PASS: refuse: token file missing -> exit 2
+PASS: refuse: token message names the setting
+PASS: refuse: no arguments -> exit 2 with usage
+PASS: refuse: unknown option -> exit 2
+PASS: success: exit 0
+PASS: success: result.json written
+PASS: success: change.patch written
+PASS: success: agent.stderr written
+PASS: success: summary.json written
+PASS: success: exit_reason
+PASS: success: is_error false
+PASS: success: num_turns from the result
+PASS: success: duration_ms from the result
+PASS: success: total_cost_usd from the result
+PASS: success: files_changed counts edit and new file
+PASS: success: limits.max_turns
+PASS: success: limits.timeout
+PASS: success: limits.budget
+PASS: success: limits.tools
+PASS: success: wall_seconds present
+PASS: success: ticket path recorded
+PASS: success: flags reach the agent
+PASS: success: one human summary line on stdout
+PASS: isolation: host work tree is clean after the run
+PASS: isolation: host README unchanged
+PASS: isolation: host has no stub-new-file.txt
+PASS: patch: contains the edit
+PASS: patch: contains the new file
+PASS: patch: applies cleanly to a fresh checkout
+PASS: stdout: output path is relative to the repository
+PASS: is_error: exit 1
+PASS: is_error: exit_reason
+PASS: is_error: is_error true even though subtype says success
+PASS: no_result: exit 1
+PASS: no_result: exit_reason
+PASS: timeout: exit 124
+PASS: timeout: exit_reason
+PASS: timeout: returned promptly (under 60 s)
+PASS: timeout: patch file still written
+PASS: timeout: no container left behind
+PASS: interrupt: container is running before the signal
+PASS: interrupt: no container left behind
+PASS: token: reached the agent (stub reports it)
+PASS: token: value absent from every output file and from stdout/stderr
+PASS: stream: exit 0
+PASS: stream: events.jsonl written
+PASS: stream: summary found the result event
+PASS: cleanup: no factory-agent container left after the whole suite
+
+55 passed, 0 failed

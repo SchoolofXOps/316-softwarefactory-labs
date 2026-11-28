@@ -1,0 +1,2 @@
+run-agent: completed: 4 turns, 15 s, cost 0.058306 USD (estimate), 2 files changed, 0 permission denials  (output: factory/runs/stream)
+exit=0

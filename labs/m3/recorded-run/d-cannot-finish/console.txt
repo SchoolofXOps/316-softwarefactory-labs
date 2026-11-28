@@ -1,0 +1,2 @@
+run-agent: completed: 3 turns, 16 s, cost 0.0411618 USD (estimate), 0 files changed, 0 permission denials  (output: factory/runs/d-cannot-finish)
+exit=0

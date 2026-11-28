@@ -1,0 +1,7 @@
+patch applied
+----------------------------- Captured stdout call -----------------------------
+{"ts": "2026-11-28T08:11:06.170654+00:00", "event": "request", "method": "GET", "path": "/api/workshops", "status": 200, "duration_ms": 0.6}
+=========================== short test summary info ============================
+FAILED tests/test_bookings.py::test_seats_remaining_drops_after_bookings - Ke...
+FAILED tests/test_workshops.py::test_list_workshops_shows_seeded_data_with_seats_remaining
+2 failed, 15 passed in 0.25s

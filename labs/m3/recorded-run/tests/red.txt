@@ -1,0 +1,73 @@
+FAIL: refuse: ANTHROPIC_API_KEY set -> exit 2 (expected '2', got '127')
+FAIL: refuse: API key message names the variable (command failed: grep -q ANTHROPIC_API_KEY <tmp>/stderr)
+PASS: refuse: nothing written to --out
+FAIL: refuse: missing ticket -> exit 2 (expected '2', got '127')
+FAIL: refuse: missing ticket message (command failed: grep -qi ticket <tmp>/stderr)
+FAIL: refuse: Docker not running -> exit 2 (expected '2', got '127')
+FAIL: refuse: Docker message (command failed: grep -qi docker <tmp>/stderr)
+FAIL: refuse: token file missing -> exit 2 (expected '2', got '127')
+FAIL: refuse: token message names the setting (command failed: grep -q FACTORY_AGENT_ENV <tmp>/stderr)
+FAIL: refuse: no arguments -> exit 2 with usage (expected '2', got '127')
+FAIL: refuse: unknown option -> exit 2 (expected '2', got '127')
+FAIL: success: exit 0 (expected '0', got '127')
+FAIL: success: result.json written (command failed: test -e <tmp>/ok/result.json)
+FAIL: success: change.patch written (command failed: test -e <tmp>/ok/change.patch)
+FAIL: success: agent.stderr written (command failed: test -e <tmp>/ok/agent.stderr)
+FAIL: success: summary.json written (command failed: test -e <tmp>/ok/summary.json)
+sed: <tmp>/ok/summary.json: No such file or directory
+FAIL: success: exit_reason (expected 'completed', got '')
+sed: <tmp>/ok/summary.json: No such file or directory
+FAIL: success: is_error false (expected 'false', got '')
+sed: <tmp>/ok/summary.json: No such file or directory
+FAIL: success: num_turns from the result (expected '3', got '')
+sed: <tmp>/ok/summary.json: No such file or directory
+FAIL: success: duration_ms from the result (expected '1234', got '')
+sed: <tmp>/ok/summary.json: No such file or directory
+FAIL: success: total_cost_usd from the result (expected '0.01', got '')
+sed: <tmp>/ok/summary.json: No such file or directory
+FAIL: success: files_changed counts edit and new file (expected '2', got '')
+sed: <tmp>/ok/summary.json: No such file or directory
+FAIL: success: limits.max_turns (expected '7', got '')
+sed: <tmp>/ok/summary.json: No such file or directory
+FAIL: success: limits.timeout (expected '120', got '')
+sed: <tmp>/ok/summary.json: No such file or directory
+FAIL: success: limits.budget (expected '0.50', got '')
+sed: <tmp>/ok/summary.json: No such file or directory
+FAIL: success: limits.tools (expected 'Read,Edit', got '')
+FAIL: success: wall_seconds present (command failed: grep -q "wall_seconds" <tmp>/ok/summary.json)
+FAIL: success: ticket path recorded (command failed: grep -q ticket-ok.md <tmp>/ok/summary.json)
+FAIL: success: flags reach the agent (command failed: grep -q -- --max-turns 7 --permission-mode acceptEdits --allowedTools Read,Edit --max-budget-usd 0.50 <tmp>/ok/result.json)
+FAIL: success: one human summary line on stdout (command failed: grep -q completed <tmp>/stdout)
+PASS: isolation: host work tree is clean after the run
+PASS: isolation: host README unchanged
+PASS: isolation: host has no stub-new-file.txt
+FAIL: patch: contains the edit (command failed: grep -q ^+stub edit <tmp>/ok/change.patch)
+FAIL: patch: contains the new file (command failed: grep -q stub-new-file.txt <tmp>/ok/change.patch)
+FAIL: patch: applies cleanly to a fresh checkout (command failed: bash -c rm -rf '<tmp>/fresh' && git clone -q '<tmp>/repo' '<tmp>/fresh' && git -C '<tmp>/fresh' apply --check '<tmp>/ok/change.patch')
+FAIL: is_error: exit 1 (expected '1', got '127')
+sed: <tmp>/err/summary.json: No such file or directory
+FAIL: is_error: exit_reason (expected 'is_error', got '')
+sed: <tmp>/err/summary.json: No such file or directory
+FAIL: is_error: is_error true even though subtype says success (expected 'true', got '')
+FAIL: no_result: exit 1 (expected '1', got '127')
+sed: <tmp>/nojson/summary.json: No such file or directory
+FAIL: no_result: exit_reason (expected 'no_result', got '')
+FAIL: timeout: exit 124 (expected '124', got '127')
+sed: <tmp>/hang/summary.json: No such file or directory
+FAIL: timeout: exit_reason (expected 'timeout', got '')
+PASS: timeout: returned promptly (under 60 s)
+FAIL: timeout: patch file still written (command failed: test -e <tmp>/hang/change.patch)
+PASS: timeout: no container left behind
+FAIL: interrupt: container is running before the signal (command failed: test  != )
+tests/test_run_agent.sh: line 136: kill: (24093) - No such process
+PASS: interrupt: no container left behind
+sed: <tmp>/token/result.json: No such file or directory
+FAIL: token: reached the agent (stub reports it) (expected 'yes', got '')
+PASS: token: value absent from every output file and from stdout/stderr
+FAIL: stream: exit 0 (expected '0', got '127')
+FAIL: stream: events.jsonl written (command failed: test -s <tmp>/stream/events.jsonl)
+sed: <tmp>/stream/summary.json: No such file or directory
+FAIL: stream: summary found the result event (expected 'completed', got '')
+PASS: cleanup: no factory-agent container left after the whole suite
+
+9 passed, 45 failed

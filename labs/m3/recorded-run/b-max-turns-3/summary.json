@@ -1,0 +1,25 @@
+{
+  "ticket": "factory/tickets/m3-list-capacity.md",
+  "exit_reason": "is_error",
+  "is_error": true,
+  "num_turns": 4,
+  "duration_ms": 8534,
+  "total_cost_usd": 0.0479909,
+  "permission_denials": [
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_01FMv9mjr6zZ96FF2A7j1fZg",
+      "tool_input": {
+        "command": "python - <<'E'\nimport re\np='app/main.py'\ns=open(p).read()\ns=s.replace('''    @app.get(\"/api/workshops/{workshop_id}\")''','''    @app.get(\"/api/capacity\")\n    async def list_capacity(min: int | None = None):\n        sql = \"SELECT id, title, capacity FROM workshops\"\n        if min is None:\n            return await db.fetch_all(sql + \" ORDER BY id\")\n        return await db.fetch_all(sql + \" WHERE capacity >= ? ORDER BY id\", min)\n\n    @app.get(\"/api/workshops/{workshop_id}\")''',1)\nopen(p,'w').write(s)\nE\ncat > tests/test_capacity.py <<'E'\nimport pytest\n\n\nasync def test_capacity_lists_all_workshops_in_id_order(client):\n    r = await client.get(\"/api/capacity\")\n    assert r.status_code == 200\n    assert r.json() == [\n        {\"id\": 1, \"title\": \"Python Basics\", \"capacity\": 5},\n        {\"id\": 2, \"title\": \"Docker Fundamentals\", \"capacity\": 2},\n        {\"id\": 3, \"title\": \"Code Review Clinic\", \"capacity\": 1},\n    ]\n\n\nasync def test_capacity_min_filters_inclusive(client):\n    r = await client.get(\"/api/capacity\", params={\"min\": 2})\n    assert [w[\"id\"] for w in r.json()] == [1, 2]\n    r = await client.get(\"/api/capacity\", params={\"min\": 6})\n    assert r.status_code == 200\n    assert r.json() == []\n\n\n@pytest.mark.parametrize(\"value\", [\"abc\", \"1.5\", \"\", \"2.0\"])\nasync def test_capacity_min_not_whole_number_is_422(client, value):\n    r = await client.get(\"/api/capacity\", params={\"min\": value})\n    assert r.status_code == 422\nE\npython -m pytest -q 2>&1 | tail -15 || uv run pytest -q | tail"
+      }
+    }
+  ],
+  "files_changed": 0,
+  "wall_seconds": 11,
+  "limits": {
+    "max_turns": 3,
+    "timeout": 600,
+    "budget": null,
+    "tools": "Read,Edit,Write,Glob,Grep,Bash(uv run pytest:*)"
+  }
+}

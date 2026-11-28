@@ -1,0 +1,2 @@
+run-agent: is_error: 4 turns, 14 s, cost 0.0499127 USD (estimate), 2 files changed, 0 permission denials  (output: factory/runs/b2-max-turns-3-open-tools)
+exit=1

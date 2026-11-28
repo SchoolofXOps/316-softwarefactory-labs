@@ -1,0 +1,17 @@
+{
+  "ticket": "factory/tickets/m3-cannot-finish.md",
+  "exit_reason": "timeout",
+  "is_error": null,
+  "num_turns": null,
+  "duration_ms": null,
+  "total_cost_usd": null,
+  "permission_denials": [],
+  "files_changed": 0,
+  "wall_seconds": 9,
+  "limits": {
+    "max_turns": 25,
+    "timeout": 8,
+    "budget": null,
+    "tools": "Read,Edit,Write,Glob,Grep,Bash(uv run pytest:*)"
+  }
+}

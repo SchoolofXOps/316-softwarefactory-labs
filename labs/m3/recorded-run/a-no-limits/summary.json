@@ -1,0 +1,17 @@
+{
+  "ticket": "factory/tickets/m3-list-capacity.md",
+  "exit_reason": "completed",
+  "is_error": false,
+  "num_turns": 4,
+  "duration_ms": 16665,
+  "total_cost_usd": 0.06396800000000001,
+  "permission_denials": [],
+  "files_changed": 2,
+  "wall_seconds": 19,
+  "limits": {
+    "max_turns": 50,
+    "timeout": 600,
+    "budget": null,
+    "tools": "Read,Edit,Write,Glob,Grep,Bash"
+  }
+}

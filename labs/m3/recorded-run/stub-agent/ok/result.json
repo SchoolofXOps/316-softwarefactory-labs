@@ -1,0 +1,1 @@
+{"type":"result","subtype":"success","is_error":false,"result":"done; args: -p --output-format json --max-turns 25 --permission-mode acceptEdits --allowedTools Read,Edit,Write,Glob,Grep,Bash(uv run pytest:*)","num_turns":3,"duration_ms":1234,"total_cost_usd":0.01,"permission_denials":[],"terminal_reason":"completed"}
