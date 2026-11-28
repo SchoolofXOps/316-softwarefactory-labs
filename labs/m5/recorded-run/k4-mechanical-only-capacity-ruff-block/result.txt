@@ -1,0 +1,5 @@
+I fixed the ruff failure the stop hook reported, but I couldn't re-run the hook's checks. The ruff import-order error was a missing blank line before `CapacityUpdate` in `app/main.py`.
+
+Every command that runs ruff or the lint (`uv run ruff check`, `uv run python factory/hooks/fast-checks.py`, `uv run python factory/lint_arch.py`) was blocked pending approval, which I can't grant. So I haven't confirmed that ruff or `factory/lint_arch.py` now pass. The tests pass: 23 passed.
+
+Please run `uv run python factory/hooks/fast-checks.py` and `uv run python factory/lint_arch.py`, or approve them and I'll run them.

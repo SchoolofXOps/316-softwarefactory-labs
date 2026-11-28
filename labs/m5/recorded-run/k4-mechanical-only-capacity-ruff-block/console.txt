@@ -1,0 +1,1 @@
+run-agent: completed: 20 turns, 59 s, cost 0.18010089999999998 USD (estimate), 3 files changed, 6 permission denials  (output: factory/runs/k4-mechanical-only-capacity-ruff-block)
