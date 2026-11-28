@@ -5,3 +5,6 @@ __pycache__/
 *.db-*
 .pytest_cache/
 .ruff_cache/
+
+# scratch files written by factory runs
+.factory-run/

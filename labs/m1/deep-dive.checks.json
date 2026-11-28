@@ -1,0 +1,18 @@
+{
+  "checks": [
+    {
+      "id": "dd-grades-filled",
+      "describe": "evidence-grades-m1.md exists and has no <grade> or <reason> or <claim> markers left",
+      "run": "f=\"${COURSEFLOW_DIR:-.}/evidence-grades-m1.md\"; if [ -s \"$f\" ] && ! grep -q -e '<grade>' -e '<reason>' -e '<claim>' \"$f\"; then echo GRADES_FILLED; else echo GRADES_INCOMPLETE; fi",
+      "assert": { "contains": "GRADES_FILLED" },
+      "weight": 2
+    },
+    {
+      "id": "dd-grades-are-letters",
+      "describe": "the three published claims carry a grade from A to E",
+      "run": "f=\"${COURSEFLOW_DIR:-.}/evidence-grades-m1.md\"; grep -c -E '^\\| (Octoverse|DORA|StrongDM).*\\| [A-E] \\|' \"$f\" 2>/dev/null || echo 0",
+      "assert": { "matches": "^3$" },
+      "weight": 2
+    }
+  ]
+}

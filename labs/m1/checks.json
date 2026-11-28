@@ -1,0 +1,74 @@
+{
+  "checks": [
+    {
+      "id": "a-health",
+      "describe": "Part A: CourseFlow answers 200 on /healthz in the container",
+      "run": "curl -s -o /dev/null -w '%{http_code}' http://localhost:8000/healthz",
+      "assert": { "matches": "^200$" },
+      "weight": 2
+    },
+    {
+      "id": "a-default-suite-green",
+      "describe": "Part A: the default test suite passes (exit code 0)",
+      "run": "cd \"${COURSEFLOW_DIR:-.}\" && uv run pytest -q >/dev/null 2>&1; echo $?",
+      "assert": { "matches": "^0$" },
+      "weight": 1
+    },
+    {
+      "id": "a-known-bug-fails",
+      "describe": "Part A: the known-bug test fails by design (pytest exit code 1)",
+      "run": "cd \"${COURSEFLOW_DIR:-.}\" && uv run pytest tests/known_bugs -q >/dev/null 2>&1; echo $?",
+      "assert": { "matches": "^1$" },
+      "weight": 2
+    },
+    {
+      "id": "a-last-seat-overbooked",
+      "describe": "Part A: the reproduce script overbooks the last seat (tries up to five times)",
+      "run": "cd \"${COURSEFLOW_DIR:-.}\"; found=no; for i in 1 2 3 4 5; do if uv run python scripts/reproduce_last_seat.py 2>&1 | grep -q OVERBOOKED; then found=yes; break; fi; done; echo \"overbooked=$found\"",
+      "assert": { "contains": "overbooked=yes" },
+      "weight": 2
+    },
+    {
+      "id": "b-secret-set",
+      "describe": "Part B: the repository secret CLAUDE_CODE_OAUTH_TOKEN exists (value is never read)",
+      "run": "gh secret list --repo \"$COURSEFLOW_REPO\"",
+      "assert": { "contains": "CLAUDE_CODE_OAUTH_TOKEN" },
+      "weight": 1
+    },
+    {
+      "id": "b-label-exists",
+      "describe": "Part B: the label factory:build exists",
+      "run": "gh label list --repo \"$COURSEFLOW_REPO\" --json name --jq '.[].name'",
+      "assert": { "matches": "^factory:build$" },
+      "weight": 1
+    },
+    {
+      "id": "b-issue-exists",
+      "describe": "Part B: the prepared issue was created",
+      "run": "gh issue list --repo \"$COURSEFLOW_REPO\" --state all --json title --jq '.[].title'",
+      "assert": { "contains": "Show remaining seats for a workshop" },
+      "weight": 1
+    },
+    {
+      "id": "b-run-succeeded",
+      "describe": "Part B: the latest demo-implementer run concluded success",
+      "run": "gh run list --repo \"$COURSEFLOW_REPO\" --workflow demo-implementer --limit 1 --json conclusion --jq '.[0].conclusion'",
+      "assert": { "matches": "^success$" },
+      "weight": 3
+    },
+    {
+      "id": "b-draft-pr",
+      "describe": "Part B: an open draft pull request exists from a branch named factory/issue-N",
+      "run": "gh pr list --repo \"$COURSEFLOW_REPO\" --state open --json headRefName,isDraft --jq '.[] | select(.headRefName | startswith(\"factory/issue-\")) | \"\\(.headRefName) \\(if .isDraft then \"draft\" else \"ready\" end)\"'",
+      "assert": { "matches": "^factory/issue-[0-9]+ draft$" },
+      "weight": 3
+    },
+    {
+      "id": "b-worksheet-filled",
+      "describe": "Part B: worksheet-m1.md exists and has no <fill in> markers left",
+      "run": "f=\"${COURSEFLOW_DIR:-.}/worksheet-m1.md\"; if [ -s \"$f\" ] && ! grep -q '<fill in>' \"$f\"; then echo WORKSHEET_FILLED; else echo WORKSHEET_INCOMPLETE; fi",
+      "assert": { "contains": "WORKSHEET_FILLED" },
+      "weight": 2
+    }
+  ]
+}
