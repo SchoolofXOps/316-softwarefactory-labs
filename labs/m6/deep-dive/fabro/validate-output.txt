@@ -1,0 +1,3 @@
+Workflow: Implementer (9 nodes, 12 edges)
+Graph: wf/implementer.fabro
+Validation: OK

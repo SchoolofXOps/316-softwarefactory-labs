@@ -1,0 +1,1 @@
+{"ok": false, "changed": ["app/main.py", "docs/api.md", "tests/test_workshops.py"], "violations": [{"path": "tests/test_workshops.py", "status": "M", "reason": "Existing tests are the contract. Add a new test file instead of changing one."}]}

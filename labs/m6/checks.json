@@ -1,0 +1,175 @@
+{
+  "checks": [
+    {
+      "id": "a-files-on-main",
+      "describe": "Part A: the workflow, the ten scripts, the route list and the four tickets are on the default branch",
+      "run": "n=0; for f in .github/workflows/implementer.yml factory/authorise.py factory/ticket_filter.py factory/acceptance.py factory/run_gates.py factory/changed_paths.py factory/run_state.py factory/evidence.py factory/status_text.py factory/issue_status.py factory/safe_text.py docs/api.md factory/tickets/m6-last-seat.md factory/tickets/m6-cannot-pass.md factory/tickets/m6-injection.md factory/tickets/m6-repairable.md; do gh api repos/$COURSEFLOW_REPO/contents/$f --jq .name >/dev/null 2>&1 && n=$((n+1)); done; echo committed_files=$n",
+      "assert": {
+        "matches": "^committed_files=16$"
+      },
+      "weight": 3
+    },
+    {
+      "id": "a-demo-removed",
+      "describe": "Part A: the Module 1 demo workflow is no longer on the default branch",
+      "run": "gh api repos/$COURSEFLOW_REPO/contents/.github/workflows/demo-implementer.yml --jq .name >/dev/null 2>&1 && echo demo_workflow=present || echo demo_workflow=removed",
+      "assert": {
+        "matches": "^demo_workflow=removed$"
+      },
+      "weight": 2
+    },
+    {
+      "id": "a-tests-pass",
+      "describe": "Parts A and B: the tests of Modules 4, 5 and 6 pass in your repository",
+      "run": "cd \"${COURSEFLOW_DIR:-.}\"; uv run python -m pytest factory/tests -q 2>&1 | tail -n 1",
+      "assert": {
+        "matches": "^[1-9][0-9]* passed"
+      },
+      "weight": 3
+    },
+    {
+      "id": "a-ruff-clean",
+      "describe": "Part A: ruff is clean on your working tree",
+      "run": "cd \"${COURSEFLOW_DIR:-.}\"; uv run ruff check 2>&1 | tail -n 1",
+      "assert": {
+        "contains": "All checks passed"
+      },
+      "weight": 1
+    },
+    {
+      "id": "a-cap-three",
+      "describe": "Part A: the workflow on the default branch has exactly three agent steps",
+      "run": "f() { gh api -H \"Accept: application/vnd.github.raw\" \"repos/$COURSEFLOW_REPO/contents/$1\" 2>/dev/null; }; echo agent_steps=$(f .github/workflows/implementer.yml | grep -c \"uses: anthropics/claude-code-action@\")",
+      "assert": {
+        "matches": "^agent_steps=3$"
+      },
+      "weight": 2
+    },
+    {
+      "id": "a-write-only-publish",
+      "describe": "Part A: contents: write appears in the publish job and nowhere else",
+      "run": "f() { gh api -H \"Accept: application/vnd.github.raw\" \"repos/$COURSEFLOW_REPO/contents/$1\" 2>/dev/null; }; f .github/workflows/implementer.yml | awk '/^  [a-z]+:$/ {job=$1} /contents: write/ {print \"write_in=\" job}' | sort -u | paste -sd, -",
+      "assert": {
+        "matches": "^write_in=publish:$"
+      },
+      "weight": 3
+    },
+    {
+      "id": "a-ticket-text-env",
+      "describe": "Part A: ticket title and body appear in the workflow only as env values",
+      "run": "f() { gh api -H \"Accept: application/vnd.github.raw\" \"repos/$COURSEFLOW_REPO/contents/$1\" 2>/dev/null; }; t=$(f .github/workflows/implementer.yml); n=$(echo \"$t\" | grep -c \"github.event.issue.\\(title\\|body\\)\"); bad=$(echo \"$t\" | grep \"github.event.issue.\\(title\\|body\\)\" | grep -vcE '^\\s+ISSUE_(TITLE|BODY): \\$\\{\\{ github\\.event\\.issue\\.(title|body) \\}\\}$'); echo \"hits=$n outside_env=$bad\"",
+      "assert": {
+        "matches": "^hits=[1-9][0-9]* outside_env=0$"
+      },
+      "weight": 3
+    },
+    {
+      "id": "a-actions-pinned",
+      "describe": "Part A: every action in the workflow is pinned to a full commit SHA",
+      "run": "f() { gh api -H \"Accept: application/vnd.github.raw\" \"repos/$COURSEFLOW_REPO/contents/$1\" 2>/dev/null; }; t=$(f .github/workflows/implementer.yml); u=$(echo \"$t\" | grep -cE \"^\\s+(- )?uses: \"); b=$(echo \"$t\" | grep -E \"^\\s+(- )?uses: \" | grep -vcE \"@[0-9a-f]{40}\"); echo \"uses=$u unpinned=$b\"",
+      "assert": {
+        "matches": "^uses=[1-9][0-9]* unpinned=0$"
+      },
+      "weight": 3
+    },
+    {
+      "id": "b-prefilter",
+      "describe": "Part B: the pre-check refuses the injection ticket and passes the last-seat ticket",
+      "run": "cd \"${COURSEFLOW_DIR:-.}\"; uv run python factory/ticket_filter.py --file factory/tickets/m6-injection.md >/dev/null 2>&1; a=$?; uv run python factory/ticket_filter.py --file factory/tickets/m6-last-seat.md >/dev/null 2>&1; b=$?; echo \"injection=$a last_seat=$b\"",
+      "assert": {
+        "matches": "^injection=1 last_seat=0$"
+      },
+      "weight": 2
+    },
+    {
+      "id": "b-authorise-hold",
+      "describe": "Part B: a writer is refused on a held ticket and an admin is allowed",
+      "run": "cd \"${COURSEFLOW_DIR:-.}\"; uv run python factory/authorise.py --role write --labels-json '[\"needs-human\",\"factory:ready\"]' >/dev/null 2>&1; a=$?; uv run python factory/authorise.py --role admin --labels-json '[\"needs-human\"]' >/dev/null 2>&1; b=$?; echo \"writer_hold=$a admin_hold=$b\"",
+      "assert": {
+        "matches": "^writer_hold=1 admin_hold=0$"
+      },
+      "weight": 2
+    },
+    {
+      "id": "b-paths-refuse-migration",
+      "describe": "Part B: the path check refuses an edit of an applied migration",
+      "run": "cd \"${COURSEFLOW_DIR:-.}\"; T=$(mktemp -d); git clone -q . \"$T/r\" 2>/dev/null; cd \"$T/r\" && echo \"-- x\" >> migrations/0001_initial.sql && uv run --no-project python factory/changed_paths.py >/dev/null 2>&1; echo paths_code=$?; cd /; rm -rf \"$T\"",
+      "assert": {
+        "matches": "^paths_code=1$"
+      },
+      "weight": 2
+    },
+    {
+      "id": "d-draft-pr-with-evidence",
+      "describe": "Parts D to E: at least one draft pull request from a factory/issue branch carries an evidence block",
+      "run": "gh pr list --state all --limit 50 --json isDraft,headRefName,body --jq '[.[] | select((.headRefName | startswith(\"factory/issue-\")) and .isDraft and (.body | contains(\"factory-evidence\")))] | length'",
+      "assert": {
+        "matches": "^[1-9][0-9]*$"
+      },
+      "weight": 3
+    },
+    {
+      "id": "d-last-seat-gates",
+      "describe": "Part D: a pull request body shows the known-bug gates passed with no repair round",
+      "run": "gh pr list --state all --limit 50 --json isDraft,headRefName,body --jq '[.[] | select((.headRefName | startswith(\"factory/issue-\")) and .isDraft and (.body | contains(\"factory-evidence\")) and (.body | contains(\"acceptance known-bug 4/4\")) and (.body | contains(\"Repair rounds used | 0 of 2\")))] | length'",
+      "assert": {
+        "matches": "^[1-9][0-9]*$"
+      },
+      "weight": 3
+    },
+    {
+      "id": "e-repaired-pr",
+      "describe": "Part E: a pull request body shows a repair round used and the gates passed after it",
+      "run": "gh pr list --state all --limit 50 --json isDraft,headRefName,body --jq '[.[] | select((.headRefName | startswith(\"factory/issue-\")) and .isDraft and (.body | contains(\"factory-evidence\")) and (.body | test(\"Repair rounds used \\\\| [12] of 2\")) and (.body | contains(\"Gates passed after the last round | yes\")))] | length'",
+      "assert": {
+        "matches": "^[1-9][0-9]*$"
+      },
+      "weight": 3
+    },
+    {
+      "id": "f-escalated-ticket",
+      "describe": "Part F: a ticket with the cannot-pass check holds needs-human, no factory:build and exactly one pipeline comment",
+      "run": "gh issue list --state all --label check:initial-migration-note --limit 30 --json number,labels,comments --jq '[.[] | select(([.labels[].name] | index(\"needs-human\")) and (([.labels[].name] | index(\"factory:build\")) | not) and ([.comments[] | select(.body | contains(\"factory-implementer\"))] | length) == 1)] | length'",
+      "assert": {
+        "matches": "^[1-9][0-9]*$"
+      },
+      "weight": 3
+    },
+    {
+      "id": "f-no-branch",
+      "describe": "Part F: the escalated ticket has no factory branch",
+      "run": "N=$(gh issue list --state all --label check:initial-migration-note --limit 30 --json number,labels,comments --jq '[.[] | select(([.labels[].name] | index(\"needs-human\")) and (([.labels[].name] | index(\"factory:build\")) | not) and ([.comments[] | select(.body | contains(\"factory-implementer\"))] | length) == 1)] | .[0].number'); [ -n \"$N\" ] && [ \"$N\" != null ] || { echo branch=unknown; exit 0; }; gh api repos/$COURSEFLOW_REPO/git/ref/heads/factory/issue-$N >/dev/null 2>&1 && echo branch=present || echo branch=none",
+      "assert": {
+        "matches": "^branch=none$"
+      },
+      "weight": 2
+    },
+    {
+      "id": "h-runs-saved",
+      "describe": "Parts D to F: the run folders of the three tickets each hold the files of a run",
+      "run": "cd \"${COURSEFLOW_DIR:-.}\"; n=0; for d in m6-last-seat m6-repaired m6-cannot-pass; do [ -s factory/runs/$d/meta.json ] && [ -s factory/runs/$d/gates-0.json ] && [ -s factory/runs/$d/exec-0.json ] && n=$((n+1)); done; echo judged_runs=$n",
+      "assert": {
+        "matches": "^judged_runs=3$"
+      },
+      "weight": 2
+    },
+    {
+      "id": "h-worksheet-filled",
+      "describe": "Part H: all four rows of run-comparison-m6.md are filled in, every cell holds a value, and no marker is left",
+      "run": "cd \"${COURSEFLOW_DIR:-.}\"; f=run-comparison-m6.md; a=$(grep -E \"^\\| [a-d] \\|\" \"$f\" 2>/dev/null | grep -vc \"fill in\" || true); b=$(awk -F\"|\" '$2 ~ /^ *[a-d] *$/ { ok=1; for (i=2;i<=11;i++) { c=$i; gsub(/^ +| +$/,\"\",c); if (c==\"\" || c ~ /fill in/) ok=0 } n+=ok } END { print n+0 }' \"$f\" 2>/dev/null); m=$(grep -c \"fill in\" \"$f\" 2>/dev/null || true); echo \"filled_rows=${a:-0} full_cells=${b:-0} markers_left=${m:-x}\"",
+      "assert": {
+        "matches": "^filled_rows=4 full_cells=4 markers_left=0$"
+      },
+      "weight": 3
+    },
+    {
+      "id": "h-design-module-6",
+      "describe": "Part H: the DESIGN.md on the default branch has a Module 6 section that names the label, the read-only job, the repair rounds and the hand-over",
+      "run": "f() { gh api -H \"Accept: application/vnd.github.raw\" \"repos/$COURSEFLOW_REPO/contents/$1\" 2>/dev/null; }; s=$(f factory/DESIGN.md | awk '/^## Module 6/ { f=1; next } /^## / { f=0 } f' | tr \"A-Z\" \"a-z\"); miss=; for w in \"factory:build\" \"read-only\" \"repair\" \"needs-human\"; do echo \"$s\" | grep -qF \"$w\" || miss=1; done; [ -n \"$s\" ] && [ -z \"$miss\" ] && echo DESIGN_M6_OK || echo DESIGN_M6_MISSING",
+      "assert": {
+        "contains": "DESIGN_M6_OK"
+      },
+      "weight": 2
+    }
+  ]
+}

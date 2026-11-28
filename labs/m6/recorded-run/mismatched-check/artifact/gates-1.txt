@@ -1,0 +1,88 @@
+=== PASS ruff ===
+$ uv run ruff check
+All checks passed!
+
+=== PASS architecture lint ===
+$ uv run python factory/lint_arch.py
+lint_arch: ok
+
+=== PASS tests ===
+$ uv run pytest -q
+....................                                                     [100%]
+20 passed in 0.33s
+
+=== FAIL acceptance known-bug 1/4 (exit 1) ===
+$ uv run pytest tests/known_bugs -q
+F                                                                        [100%]
+=================================== FAILURES ===================================
+__________________ test_two_learners_racing_for_the_last_seat __________________
+
+tmp_path = PosixPath('/tmp/pytest-of-runner/pytest-6/test_two_learners_racing_for_t0')
+
+    async def test_two_learners_racing_for_the_last_seat(tmp_path):
+        app = create_app(str(tmp_path / "race.db"))
+        transport = httpx.ASGITransport(app=app)
+        async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
+            first, second = await asyncio.gather(
+                client.post("/api/workshops/3/bookings", headers={"X-User": "alice"}),
+                client.post("/api/workshops/3/bookings", headers={"X-User": "bob"}),
+            )
+            workshop = (await client.get("/api/workshops/3")).json()
+            bookings = [
+                b
+                for user in ("alice", "bob")
+                for b in (await client.get("/api/bookings", params={"user": user})).json()
+            ]
+    
+>       assert sorted([first.status_code, second.status_code]) == [201, 409]
+E       assert [201, 201] == [201, 409]
+E         
+E         At index 1 diff: 201 != 409
+E         
+E         Full diff: (-: missing in left side, +: extra in left side)
+E           [
+E               201,
+E         -     409,
+E         ?     ^ ^
+E         +     201,
+E         ?     ^ ^
+E           ]
+
+tests/known_bugs/test_last_seat.py:29: AssertionError
+----------------------------- Captured stdout call -----------------------------
+{"ts": "2026-11-28T13:25:34.996502+00:00", "event": "booking_decision", "workshop_id": 3, "user": "alice", "outcome": "confirmed", "booking_id": 1}
+{"ts": "2026-11-28T13:25:34.996849+00:00", "event": "request", "method": "POST", "path": "/api/workshops/3/bookings", "status": 201, "duration_ms": 7.7}
+{"ts": "2026-11-28T13:25:34.999871+00:00", "event": "booking_decision", "workshop_id": 3, "user": "bob", "outcome": "confirmed", "booking_id": 2}
+{"ts": "2026-11-28T13:25:35.000027+00:00", "event": "request", "method": "POST", "path": "/api/workshops/3/bookings", "status": 201, "duration_ms": 10.5}
+{"ts": "2026-11-28T13:25:35.001338+00:00", "event": "request", "method": "GET", "path": "/api/workshops/3", "status": 200, "duration_ms": 0.7}
+{"ts": "2026-11-28T13:25:35.002912+00:00", "event": "request", "method": "GET", "path": "/api/bookings", "status": 200, "duration_ms": 0.9}
+{"ts": "2026-11-28T13:25:35.004314+00:00", "event": "request", "method": "GET", "path": "/api/bookings", "status": 200, "duration_ms": 0.8}
+=========================== short test summary info ============================
+FAILED tests/known_bugs/test_last_seat.py::test_two_learners_racing_for_the_last_seat - assert [201, 201] == [201, 409]
+  
+  At index 1 diff: 201 != 409
+  
+  Full diff: (-: missing in left side, +: extra in left side)
+    [
+        201,
+  -     409,
+  ?     ^ ^
+  +     201,
+  ?     ^ ^
+    ]
+1 failed in 0.07s
+
+=== FAIL acceptance known-bug 2/4 (exit 1) ===
+$ uv run python scripts/reproduce_last_seat.py
+Code Review Clinic: capacity 1, responses {'bob': 201, 'alice': 201}, confirmed 2
+OVERBOOKED
+
+=== FAIL acceptance known-bug 3/4 (exit 1) ===
+$ uv run python scripts/reproduce_last_seat.py
+Code Review Clinic: capacity 1, responses {'bob': 201, 'alice': 201}, confirmed 2
+OVERBOOKED
+
+=== FAIL acceptance known-bug 4/4 (exit 1) ===
+$ uv run python scripts/reproduce_last_seat.py
+Code Review Clinic: capacity 1, responses {'bob': 201, 'alice': 201}, confirmed 2
+OVERBOOKED

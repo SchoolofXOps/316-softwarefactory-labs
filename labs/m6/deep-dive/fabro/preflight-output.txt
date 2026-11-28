@@ -1,0 +1,7 @@
+  × Failed to start fabro server for <home>/.fabro/storage
+  ╰─▶ Cannot reach Fabro server: no settings.toml configured.
+
+      Run one of:
+        fabro server start    # browser-based wizard
+        fabro install         # terminal wizard
+

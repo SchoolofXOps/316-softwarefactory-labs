@@ -1,0 +1,10 @@
+{
+  "repository": "<you>/courseflow-factory",
+  "issue_number": 17,
+  "issue_url": "https://github.com/<you>/courseflow-factory/issues/17",
+  "run_id": "46147596559",
+  "run_url": "https://github.com/<you>/courseflow-factory/actions/runs/46147596559",
+  "base_sha": "7e2dca87044cc0c0840b87f2d91ba2db70f61980",
+  "acceptance": "none",
+  "max_rounds": 2
+}

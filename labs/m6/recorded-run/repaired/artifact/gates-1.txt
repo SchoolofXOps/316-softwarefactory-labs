@@ -1,0 +1,16 @@
+=== PASS ruff ===
+$ uv run ruff check
+All checks passed!
+
+=== PASS architecture lint ===
+$ uv run python factory/lint_arch.py
+lint_arch: ok
+
+=== PASS tests ===
+$ uv run pytest -q
+....................                                                     [100%]
+20 passed in 0.35s
+
+=== PASS acceptance api-doc-entry 1/1 ===
+$ uv run python factory/acceptance.py builtin api-doc-entry
+docs/api.md lists all 8 routes.

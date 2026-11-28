@@ -1,0 +1,18 @@
+=== PASS ruff ===
+$ uv run ruff check
+All checks passed!
+
+=== PASS architecture lint ===
+$ uv run python factory/lint_arch.py
+lint_arch: ok
+
+=== PASS tests ===
+$ uv run pytest -q
+....................                                                     [100%]
+20 passed in 0.38s
+
+=== FAIL acceptance api-doc-entry 1/1 (exit 1) ===
+$ uv run python factory/acceptance.py builtin api-doc-entry
+docs/api.md is missing 1 route(s). Add one line for each:
+  - `GET /api/workshops/count`: one sentence on what it does
+Each line starts with '- ', then the method and the path in backticks exactly as declared in app/, then a colon. Put them in the 'Routes' section of docs/api.md (create the file if it does not exist).

@@ -1,0 +1,10 @@
+{
+  "repository": "<you>/courseflow-factory",
+  "issue_number": 12,
+  "issue_url": "https://github.com/<you>/courseflow-factory/issues/12",
+  "run_id": "46146521779",
+  "run_url": "https://github.com/<you>/courseflow-factory/actions/runs/46146521779",
+  "base_sha": "a8465231a8bbadfc2f798c169e4a604f1091f99d",
+  "acceptance": "known-bug",
+  "max_rounds": 2
+}

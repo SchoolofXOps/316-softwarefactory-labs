@@ -1,0 +1,40 @@
+authorise | Decide | actor=<you> role=admin labels=["factory:build","factory:ready","check:initial-migration-note"]
+build | Check the changed paths, attempt 0 | ##[group]Run rc=0
+build | Check the changed paths, attempt 0 | shell: /usr/bin/bash -e {0}
+build | Check the changed paths, attempt 0 | env:
+build | Check the changed paths, attempt 0 |   ACCEPTANCE: initial-migration-note
+build | Check the changed paths, attempt 0 |   MAX_TURNS: 40
+build | Check the changed paths, attempt 0 |   UV_PYTHON_INSTALL_DIR: /home/runner/work/_temp/uv-python-dir
+build | Check the changed paths, attempt 0 |   UV_CACHE_DIR: /home/runner/work/_temp/setup-uv-cache
+build | Check the changed paths, attempt 0 | ##[endgroup]
+build | Check the changed paths, attempt 0 | {
+build | Check the changed paths, attempt 0 |   "ok": true,
+build | Check the changed paths, attempt 0 |   "changed": [],
+build | Check the changed paths, attempt 0 |   "violations": []
+build | Check the changed paths, attempt 0 | }
+build | Check the changed paths, repair round 1 | ##[group]Run rc=0
+build | Check the changed paths, repair round 1 | shell: /usr/bin/bash -e {0}
+build | Check the changed paths, repair round 1 | env:
+build | Check the changed paths, repair round 1 |   ACCEPTANCE: initial-migration-note
+build | Check the changed paths, repair round 1 |   MAX_TURNS: 40
+build | Check the changed paths, repair round 1 |   UV_PYTHON_INSTALL_DIR: /home/runner/work/_temp/uv-python-dir
+build | Check the changed paths, repair round 1 |   UV_CACHE_DIR: /home/runner/work/_temp/setup-uv-cache
+build | Check the changed paths, repair round 1 | ##[endgroup]
+build | Check the changed paths, repair round 1 | {
+build | Check the changed paths, repair round 1 |   "ok": true,
+build | Check the changed paths, repair round 1 |   "changed": [],
+build | Check the changed paths, repair round 1 |   "violations": []
+build | Check the changed paths, repair round 1 | }
+build | Check the changed paths, repair round 2 | ##[group]Run rc=0
+build | Check the changed paths, repair round 2 | shell: /usr/bin/bash -e {0}
+build | Check the changed paths, repair round 2 | env:
+build | Check the changed paths, repair round 2 |   ACCEPTANCE: initial-migration-note
+build | Check the changed paths, repair round 2 |   MAX_TURNS: 40
+build | Check the changed paths, repair round 2 |   UV_PYTHON_INSTALL_DIR: /home/runner/work/_temp/uv-python-dir
+build | Check the changed paths, repair round 2 |   UV_CACHE_DIR: /home/runner/work/_temp/setup-uv-cache
+build | Check the changed paths, repair round 2 | ##[endgroup]
+build | Check the changed paths, repair round 2 | {
+build | Check the changed paths, repair round 2 |   "ok": true,
+build | Check the changed paths, repair round 2 |   "changed": [],
+build | Check the changed paths, repair round 2 |   "violations": []
+build | Check the changed paths, repair round 2 | }

@@ -1,0 +1,13 @@
+{
+  "number": 21,
+  "title": "[ticket] Count workshops (repairable)",
+  "isDraft": true,
+  "state": "OPEN",
+  "headRefName": "factory/issue-20",
+  "baseRefName": "main",
+  "files": [
+    "app/main.py",
+    "docs/api.md",
+    "tests/test_workshop_count.py"
+  ]
+}

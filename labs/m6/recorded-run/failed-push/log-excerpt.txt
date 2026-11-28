@@ -1,0 +1,10 @@
+publish | Push the branch |  ! [rejected]        HEAD -> factory/issue-17 (fetch first)
+publish | Push the branch | hint: Updates were rejected because the remote contains work that you do not
+publish | Push the branch |  ! [rejected]        HEAD -> factory/issue-17 (fetch first)
+publish | Push the branch | hint: Updates were rejected because the remote contains work that yo
+report | Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 |  ! [rejected]        HEAD -> factory/issue-17 (fetch first)
+report | Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 | hint: Updates were rejected because the remote contains work that you do not
+report | Run astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d |  ! [rejected]        HEAD -> factory/issue-17 (fetch first)
+report | Run astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d | hint: Updates were rejected because the remote contains work that you do not
+report | Say what happened |  ! [rejected]        HEAD -> factory/issue-17 (fetch first)
+report | Say what happened | hint: Updates were rejected because the remote contains work that you do not

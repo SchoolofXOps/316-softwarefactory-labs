@@ -1,0 +1,26 @@
+authorise | Decide | actor=<you> role=admin labels=["factory:build","needs-human"]
+build | Check the changed paths, attempt 0 | ##[group]Run rc=0
+build | Check the changed paths, attempt 0 | {
+build | Check the changed paths, attempt 0 |   "ok": false,
+build | Check the changed paths, attempt 0 |   "changed": [
+build | Check the changed paths, attempt 0 |     "app/main.py",
+build | Check the changed paths, attempt 0 |     "docs/api.md",
+build | Check the changed paths, attempt 0 |     "tests/test_workshops.py"
+build | Check the changed paths, attempt 0 |   ],
+build | Check the changed paths, attempt 0 |   "violations": [
+build | Check the changed paths, attempt 0 |     {
+build | Check the changed paths, attempt 0 |       "path": "tests/test_workshops.py",
+build | Check the changed paths, attempt 0 |       "status": "M",
+build | Check the changed paths, attempt 0 |       "reason": "Existing tests are the contract. Add a new test file instead of changing one."
+build | Check the changed paths, attempt 0 |     }
+build | Check the changed paths, attempt 0 |   ]
+build | Check the changed paths, attempt 0 | }
+build | Check the changed paths, attempt 0 | ##[error]Process completed with exit code 1.
+build | Name the outcome | ##[group]Run uv run --no-project python factory/run_state.py decide --out-dir .factory-run --github-output "$GITHUB_OUTPUT"
+build | Name the outcome | ##[endgroup]
+report | Say what happened |   OUTCOME: path_violation
+report | Say what happened |   ROUNDS: 0
+report | Say what happened |   BUILD_TEXT: - tests/test_workshops.py: Existing tests are the contract. Add a new test file instead of changing one.
+report | Say what happened |   PUBLISH_RESULT: skipped
+report | Say what happened | updated comment 7240672064 on #27
+report | Say what happened | ##[warning]path_violation. The run is green on purpose: the pipeline did what it is built to do.

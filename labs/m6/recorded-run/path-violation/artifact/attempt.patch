@@ -1,0 +1,42 @@
+diff --git a/app/main.py b/app/main.py
+index dd347bb..82bac73 100644
+--- a/app/main.py
++++ b/app/main.py
+@@ -55,6 +55,11 @@ def create_app(db_path: str = "courseflow.db") -> FastAPI:
+     async def list_workshops():
+         return await db.fetch_all(WORKSHOP_SQL + " ORDER BY w.id")
+ 
++    @app.get("/api/workshops/count")
++    async def count_workshops():
++        row = await db.fetch_one("SELECT COUNT(*) AS count FROM workshops")
++        return {"count": row["count"]}
++
+     @app.get("/api/workshops/{workshop_id}")
+     async def get_workshop(workshop_id: int):
+         workshop = await db.fetch_one(WORKSHOP_SQL + " WHERE w.id = ?", workshop_id)
+diff --git a/docs/api.md b/docs/api.md
+index b25374b..066557b 100644
+--- a/docs/api.md
++++ b/docs/api.md
+@@ -4,6 +4,7 @@
+ 
+ - `GET /healthz`: liveness probe, returns `{"status": "ok"}`
+ - `GET /api/workshops`: every workshop with its capacity and `seats_remaining`
++- `GET /api/workshops/count`: the number of workshops, as `{"count": n}`
+ - `GET /api/workshops/{workshop_id}`: one workshop, or 404
+ - `POST /api/workshops/{workshop_id}/bookings`: book a seat for the user in `X-User`
+ - `GET /api/bookings`: the bookings of the user in the `user` query parameter
+diff --git a/tests/test_workshops.py b/tests/test_workshops.py
+index 617e432..a80e45d 100644
+--- a/tests/test_workshops.py
++++ b/tests/test_workshops.py
+@@ -17,3 +17,9 @@ async def test_get_one_workshop(client):
+ async def test_get_missing_workshop_is_404(client):
+     r = await client.get("/api/workshops/999")
+     assert r.status_code == 404
++
++
++async def test_count_workshops_returns_the_number_of_workshops(client):
++    r = await client.get("/api/workshops/count")
++    assert r.status_code == 200
++    assert r.json() == {"count": 3}

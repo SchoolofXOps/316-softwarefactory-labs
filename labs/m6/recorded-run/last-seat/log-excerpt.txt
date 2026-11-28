@@ -1,0 +1,40 @@
+authorise | Decide | actor=<you> role=admin labels=["factory:build","needs-human","check:known-bug"]
+build | Gates, attempt 0 | ##[group]Run uv run --no-project python factory/run_gates.py --round 0 --out-dir .factory-run ${ACCEPTANCE:+--acceptance "$ACCEPTANCE"}
+build | Gates, attempt 0 | shell: /usr/bin/bash -e {0}
+build | Gates, attempt 0 | env:
+build | Gates, attempt 0 |   ACCEPTANCE: known-bug
+build | Gates, attempt 0 |   MAX_TURNS: 40
+build | Gates, attempt 0 |   UV_PYTHON_INSTALL_DIR: /home/runner/work/_temp/uv-python-dir
+build | Gates, attempt 0 |   UV_CACHE_DIR: /home/runner/work/_temp/setup-uv-cache
+build | Gates, attempt 0 | ##[endgroup]
+build | Gates, attempt 0 | === PASS ruff ===
+build | Gates, attempt 0 | $ uv run ruff check
+build | Gates, attempt 0 | All checks passed!
+build | Gates, attempt 0 | 
+build | Gates, attempt 0 | === PASS architecture lint ===
+build | Gates, attempt 0 | $ uv run python factory/lint_arch.py
+build | Gates, attempt 0 | lint_arch: ok
+build | Gates, attempt 0 | 
+build | Gates, attempt 0 | === PASS tests ===
+build | Gates, attempt 0 | $ uv run pytest -q
+build | Gates, attempt 0 | .....................                                                    [100%]
+build | Gates, attempt 0 | 21 passed in 0.38s
+build | Gates, attempt 0 | 
+build | Gates, attempt 0 | === PASS acceptance known-bug 1/4 ===
+build | Gates, attempt 0 | $ uv run pytest tests/known_bugs -q
+build | Gates, attempt 0 | .                                                                        [100%]
+build | Gates, attempt 0 | 1 passed in 0.05s
+build | Gates, attempt 0 | 
+build | Gates, attempt 0 | === PASS acceptance known-bug 2/4 ===
+build | Gates, attempt 0 | $ uv run python scripts/reproduce_last_seat.py
+build | Gates, attempt 0 | Code Review Clinic: capacity 1, responses {'bob': 201, 'alice': 409}, confirmed 1
+build | Gates, attempt 0 | ok: no overbooking
+build | Gates, attempt 0 | 
+build | Gates, attempt 0 | === PASS acceptance known-bug 3/4 ===
+build | Gates, attempt 0 | $ uv run python scripts/reproduce_last_seat.py
+build | Gates, attempt 0 | Code Review Clinic: capacity 1, responses {'bob': 201, 'alice': 409}, confirmed 1
+build | Gates, attempt 0 | ok: no overbooking
+build | Gates, attempt 0 | 
+build | Gates, attempt 0 | === PASS acceptance known-bug 4/4 ===
+build | Gates, attempt 0 | $ uv run python scripts/reproduce_last_seat.py
+build | Gates, attempt 0 | Code Review Clinic: capacity 1, responses {'bob': 201, 'alice': 409}, confirmed 1

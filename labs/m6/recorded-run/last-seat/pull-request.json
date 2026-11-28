@@ -1,0 +1,14 @@
+{
+  "number": 15,
+  "title": "[ticket] The last seat is never sold twice",
+  "isDraft": true,
+  "state": "OPEN",
+  "headRefName": "factory/issue-12",
+  "baseRefName": "main",
+  "files": [
+    "app/bookings.py",
+    "app/db.py",
+    "docs/architecture.md",
+    "tests/test_booking_races.py"
+  ]
+}

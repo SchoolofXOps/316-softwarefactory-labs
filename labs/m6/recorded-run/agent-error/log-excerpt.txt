@@ -1,0 +1,12 @@
+build | Agent, attempt 0 |   "subtype": "error_max_turns",
+build | Check the agent's result, attempt 0 | The agent reported an error (subtype=error_max_turns round 0):
+build | Fail the run when the agent reported an error | ##[group]Run # The agent's own words are in the log of the check step above and in the evidence.
+build | Fail the run when the agent reported an error | shell: /usr/bin/bash -e {0}
+build | Fail the run when the agent reported an error | env:
+build | Fail the run when the agent reported an error |   ACCEPTANCE: 
+build | Fail the run when the agent reported an error |   MAX_TURNS: 1
+build | Fail the run when the agent reported an error |   UV_PYTHON_INSTALL_DIR: /home/runner/work/_temp/uv-python-dir
+build | Fail the run when the agent reported an error |   UV_CACHE_DIR: /home/runner/work/_temp/setup-uv-cache
+build | Fail the run when the agent reported an error | ##[endgroup]
+build | Fail the run when the agent reported an error | ##[error]See the check step above for what it said.
+build | Fail the run when the agent reported an error | ##[error]Process completed with exit code 1.

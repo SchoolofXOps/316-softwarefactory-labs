@@ -1,0 +1,48 @@
+{
+  "round": 2,
+  "passed": false,
+  "gates": [
+    {
+      "name": "ruff",
+      "command": "uv run ruff check",
+      "exit_code": 0,
+      "seconds": 0.0
+    },
+    {
+      "name": "architecture lint",
+      "command": "uv run python factory/lint_arch.py",
+      "exit_code": 0,
+      "seconds": 0.1
+    },
+    {
+      "name": "tests",
+      "command": "uv run pytest -q",
+      "exit_code": 0,
+      "seconds": 1.1
+    },
+    {
+      "name": "acceptance known-bug 1/4",
+      "command": "uv run pytest tests/known_bugs -q",
+      "exit_code": 1,
+      "seconds": 0.6
+    },
+    {
+      "name": "acceptance known-bug 2/4",
+      "command": "uv run python scripts/reproduce_last_seat.py",
+      "exit_code": 1,
+      "seconds": 0.8
+    },
+    {
+      "name": "acceptance known-bug 3/4",
+      "command": "uv run python scripts/reproduce_last_seat.py",
+      "exit_code": 1,
+      "seconds": 0.7
+    },
+    {
+      "name": "acceptance known-bug 4/4",
+      "command": "uv run python scripts/reproduce_last_seat.py",
+      "exit_code": 1,
+      "seconds": 0.8
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+guard | Count open pull requests for this ticket | ##[group]Run n=$(gh pr list --repo "$GITHUB_REPOSITORY" --head "$BRANCH" --state open --json number --jq length)
+guard | Count open pull requests for this ticket | shell: /usr/bin/bash -e {0}
+guard | Count open pull requests for this ticket | env:
+guard | Count open pull requests for this ticket |   GH_TOKEN: ***
+guard | Count open pull requests for this ticket |   BRANCH: factory/issue-12
+guard | Count open pull requests for this ticket | ##[endgroup]
+guard | Count open pull requests for this ticket | open pull requests for factory/issue-12: 1
+report | Say what happened | Duplicate event: a pull request is already open. Nothing to do.

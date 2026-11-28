@@ -1,0 +1,49 @@
+{
+  "checks": [
+    {
+      "id": "dd-lock-compiled",
+      "describe": "Deep Dive: the compiled gh-aw lock file is in ~/factory/dd-m6-aw and has the agent, detection and safe_outputs jobs",
+      "run": "L=$HOME/factory/dd-m6-aw/.github/workflows/implementer-aw.lock.yml; echo \"agent=$(grep -c '^  agent:$' $L) detection=$(grep -c '^  detection:$' $L) safe_outputs=$(grep -c '^  safe_outputs:$' $L)\"",
+      "assert": {
+        "matches": "^agent=1 detection=1 safe_outputs=1$"
+      },
+      "weight": 3
+    },
+    {
+      "id": "dd-agent-read-only",
+      "describe": "Deep Dive: in the lock file the agent job asks for read permissions only",
+      "run": "L=$HOME/factory/dd-m6-aw/.github/workflows/implementer-aw.lock.yml; n=$(awk '/^  [a-z_]+:$/ {job=$1} job==\"agent:\" && /^      (contents|issues|pull-requests): /{print $1 $2}' $L | wc -l | tr -d \" \"); w=$(awk '/^  [a-z_]+:$/ {job=$1} job==\"agent:\" && /^      (contents|issues|pull-requests): /{print $1 $2}' $L | grep -c write || true); echo \"agent_perm_lines=$n agent_write=$w\"",
+      "assert": {
+        "matches": "^agent_perm_lines=[1-9] agent_write=0$"
+      },
+      "weight": 3
+    },
+    {
+      "id": "dd-both-converted",
+      "describe": "Deep Dive: your implementer.yml and the lock file were converted to JSON, and your file has its six jobs",
+      "run": "D=$HOME/factory/dd-m6-aw; echo \"own_jobs=$(jq '.jobs | length' $D/own.json 2>/dev/null) aw_jobs=$(jq '.jobs | length' $D/aw.json 2>/dev/null)\"",
+      "assert": {
+        "matches": "^own_jobs=6 aw_jobs=[1-9][0-9]*$"
+      },
+      "weight": 2
+    },
+    {
+      "id": "dd-fabro-graph-read",
+      "describe": "Deep Dive: the Fabro graph in the labs folder has 9 nodes, 12 edges and one repair node limited to 2 visits",
+      "run": "F=$HOME/factory/316-softwarefactory-labs/labs/m6/deep-dive/fabro/implementer.fabro; echo \"nodes=$(grep -E '^\\s+[a-z_]+\\s+\\[' $F | grep -vc '^\\s*graph') edges=$(grep -o -- '->' $F | wc -l | tr -d ' ') visits=$(grep -c 'max_visits=\"2\"' $F)\"",
+      "assert": {
+        "matches": "^nodes=9 edges=12 visits=1$"
+      },
+      "weight": 2
+    },
+    {
+      "id": "dd-worksheet-filled",
+      "describe": "Deep Dive: all six rows of pipeline-comparison-m6.md are filled in, every cell holds a value, and no marker is left",
+      "run": "cd \"${COURSEFLOW_DIR:-.}\"; f=pipeline-comparison-m6.md; a=$(grep -E \"^\\| [a-f] \\|\" \"$f\" 2>/dev/null | grep -vc \"fill in\" || true); b=$(awk -F\"|\" '$2 ~ /^ *[a-f] *$/ { ok=1; for (i=2;i<=6;i++) { c=$i; gsub(/^ +| +$/,\"\",c); if (c==\"\" || c ~ /fill in/) ok=0 } n+=ok } END { print n+0 }' \"$f\" 2>/dev/null); m=$(grep -c \"fill in\" \"$f\" 2>/dev/null || true); echo \"filled_rows=${a:-0} full_cells=${b:-0} markers_left=${m:-x}\"",
+      "assert": {
+        "matches": "^filled_rows=6 full_cells=6 markers_left=0$"
+      },
+      "weight": 3
+    }
+  ]
+}
