@@ -1,0 +1,133 @@
+diff --git a/app/bookings.py b/app/bookings.py
+index edacc60..bb346aa 100644
+--- a/app/bookings.py
++++ b/app/bookings.py
+@@ -7,30 +7,34 @@ class BookingError(Exception):
+         self.detail = detail
+ 
+ 
+-async def book_seat(db: Database, workshop_id: int, user_id: str) -> dict:
+-    workshop = await db.fetch_one("SELECT * FROM workshops WHERE id = ?", workshop_id)
++def _book(conn, workshop_id: int, user_id: str) -> dict:
++    # Runs inside BEGIN IMMEDIATE: checks and inserts are one atomic step.
++    workshop = conn.execute("SELECT * FROM workshops WHERE id = ?", (workshop_id,)).fetchone()
+     if workshop is None:
+         raise BookingError(404, "Workshop not found")
+ 
+-    already = await db.fetch_one(
+-        "SELECT id FROM bookings WHERE workshop_id = ? AND user_id = ?", workshop_id, user_id
+-    )
++    already = conn.execute(
++        "SELECT id FROM bookings WHERE workshop_id = ? AND user_id = ?", (workshop_id, user_id)
++    ).fetchone()
+     if already:
+         raise BookingError(409, "You already booked this workshop")
+ 
+-    taken = await db.fetch_one(
++    taken = conn.execute(
+         "SELECT COUNT(*) AS n FROM bookings WHERE workshop_id = ? AND status = 'confirmed'",
+-        workshop_id,
+-    )
++        (workshop_id,),
++    ).fetchone()
+     if taken["n"] >= workshop["capacity"]:
+         raise BookingError(409, "This workshop is full")
+ 
+-    await db.execute(
++    conn.execute(
+         "INSERT INTO audit_log (event, workshop_id, user_id) VALUES ('booking_accepted', ?, ?)",
+-        workshop_id,
+-        user_id,
++        (workshop_id, user_id),
+     )
+-    booking_id = await db.execute(
+-        "INSERT INTO bookings (workshop_id, user_id) VALUES (?, ?)", workshop_id, user_id
++    cur = conn.execute(
++        "INSERT INTO bookings (workshop_id, user_id) VALUES (?, ?)", (workshop_id, user_id)
+     )
+-    return await db.fetch_one("SELECT * FROM bookings WHERE id = ?", booking_id)
++    return dict(conn.execute("SELECT * FROM bookings WHERE id = ?", (cur.lastrowid,)).fetchone())
++
++
++async def book_seat(db: Database, workshop_id: int, user_id: str) -> dict:
++    return await db.transaction(lambda conn: _book(conn, workshop_id, user_id))
+diff --git a/app/db.py b/app/db.py
+index 9ae5a10..f0888e7 100644
+--- a/app/db.py
++++ b/app/db.py
+@@ -68,6 +68,25 @@ class Database:
+         finally:
+             conn.close()
+ 
++    def _run_tx(self, fn):
++        conn = self._connect()
++        conn.isolation_level = None  # manual transaction control
++        try:
++            conn.execute("BEGIN IMMEDIATE")  # take the write lock before reading
++            try:
++                result = fn(conn)
++            except BaseException:
++                conn.execute("ROLLBACK")
++                raise
++            conn.execute("COMMIT")
++            return result
++        finally:
++            conn.close()
++
++    async def transaction(self, fn):
++        """Run fn(conn) atomically in a worker thread; the write lock is held throughout."""
++        return await asyncio.to_thread(self._run_tx, fn)
++
+     async def fetch_all(self, sql: str, *params) -> list[dict]:
+         return await asyncio.to_thread(self._run, sql, params, False)
+ 
+diff --git a/tests/test_booking_races.py b/tests/test_booking_races.py
+new file mode 100644
+index 0000000..7d350f2
+--- /dev/null
++++ b/tests/test_booking_races.py
+@@ -0,0 +1,44 @@
++import asyncio
++
++
++def post(client, workshop, user):
++    return client.post(f"/api/workshops/{workshop}/bookings", headers={"X-User": user})
++
++
++async def mine(client, user, workshop):
++    rows = (await client.get("/api/bookings", params={"user": user})).json()
++    return [b for b in rows if b["workshop_id"] == workshop]
++
++
++async def test_three_users_two_seats(client):
++    rs = await asyncio.gather(*(post(client, 2, u) for u in ("alice", "bob", "carol")))
++    assert sorted(r.status_code for r in rs) == [201, 201, 409]
++    assert [r.json()["detail"] for r in rs if r.status_code == 409] == ["This workshop is full"]
++    assert (await client.get("/api/workshops/2")).json()["seats_remaining"] == 0
++
++
++async def test_rebook_keeps_single_booking(client):
++    first = await post(client, 1, "alice")
++    again = await post(client, 1, "alice")
++    assert first.status_code == 201
++    assert again.status_code == 409
++    assert again.json()["detail"] == "You already booked this workshop"
++    assert len(await mine(client, "alice", 1)) == 1
++
++
++async def test_double_click(client):
++    rs = await asyncio.gather(post(client, 1, "alice"), post(client, 1, "alice"))
++    assert sorted(r.status_code for r in rs) == [201, 409]
++    assert [r.json()["detail"] for r in rs if r.status_code == 409] == [
++        "You already booked this workshop"
++    ]
++    assert len(await mine(client, "alice", 1)) == 1
++
++
++async def test_audit_row_only_for_winner(client, app):
++    rs = await asyncio.gather(post(client, 3, "alice"), post(client, 3, "bob"))
++    winner = "alice" if rs[0].status_code == 201 else "bob"
++    rows = await app.state.db.fetch_all(
++        "SELECT user_id FROM audit_log WHERE event='booking_accepted' AND workshop_id=3"
++    )
++    assert [r["user_id"] for r in rows] == [winner]

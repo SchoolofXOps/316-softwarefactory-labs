@@ -1,0 +1,12 @@
+# run 1
+Code Review Clinic: capacity 1, responses {'alice': 201, 'bob': 409}, confirmed 1
+ok: no overbooking
+exit=0
+# run 2
+Code Review Clinic: capacity 1, responses {'bob': 201, 'alice': 409}, confirmed 1
+ok: no overbooking
+exit=0
+# run 3
+Code Review Clinic: capacity 1, responses {'bob': 409, 'alice': 201}, confirmed 1
+ok: no overbooking
+exit=0

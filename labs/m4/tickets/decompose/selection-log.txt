@@ -1,0 +1,18 @@
+$ python3 factory/next-ticket.py tickets/decompose/fixtures/step0-all-open.json
+#1 Store a booking limit per user
+exit=0
+$ python3 factory/next-ticket.py tickets/decompose/fixtures/step1-1-closed.json
+#2 Enforce the booking limit
+exit=0
+$ python3 factory/next-ticket.py tickets/decompose/fixtures/step2-2-closed.json
+nothing ready
+exit=1
+$ python3 factory/next-ticket.py tickets/decompose/fixtures/step3-human-readies-3.json
+#3 Organizer override for the booking limit
+exit=0
+$ python3 factory/next-ticket.py tickets/decompose/fixtures/step4-3-closed.json
+#4 Show the booking limit in the interface
+exit=0
+$ python3 factory/next-ticket.py tickets/decompose/fixtures/step5-all-closed.json
+nothing ready
+exit=1

@@ -1,0 +1,4 @@
+10	[ticket] List every workshop with its capacity	factory:ready
+9	[ticket] The last seat is never sold twice	needs-human
+7	Count workshops, guarded run	factory:build
+1	Show remaining seats for a workshop	factory:build

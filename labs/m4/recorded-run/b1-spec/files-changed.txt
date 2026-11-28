@@ -1,0 +1,4 @@
+M	app/bookings.py
+M	app/db.py
+A	tests/test_booking_races.py
+--- modified or deleted tests that existed before (should be empty):

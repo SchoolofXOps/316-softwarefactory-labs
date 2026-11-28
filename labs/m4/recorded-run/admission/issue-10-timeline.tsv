@@ -1,0 +1,12 @@
+# issue #10 timeline: time, event, label, actor
+2026-11-28T09:28:18Z	labeled	needs-human	github-actions[bot]
+2026-11-28T09:28:20Z	commented		github-actions[bot]
+2026-11-28T09:28:54Z	renamed		<maintainer>
+2026-11-28T09:29:03Z	labeled	factory:ready	github-actions[bot]
+2026-11-28T09:29:03Z	unlabeled	needs-human	github-actions[bot]
+2026-11-28T09:29:40Z	labeled	needs-human	github-actions[bot]
+2026-11-28T09:29:40Z	unlabeled	factory:ready	github-actions[bot]
+2026-11-28T09:30:08Z	labeled	factory:ready	github-actions[bot]
+2026-11-28T09:30:08Z	unlabeled	needs-human	github-actions[bot]
+2026-11-28T09:30:27Z	labeled	question	<maintainer>
+2026-11-28T09:30:53Z	unlabeled	question	<maintainer>

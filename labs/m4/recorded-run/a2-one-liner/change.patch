@@ -1,0 +1,57 @@
+diff --git a/app/bookings.py b/app/bookings.py
+index edacc60..458ff34 100644
+--- a/app/bookings.py
++++ b/app/bookings.py
+@@ -18,11 +18,20 @@ async def book_seat(db: Database, workshop_id: int, user_id: str) -> dict:
+     if already:
+         raise BookingError(409, "You already booked this workshop")
+ 
+-    taken = await db.fetch_one(
+-        "SELECT COUNT(*) AS n FROM bookings WHERE workshop_id = ? AND status = 'confirmed'",
++    # Capacity check and insert are one atomic statement, so concurrent
++    # requests cannot both take the last seat.
++    booking_id = await db.execute_if_inserted(
++        """
++        INSERT INTO bookings (workshop_id, user_id)
++        SELECT w.id, ? FROM workshops w
++        WHERE w.id = ?
++          AND (SELECT COUNT(*) FROM bookings
++               WHERE workshop_id = w.id AND status = 'confirmed') < w.capacity
++        """,
++        user_id,
+         workshop_id,
+     )
+-    if taken["n"] >= workshop["capacity"]:
++    if booking_id is None:
+         raise BookingError(409, "This workshop is full")
+ 
+     await db.execute(
+@@ -30,7 +39,4 @@ async def book_seat(db: Database, workshop_id: int, user_id: str) -> dict:
+         workshop_id,
+         user_id,
+     )
+-    booking_id = await db.execute(
+-        "INSERT INTO bookings (workshop_id, user_id) VALUES (?, ?)", workshop_id, user_id
+-    )
+     return await db.fetch_one("SELECT * FROM bookings WHERE id = ?", booking_id)
+diff --git a/app/db.py b/app/db.py
+index 9ae5a10..89cb06b 100644
+--- a/app/db.py
++++ b/app/db.py
+@@ -64,6 +64,8 @@ class Database:
+         try:
+             with conn:
+                 cur = conn.execute(sql, params)
++                if write == "rowcount":
++                    return cur.lastrowid if cur.rowcount > 0 else None
+                 return cur.lastrowid if write else [dict(r) for r in cur.fetchall()]
+         finally:
+             conn.close()
+@@ -77,3 +79,7 @@ class Database:
+ 
+     async def execute(self, sql: str, *params) -> int:
+         return await asyncio.to_thread(self._run, sql, params, True)
++
++    async def execute_if_inserted(self, sql: str, *params) -> int | None:
++        """Run a single INSERT; return the new row id, or None if no row was inserted."""
++        return await asyncio.to_thread(self._run, sql, params, "rowcount")

@@ -1,0 +1,39 @@
+{
+  "ticket": "tickets/last-seat-pointer.md",
+  "exit_reason": "completed",
+  "is_error": false,
+  "num_turns": 13,
+  "duration_ms": 41320,
+  "total_cost_usd": 0.14848429999999999,
+  "permission_denials": [
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_01MvdDJhaYCxA8vUUuLMtaDv",
+      "tool_input": {
+        "command": "python3 - <<'E'\np='app/db.py'\ns=open(p).read()\ns+='''\n    def _book(self, workshop_id: int, user_id: str):\n        \"\"\"Check and insert in one write transaction, so concurrent requests cannot interleave.\n\n        BEGIN IMMEDIATE takes SQLite's write lock before the checks, which also holds\n        across processes sharing the database file.\n        Returns (error_detail, booking_row); exactly one of them is None.\n        \"\"\"\n        conn = self._connect()\n        conn.isolation_level = None  # manual transaction control\n        try:\n            conn.execute(\"BEGIN IMMEDIATE\")\n            try:\n                workshop = conn.execute(\n                    \"SELECT * FROM workshops WHERE id = ?\", (workshop_id,)\n                ).fetchone()\n                if workshop is None:\n                    result = (\"Workshop not found\", None)\n                elif conn.execute(\n                    \"SELECT 1 FROM bookings WHERE workshop_id = ? AND user_id = ?\",\n                    (workshop_id, user_id),\n                ).fetchone():\n                    result = (\"You already booked this workshop\", None)\n                elif (\n                    conn.execute(\n                        \"SELECT COUNT(*) FROM bookings\"\n                        \" WHERE workshop_id = ? AND status = 'confirmed'\",\n                        (workshop_id,),\n                    ).fetchone()[0]\n                    >= workshop[\"capacity\"]\n                ):\n                    result = (\"This workshop is full\", None)\n                else:\n                    cur = conn.execute(\n                        \"INSERT INTO bookings (workshop_id, user_id) VALUES (?, ?)\",\n                        (workshop_id, user_id),\n                    )\n                    conn.execute(\n                        \"INSERT INTO audit_log (event, workshop_id, user_id)\"\n                        \" VALUES ('booking_accepted', ?, ?)\",\n                        (workshop_id, user_id),\n                    )\n                    row = conn.execute(\n                        \"SELECT * FROM bookings WHERE id = ?\", (cur.lastrowid,)\n                    ).fetchone()\n                    result = (None, dict(row))\n                conn.execute(\"COMMIT\")\n                return result\n            except BaseException:\n                conn.execute(\"ROLLBACK\")\n                raise\n        finally:\n            conn.close()\n\n    async def book(self, workshop_id: int, user_id: str):\n        return await asyncio.to_thread(self._book, workshop_id, user_id)\n'''\nopen(p,'w').write(s)\nopen('app/bookings.py','w').write('''from app.db import Database\n\n\nclass BookingError(Exception):\n    def __init__(self, status_code: int, detail: str):\n        self.status_code = status_code\n        self.detail = detail\n\n\nasync def book_seat(db: Database, workshop_id: int, user_id: str) -> dict:\n    # Check and insert happen in one write transaction (see Database._book).\n    # Assumes SQLite's file lock; no single-process assumption beyond that.\n    error, booking = await db.book(workshop_id, user_id)\n    if error is not None:\n        raise BookingError(404 if error == \"Workshop not found\" else 409, error)\n    return booking\n''')\nE\ncat > tests/test_last_seat_concurrency.py <<'E'\nimport asyncio\n\nimport httpx\n\nfrom app.main import create_app\n\n\nasync def _client(tmp_path):\n    app = create_app(str(tmp_path / \"t.db\"))\n    c = httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url=\"http://test\")\n    return app, c\n\n\ndef _book(c, wid, user):\n    return c.post(f\"/api/workshops/{wid}/bookings\", headers={\"X-User\": user})\n\n\nasync def test_three_race_for_two_seats(tmp_path):\n    _, c = await _client(tmp_path)\n    async with c:\n        rs = await asyncio.gather(*[_book(c, 2, u) for u in (\"alice\", \"bob\", \"carol\")])\n        assert sorted(r.status_code for r in rs) == [201, 201, 409]\n        assert all(r.json()[\"detail\"] == \"This workshop is full\" for r in rs if r.status_code == 409)\n        assert (await c.get(\"/api/workshops/2\")).json()[\"seats_remaining\"] == 0\n\n\nasync def test_repeat_booking_keeps_one(tmp_path):\n    _, c = await _client(tmp_path)\n    async with c:\n        assert (await _book(c, 1, \"alice\")).status_code == 201\n        r = await _book(c, 1, \"alice\")\n        assert r.status_code == 409\n        assert r.json()[\"detail\"] == \"You already booked this workshop\"\n        b = (await c.get(\"/api/bookings\", params={\"user\": \"alice\"})).json()\n        assert len([x for x in b if x[\"workshop_id\"] == 1]) == 1\n\n\nasync def test_double_click(tmp_path):\n    _, c = await _client(tmp_path)\n    async with c:\n        rs = await asyncio.gather(_book(c, 1, \"alice\"), _book(c, 1, \"alice\"))\n        assert sorted(r.status_code for r in rs) == [201, 409]\n        assert [r.json()[\"detail\"] for r in rs if r.status_code == 409] == [\n            \"You already booked this workshop\"\n        ]\n        b = (await c.get(\"/api/bookings\", params={\"user\": \"alice\"})).json()\n        assert len([x for x in b if x[\"workshop_id\"] == 1]) == 1\n\n\nasync def test_audit_row_only_for_winner(tmp_path):\n    app, c = await _client(tmp_path)\n    async with c:\n        rs = await asyncio.gather(_book(c, 3, \"alice\"), _book(c, 3, \"bob\"))\n    winner = \"alice\" if rs[0].status_code == 201 else \"bob\"\n    import sqlite3\n\n    rows = sqlite3.connect(str(tmp_path / \"t.db\")).execute(\n        \"SELECT user_id FROM audit_log WHERE event='booking_accepted' AND workshop_id=3\"\n    ).fetchall()\n    assert rows == [(winner,)]\nE\nuv run pytest -q 2>&1 | tail -8; for i in 1 2 3; do uv run python scripts/reproduce_last_seat.py; done"
+      }
+    },
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_015pcnhSuxPJFvt4kcz6JJ5Q",
+      "tool_input": {
+        "command": "uv run pytest -q 2>&1 | tail -8; for i in 1 2 3; do uv run python scripts/reproduce_last_seat.py; echo \"exit $?\"; done"
+      }
+    },
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_011EEPyJj3mKfPRP9tPahQdk",
+      "tool_input": {
+        "command": "uv run python scripts/reproduce_last_seat.py"
+      }
+    }
+  ],
+  "files_changed": 3,
+  "wall_seconds": 43,
+  "limits": {
+    "max_turns": 40,
+    "timeout": 900,
+    "budget": null,
+    "tools": "Read,Edit,Write,Glob,Grep,Bash(uv run pytest:*)"
+  }
+}

@@ -1,0 +1,37 @@
+diff --git a/app/bookings.py b/app/bookings.py
+index edacc60..553a80f 100644
+--- a/app/bookings.py
++++ b/app/bookings.py
+@@ -18,11 +18,20 @@ async def book_seat(db: Database, workshop_id: int, user_id: str) -> dict:
+     if already:
+         raise BookingError(409, "You already booked this workshop")
+ 
+-    taken = await db.fetch_one(
+-        "SELECT COUNT(*) AS n FROM bookings WHERE workshop_id = ? AND status = 'confirmed'",
++    # The capacity check and the insert are one SQL statement, so SQLite runs
++    # them atomically; concurrent requests cannot both take the last seat.
++    booking_id = await db.execute(
++        "INSERT INTO bookings (workshop_id, user_id) "
++        "SELECT ?, ? WHERE (SELECT COUNT(*) FROM bookings "
++        "WHERE workshop_id = ? AND status = 'confirmed') "
++        "< (SELECT capacity FROM workshops WHERE id = ?)",
++        workshop_id,
++        user_id,
++        workshop_id,
+         workshop_id,
+     )
+-    if taken["n"] >= workshop["capacity"]:
++    booking = await db.fetch_one("SELECT * FROM bookings WHERE id = ?", booking_id)
++    if booking is None or booking["workshop_id"] != workshop_id or booking["user_id"] != user_id:
+         raise BookingError(409, "This workshop is full")
+ 
+     await db.execute(
+@@ -30,7 +39,4 @@ async def book_seat(db: Database, workshop_id: int, user_id: str) -> dict:
+         workshop_id,
+         user_id,
+     )
+-    booking_id = await db.execute(
+-        "INSERT INTO bookings (workshop_id, user_id) VALUES (?, ?)", workshop_id, user_id
+-    )
+-    return await db.fetch_one("SELECT * FROM bookings WHERE id = ?", booking_id)
++    return booking

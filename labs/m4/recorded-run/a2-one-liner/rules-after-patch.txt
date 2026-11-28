@@ -1,0 +1,13 @@
+ok    one 201 and one 409
+ok    loser sees 'This workshop is full'
+ok    exactly one booking_accepted audit row
+ok    the audit row names the winner
+ok    two 201 and one 409
+ok    seats_remaining is 0
+ok    retry is 409 'You already booked this workshop'
+ok    first booking is unchanged
+FAIL  same user, same moment: one 201, one 409  (15 of 15 rounds)
+FAIL  same user, same moment: one booking  (15 of 15 rounds)
+ok    refused requests write no booking_accepted row
+RULES BROKEN
+exit=1

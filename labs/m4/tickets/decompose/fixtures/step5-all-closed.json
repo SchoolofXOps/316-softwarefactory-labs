@@ -1,0 +1,46 @@
+[
+ {
+  "number": 1,
+  "title": "Store a booking limit per user",
+  "state": "CLOSED",
+  "body": "### Problem and users\n\nThere is nowhere to store how many bookings a user may hold. Every later part of the booking-limit feature needs that number first.\n\n### Business rules\n\n1. Every user has a booking limit, a whole number of 0 or more. The default is 3.\n2. Existing databases keep working: a user row without a limit reads as 3.\n\n### Non-goals\n\n- No enforcement in this ticket and no new endpoint.\n- No change to API responses that exist today.\n\n### Acceptance criteria\n\n1. Given a new database, when the users table is read, then every seeded user has a booking limit of 3.\n2. Given a database created before this change, when the app starts, then it starts without a manual migration and every user reads as 3.\n3. The system shall expose the limit through a function in `app/db.py` that returns 3 for a user with no stored value.\n\n### Files that may change\n\n`app/db.py` and new test files under `tests/`.\n\n### Depends on\n\n_No response_\n\n### Risk tier\n\nmedium: a behaviour change that existing tests cover\n",
+  "labels": [
+   {
+    "name": "factory:ready"
+   }
+  ]
+ },
+ {
+  "number": 2,
+  "title": "Enforce the booking limit",
+  "state": "CLOSED",
+  "body": "### Problem and users\n\nA learner can hold any number of seats. The limit stored by the previous ticket has to be applied when a booking is made.\n\n### Business rules\n\n1. A booking that would take a user over their limit is refused with `409` and the detail `Booking limit reached`.\n2. Only confirmed bookings count toward the limit.\n3. The existing checks keep their order and messages: unknown workshop, already booked, workshop full.\n\n### Non-goals\n\n- No change to any existing status code or message.\n- No endpoint to change a limit.\n\n### Acceptance criteria\n\n1. Given alice holds 3 confirmed bookings and her limit is 3, when she books a fourth workshop, then the response is `409` with detail `Booking limit reached`.\n2. Given alice holds 2 confirmed bookings and her limit is 3, when she books another workshop, then the response is `201`.\n3. When a user books a workshop they already booked, the system shall respond `409` with `You already booked this workshop`, even when they are at their limit.\n\n### Files that may change\n\n`app/bookings.py` and new test files under `tests/`.\n\n### Depends on\n\nDepends on: #1\n\n### Risk tier\n\nmedium: a behaviour change that existing tests cover\n",
+  "labels": [
+   {
+    "name": "factory:ready"
+   }
+  ]
+ },
+ {
+  "number": 3,
+  "title": "Organizer override for the booking limit",
+  "state": "CLOSED",
+  "body": "### Problem and users\n\nOrganizers need to give a user more room, or less. Only an organizer may do it: this ticket decides who is allowed to change data.\n\n### Business rules\n\n1. `PUT /api/users/{id}/booking-limit` with a JSON body `{\"limit\": N}` sets the limit and returns the user id and the new limit.\n2. Only a user whose role is `organizer` may call it. A learner gets `403`.\n3. A limit that is not a whole number of 0 or more gets `422`. An unknown user gets `404`.\n4. Lowering a limit never cancels an existing booking.\n\n### Non-goals\n\n- No new roles and no change to how users are identified.\n- No cancellation.\n\n### Acceptance criteria\n\n1. Given olivia is an organizer, when she sets alice's limit to 5, then the response is `200` with the new limit and alice can hold 5 bookings.\n2. If a learner calls the endpoint, then the system shall respond with `403` and leave every limit unchanged.\n3. Given alice holds 3 bookings, when an organizer sets her limit to 1, then alice keeps all 3 bookings and a new booking is refused with `409`.\n4. When the limit is negative or not a whole number, the system shall respond with `422`.\n\n### Files that may change\n\n`app/main.py`, `app/db.py` and new test files under `tests/`.\n\n### Depends on\n\nDepends on: #1\n\n### Risk tier\n\nhigh: data, money, authentication or concurrency\n",
+  "labels": [
+   {
+    "name": "factory:ready"
+   }
+  ]
+ },
+ {
+  "number": 4,
+  "title": "Show the booking limit in the interface",
+  "state": "CLOSED",
+  "body": "### Problem and users\n\nA learner who hits the limit sees an error and no explanation. The My bookings page should show how many bookings they hold against their limit.\n\n### Business rules\n\n1. The My bookings page shows \"N of M bookings used\" for the signed-in user.\n2. The Book button shows the refusal message returned by the API.\n\n### Non-goals\n\n- No change to API paths or response fields.\n- No new page.\n\n### Acceptance criteria\n\n1. Given alice holds 2 bookings and her limit is 3, when the My bookings page is rendered for alice, then it contains the text `2 of 3 bookings used`.\n2. Given alice is at her limit, when she presses Book, then the page shows `Booking limit reached`.\n3. The system shall show the figures for the user named in the signed-in user selector and for no other user.\n\n### Files that may change\n\n`app/main.py`, files under `app/templates/` and new test files under `tests/`.\n\n### Depends on\n\nDepends on: #2, #3\n\n### Risk tier\n\nmedium: a behaviour change that existing tests cover\n",
+  "labels": [
+   {
+    "name": "factory:ready"
+   }
+  ]
+ }
+]

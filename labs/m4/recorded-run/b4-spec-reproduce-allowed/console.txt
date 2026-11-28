@@ -1,0 +1,2 @@
+run-agent: completed: 14 turns, 46 s, cost 0.1474796 USD (estimate), 3 files changed, 3 permission denials  (output: factory/runs/b4-spec-reproduce-allowed)
+exit=0

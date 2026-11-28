@@ -1,0 +1,80 @@
+# step 1: no admission.py yet (collection error)
+
+==================================== ERRORS ====================================
+_______________ ERROR collecting factory/tests/test_admission.py _______________
+ImportError while importing test module 'factory/tests/test_admission.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+<python>/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+factory/tests/test_admission.py:18: in <module>
+    from admission import check_ticket  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   ModuleNotFoundError: No module named 'admission'
+=========================== short test summary info ============================
+ERROR factory/tests/test_admission.py
+!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+1 error in 0.07s
+
+# step 2: a stub that always holds, so every test can run and fail on its assertion
+
+tmp_path = PosixPath('<tmp>')
+
+    def test_cli_high_tier_exits_1(tmp_path):
+        f = tmp_path / "body.md"
+        f.write_text(body(**{"Risk tier": "high: concurrency"}))
+>       assert run_cli("--body-file", str(f)).returncode == 1
+E       AssertionError: assert 0 == 1
+E        +  where 0 = CompletedProcess(args=['<tmp>'], returncode=0, stdout='', stderr='').returncode
+E        +    where CompletedProcess(args=['<tmp>'], returncode=0, stdout='', stderr='') = run_cli('--body-file', '<tmp>')
+E        +      where '<tmp>' = str(PosixPath('<tmp>'))
+
+factory/tests/test_admission.py:259: AssertionError
+_________________________ test_cli_usage_errors_exit_2 _________________________
+
+tmp_path = PosixPath('<tmp>')
+
+    def test_cli_usage_errors_exit_2(tmp_path):
+>       assert run_cli().returncode == 2
+E       AssertionError: assert 0 == 2
+E        +  where 0 = CompletedProcess(args=['factory/admission.py'], returncode=0, stdout='', stderr='').returncode
+E        +    where CompletedProcess(args=['factory/admission.py'], returncode=0, stdout='', stderr='') = run_cli()
+
+factory/tests/test_admission.py:263: AssertionError
+=========================== short test summary info ============================
+FAILED factory/tests/test_admission.py::test_good_ticket_is_admitted - assert...
+FAILED factory/tests/test_admission.py::test_low_tier_good_ticket_is_admitted
+FAILED factory/tests/test_admission.py::test_one_line_complaint_is_held_with_everything_missing
+FAILED factory/tests/test_admission.py::test_empty_body_is_held[] - Assertion...
+FAILED factory/tests/test_admission.py::test_empty_body_is_held[None] - Asser...
+FAILED factory/tests/test_admission.py::test_empty_body_is_held[   \n\n] - As...
+FAILED factory/tests/test_admission.py::test_each_required_section_missing_is_named[Problem and users]
+FAILED factory/tests/test_admission.py::test_each_required_section_missing_is_named[Business rules]
+FAILED factory/tests/test_admission.py::test_each_required_section_missing_is_named[Non-goals]
+FAILED factory/tests/test_admission.py::test_each_required_section_missing_is_named[Acceptance criteria]
+FAILED factory/tests/test_admission.py::test_each_required_section_missing_is_named[Files that may change]
+FAILED factory/tests/test_admission.py::test_each_required_section_missing_is_named[Risk tier]
+FAILED factory/tests/test_admission.py::test_trivial_content_counts_as_missing[_No response_]
+FAILED factory/tests/test_admission.py::test_trivial_content_counts_as_missing[]
+FAILED factory/tests/test_admission.py::test_trivial_content_counts_as_missing[TBD]
+FAILED factory/tests/test_admission.py::test_trivial_content_counts_as_missing[n/a]
+FAILED factory/tests/test_admission.py::test_trivial_content_counts_as_missing[none]
+FAILED factory/tests/test_admission.py::test_trivial_content_counts_as_missing[ok]
+FAILED factory/tests/test_admission.py::test_failure_cases_and_depends_on_are_optional
+FAILED factory/tests/test_admission.py::test_two_criteria_are_not_enough - as...
+FAILED factory/tests/test_admission.py::test_criteria_that_are_not_checkable_are_named
+FAILED factory/tests/test_admission.py::test_given_when_then_in_the_wrong_order_is_not_checkable
+FAILED factory/tests/test_admission.py::test_criteria_continuation_lines_and_headings_are_handled
+FAILED factory/tests/test_admission.py::test_checkbox_list_items_are_accepted
+FAILED factory/tests/test_admission.py::test_high_tier_is_never_admitted_even_when_perfect
+FAILED factory/tests/test_admission.py::test_tier_is_read_case_insensitively
+FAILED factory/tests/test_admission.py::test_unknown_tier_counts_as_not_chosen
+FAILED factory/tests/test_admission.py::test_crlf_line_endings - AssertionErr...
+FAILED factory/tests/test_admission.py::test_extra_blank_lines_and_trailing_spaces
+FAILED factory/tests/test_admission.py::test_labels_match_without_regard_to_case
+FAILED factory/tests/test_admission.py::test_cli_admit_exits_0_and_prints_json
+FAILED factory/tests/test_admission.py::test_cli_hold_exits_1 - AssertionErro...
+FAILED factory/tests/test_admission.py::test_cli_high_tier_exits_1 - Assertio...
+FAILED factory/tests/test_admission.py::test_cli_usage_errors_exit_2 - Assert...
+34 failed, 4 passed in 0.26s
