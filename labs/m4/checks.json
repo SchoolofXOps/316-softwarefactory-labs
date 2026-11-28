@@ -1,0 +1,121 @@
+{
+  "checks": [
+    {
+      "id": "a-spec-criteria",
+      "describe": "Part A: specs/last-seat.md is on the default branch and its Acceptance criteria section holds at least 5 criteria that admission.py's own logic reads as Given-When-Then or EARS",
+      "run": "gh api -H \"Accept: application/vnd.github.raw\" repos/$COURSEFLOW_REPO/contents/specs/last-seat.md 2>/dev/null | python3 -c \"import os,sys\nsys.path.insert(0,os.environ.get('COURSEFLOW_DIR','.')+'/factory')\nimport admission as a\nt=sys.stdin.read()\ni=t.find('## Acceptance criteria')\nr=t[i:] if i>=0 else ''\nj=r.find('\\n## ',3)\nb=r[:j] if j>=0 else r\nc=[x for x in a.split_criteria(b) if a.is_checkable(x)] if i>=0 else []\nprint('criteria=%d'%len(c))\n\" 2>/dev/null || echo criteria=0",
+      "assert": {
+        "matches": "^criteria=([5-9]|[1-9][0-9]+)$"
+      },
+      "weight": 3
+    },
+    {
+      "id": "b-files-on-main",
+      "describe": "Part B: the issue form, the admission workflow, admission.py and its tests are on the default branch",
+      "run": "n=0; for f in .github/ISSUE_TEMPLATE/factory-ticket.yml .github/workflows/admission.yml factory/admission.py factory/tests/test_admission.py; do gh api repos/$COURSEFLOW_REPO/contents/$f --jq .name >/dev/null 2>&1 && n=$((n+1)); done; echo committed_files=$n",
+      "assert": {
+        "matches": "^committed_files=4$"
+      },
+      "weight": 3
+    },
+    {
+      "id": "b-workflow-skips-built",
+      "describe": "Part B: the committed admission workflow skips an issue that already carries factory:build",
+      "run": "gh api -H \"Accept: application/vnd.github.raw\" repos/$COURSEFLOW_REPO/contents/.github/workflows/admission.yml 2>/dev/null | grep -cF \"contains(github.event.issue.labels.*.name, 'factory:build')\" || true",
+      "assert": {
+        "matches": "^[1-9][0-9]*$"
+      },
+      "weight": 1
+    },
+    {
+      "id": "b-labels",
+      "describe": "Part B: both labels exist in the repository, factory:ready and needs-human",
+      "run": "gh label list --repo $COURSEFLOW_REPO --limit 200 --json name --jq '.[].name' 2>/dev/null | grep -cxF -e 'factory:ready' -e 'needs-human' || true",
+      "assert": {
+        "matches": "^2$"
+      },
+      "weight": 2
+    },
+    {
+      "id": "b-admission-tests",
+      "describe": "Part B: the admission tests pass in your repository",
+      "run": "cd \"${COURSEFLOW_DIR:-.}\" && uv run python -m pytest factory/tests/test_admission.py -q 2>&1 | tail -1",
+      "assert": {
+        "matches": "^[1-9][0-9]* passed"
+      },
+      "weight": 3
+    },
+    {
+      "id": "b-admission-script",
+      "describe": "Part B: run locally, admission.py holds the one-line complaint and admits the medium-tier capacity ticket",
+      "run": "cd \"${COURSEFLOW_DIR:-.}\" && T=$HOME/factory/316-softwarefactory-labs/labs/m4/tickets && a=$(python3 factory/admission.py --body-file $T/one-line-complaint.md | jq -r .admit); b=$(python3 factory/admission.py --body-file $T/capacity-issue-body.md | jq -r '.admit,.risk_tier' | tr '\\n' ' '); echo \"complaint=$a capacity=$b\"",
+      "assert": {
+        "matches": "^complaint=false capacity=true medium $"
+      },
+      "weight": 2
+    },
+    {
+      "id": "b-ready-issue",
+      "describe": "Part B: an open issue carries the label factory:ready",
+      "run": "gh issue list --repo $COURSEFLOW_REPO --state open --label factory:ready --limit 200 --json number --jq 'length' 2>/dev/null",
+      "assert": {
+        "matches": "^[1-9][0-9]*$"
+      },
+      "weight": 2
+    },
+    {
+      "id": "b-held-issue-high-tier",
+      "describe": "Part B: an open issue carries the label needs-human and its body says risk tier high",
+      "run": "gh issue list --repo $COURSEFLOW_REPO --state open --label needs-human --limit 200 --json number,body --jq '[.[] | select(.body | test(\"### Risk tier\\\\s+high\"))] | length' 2>/dev/null",
+      "assert": {
+        "matches": "^[1-9][0-9]*$"
+      },
+      "weight": 2
+    },
+    {
+      "id": "b-one-comment-each",
+      "describe": "Part B: every open issue that admission labelled has exactly one admission comment, and there are at least two such issues",
+      "run": "gh issue list --repo $COURSEFLOW_REPO --state open --limit 200 --json number,labels,comments --jq '[.[] | select(.labels | map(.name) | any(. == \"factory:ready\" or . == \"needs-human\")) | [.comments[] | select(.body | startswith(\"<!-- factory-admission -->\"))] | length] | \"admitted=\\(length) one_comment_each=\\(all(. == 1))\"' 2>/dev/null",
+      "assert": {
+        "matches": "^admitted=([2-9]|[1-9][0-9]+) one_comment_each=true$"
+      },
+      "weight": 2
+    },
+    {
+      "id": "b-no-implementer-run",
+      "describe": "Part B: at least two issues were labelled by admission, and no demo-implementer run on any of them did more than skip (a label added by the default token starts nothing)",
+      "run": "R=$COURSEFLOW_REPO; nums=$(gh issue list --repo $R --state open --limit 200 --json number,labels --jq '[.[] | select(.labels | map(.name) | any(. == \"factory:ready\" or . == \"needs-human\")) | .number]' 2>/dev/null); runs=$(gh run list --repo $R --workflow demo-implementer.yml --limit 200 --json displayTitle,conclusion 2>/dev/null); [ -n \"$nums\" ] && [ -n \"$runs\" ] && echo \"admitted_issues=$(echo \"$nums\" | jq length) started_runs=$(jq -n --argjson n \"$nums\" --argjson r \"$runs\" '[$r[] | select(.conclusion != \"skipped\") | select(.displayTitle as $t | $n | any(. as $x | $t | endswith(\"#\" + ($x | tostring))))] | length')\"",
+      "assert": {
+        "matches": "^admitted_issues=([2-9]|[1-9][0-9]+) started_runs=0$"
+      },
+      "weight": 3
+    },
+    {
+      "id": "c-runs-verified",
+      "describe": "Part C: the two bounded runs a-one-liner and b-spec each have a summary.json and a rules-after-patch.txt from verify-patch.sh (your own runs, or the recorded folders copied in)",
+      "run": "cd \"${COURSEFLOW_DIR:-.}\"; n=0; for d in a-one-liner b-spec; do [ -s factory/runs/$d/summary.json ] && [ -s factory/runs/$d/rules-after-patch.txt ] && n=$((n+1)); done; echo verified_runs=$n",
+      "assert": {
+        "matches": "^verified_runs=2$"
+      },
+      "weight": 2
+    },
+    {
+      "id": "c-worksheet-filled",
+      "describe": "Part C: all three rows of spec-comparison-m4.md are filled in with no marker left, and the same-user-twice column of each row holds a value (the check does not look at what the value is)",
+      "run": "f=\"${COURSEFLOW_DIR:-.}/spec-comparison-m4.md\"; a=$(grep -E '^\\| [abc] \\|' \"$f\" 2>/dev/null | grep -vc 'fill in' || true); b=$(awk -F'|' '$2 ~ /^ *[abc] *$/ { c=$9; gsub(/^ +| +$/,\"\",c); if (length(c) > 0 && c !~ /fill in/) n++ } END { print n+0 }' \"$f\" 2>/dev/null); echo \"filled_rows=$a same_user_column=$b\"",
+      "assert": {
+        "matches": "^filled_rows=3 same_user_column=3$"
+      },
+      "weight": 3
+    },
+    {
+      "id": "d-design-module-4",
+      "describe": "Part D: the DESIGN.md on the default branch has a Module 4 section that names admission, the risk tier, factory:ready and needs-human",
+      "run": "s=$(gh api -H \"Accept: application/vnd.github.raw\" repos/$COURSEFLOW_REPO/contents/factory/DESIGN.md 2>/dev/null | awk '/^## Module 4/ { f=1; next } /^## / { f=0 } f' | tr 'A-Z' 'a-z'); miss=; for w in 'admission' 'risk tier' 'factory:ready' 'needs-human'; do echo \"$s\" | grep -qF \"$w\" || miss=1; done; [ -n \"$s\" ] && [ -z \"$miss\" ] && echo DESIGN_M4_OK || echo DESIGN_M4_MISSING",
+      "assert": {
+        "contains": "DESIGN_M4_OK"
+      },
+      "weight": 2
+    }
+  ]
+}

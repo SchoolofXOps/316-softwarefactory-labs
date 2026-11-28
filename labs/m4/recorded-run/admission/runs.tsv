@@ -1,7 +1,7 @@
 # Runs created since the admission workflow was pushed (oldest first). Columns: created, workflow, run name, event, conclusion, url
-2026-11-28T09:27:42Z	admission	admission for issue #9	issues	success	https://github.com/SchoolofXOps/316-softwarefactory-m1-validation/actions/runs/46130578829
-2026-11-28T09:28:13Z	admission	admission for issue #10	issues	success	https://github.com/SchoolofXOps/316-softwarefactory-m1-validation/actions/runs/46130615073
-2026-11-28T09:28:56Z	admission	admission for issue #10	issues	success	https://github.com/SchoolofXOps/316-softwarefactory-m1-validation/actions/runs/46130667573
-2026-11-28T09:29:34Z	admission	admission for issue #10	issues	success	https://github.com/SchoolofXOps/316-softwarefactory-m1-validation/actions/runs/46130711522
-2026-11-28T09:30:02Z	admission	admission for issue #10	issues	success	https://github.com/SchoolofXOps/316-softwarefactory-m1-validation/actions/runs/46130742806
-2026-11-28T09:30:29Z	demo-implementer	demo-implementer for issue #10	issues	skipped	https://github.com/SchoolofXOps/316-softwarefactory-m1-validation/actions/runs/46130785535
+2026-11-28T09:27:42Z	admission	admission for issue #9	issues	success	https://github.com/<you>/courseflow-factory/actions/runs/46130578829
+2026-11-28T09:28:13Z	admission	admission for issue #10	issues	success	https://github.com/<you>/courseflow-factory/actions/runs/46130615073
+2026-11-28T09:28:56Z	admission	admission for issue #10	issues	success	https://github.com/<you>/courseflow-factory/actions/runs/46130667573
+2026-11-28T09:29:34Z	admission	admission for issue #10	issues	success	https://github.com/<you>/courseflow-factory/actions/runs/46130711522
+2026-11-28T09:30:02Z	admission	admission for issue #10	issues	success	https://github.com/<you>/courseflow-factory/actions/runs/46130742806
+2026-11-28T09:30:29Z	demo-implementer	demo-implementer for issue #10	issues	skipped	https://github.com/<you>/courseflow-factory/actions/runs/46130785535

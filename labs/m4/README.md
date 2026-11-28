@@ -8,7 +8,7 @@ Copy the pieces into your own repository. Paths below are inside this folder; th
 | `specs/TEMPLATE.md` | `specs/TEMPLATE.md` | The empty spec skeleton. |
 | `tickets/one-line-complaint.md` | `factory/tickets/` | The vague ticket: one sentence. |
 | `tickets/last-seat-pointer.md` | `factory/tickets/` | A ticket that only points at the spec in the repository. |
-| `tickets/last-seat-issue-body.md`, `capacity-issue-body.md` | (used by the lab) | Issue bodies in the exact shape the form produces. |
+| `tickets/last-seat-issue-body.md`, `capacity-issue-body.md` | (used by the lab) | Issue bodies in the exact format the form produces. |
 | `factory/prompts/spec-interview.md` | `factory/prompts/` | The interview prompt. |
 | `factory/interview-turn.sh` | `factory/` | Runs the interview one `claude -p` call at a time. |
 | `github/ISSUE_TEMPLATE/{factory-ticket,config}.yml` | `.github/ISSUE_TEMPLATE/` | The ticket form. |
@@ -17,6 +17,8 @@ Copy the pieces into your own repository. Paths below are inside this folder; th
 | `factory/verify-patch.sh`, `factory/check_last_seat_rules.py` | `factory/` | Judge an agent's `change.patch` with commands. |
 | `factory/next-ticket.py`, `factory/tests/test_next_ticket.py`, `factory/tests/fixtures/` | `factory/`, `factory/tests/` | Deep Dive: pick the next ticket whose dependencies are closed. |
 | `tickets/decompose/` | (Deep Dive) | One large spec, the four tickets it splits into, and the fixtures that show the pick order. |
+| `spec-comparison.md` | `spec-comparison-m4.md` | The worksheet for the one-line ticket against the spec. |
+| `checks.json`, `deep-dive.checks.json` | (run from the labs folder) | End-state checks for the lab and the Deep Dive. |
 | `recorded-run/` | | Real runs for anyone who cannot run the agent. See `planning/lab-tests/m4-assets.md` for what each shows. |
 
 ## Run the tests
@@ -45,3 +47,15 @@ Interactively, instead of the script: `claude "$(cat factory/prompts/spec-interv
 Create the two labels before you push the workflow: `factory:ready` and `needs-human`. Push `admission.yml` to the
 default branch: the `issues` event only runs the workflow file on the default branch. The workflow never adds
 `factory:build`.
+
+## Run the checks
+
+The checks read two environment variables, the same two as Module 2:
+
+```bash
+export COURSEFLOW_REPO=YOUR-GITHUB-USER/courseflow-factory   # owner/name of your repository
+export COURSEFLOW_DIR=$HOME/factory/courseflow-factory       # where you cloned it
+uv run python labs/tools/run-checks.py labs/m4/checks.json
+```
+
+Run them from the root of the labs folder, with no agent run in flight.
