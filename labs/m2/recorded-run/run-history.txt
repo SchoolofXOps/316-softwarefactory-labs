@@ -1,0 +1,28 @@
+Deep Dive, as captured after Part C. Run ids are from the validation run. The guard-less run (46120441763)
+is from the collision, before the fix. Two runs with the title "demo-implementer for issue" are from a
+first proof attempt that exposed a run-name quoting error; they are not part of the lab flow.
+
+$ gh run list --workflow demo-implementer --limit 20 --json databaseId,conclusion,startedAt,updatedAt --jq '.[] | {id: .databaseId, conclusion, seconds: ((.updatedAt | fromdateiso8601) - (.startedAt | fromdateiso8601))}'
+{"conclusion":"success","id":46120744068,"seconds":59}
+{"conclusion":"success","id":46120736242,"seconds":58}
+{"conclusion":"success","id":46120599778,"seconds":62}
+{"conclusion":"success","id":46120594173,"seconds":62}
+{"conclusion":"success","id":46120441763,"seconds":49}
+{"conclusion":"failure","id":46120435949,"seconds":55}
+{"conclusion":"success","id":46117540731,"seconds":53}
+
+$ for id in <the last five run ids>; do ... gh api repos/$REPO/actions/runs/$id/jobs --jq '.jobs[] | [.name, (.runner_name // "no runner"), .conclusion] | @tsv'; done
+=== run 46120744068
+guard	GitHub Actions 1000000290	success
+implement	no runner	skipped
+=== run 46120736242
+guard	GitHub Actions 1000000288	success
+implement	GitHub Actions 1000000289	success
+=== run 46120599778
+guard	GitHub Actions 1000000287	success
+implement	no runner	skipped
+=== run 46120594173
+guard	GitHub Actions 1000000285	success
+implement	GitHub Actions 1000000286	success
+=== run 46120441763
+implement	GitHub Actions 1000000284	success

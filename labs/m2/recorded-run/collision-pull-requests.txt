@@ -1,0 +1,19 @@
+$ gh pr list --state open --json number,headRefName,isDraft   (taken after both collision runs finished, before the fix)
+[{"headRefName":"factory/issue-3","isDraft":true,"number":4},{"headRefName":"factory/issue-1","isDraft":true,"number":2}]
+
+$ gh pr view 4
+title:	Count workshops
+state:	DRAFT
+author:	github-actions
+labels:	
+assignees:	
+reviewers:	
+projects:	
+milestone:	
+number:	4
+url:	https://github.com/<you>/courseflow-factory/pull/4
+additions:	24
+deletions:	0
+auto-merge:	disabled
+--
+Closes #3. Opened by the factory. Run: https://github.com/<you>/courseflow-factory/actions/runs/46120441763

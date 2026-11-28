@@ -1,0 +1,3 @@
+$ gh run list --workflow demo-implementer --limit 2 --json databaseId,displayTitle,status
+(about 10 seconds after the three label commands; the second run is waiting in the concurrency group)
+[{"databaseId":46120744068,"displayTitle":"demo-implementer for issue #7","status":"pending"},{"databaseId":46120736242,"displayTitle":"demo-implementer for issue #7","status":"in_progress"}]

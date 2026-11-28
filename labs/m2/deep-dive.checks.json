@@ -1,0 +1,22 @@
+{
+  "checks": [
+    {
+      "id": "dd-scorecard-filled",
+      "describe": "runner-scorecard-m2.md exists and has no <fill in> marker left",
+      "run": "f=\"${COURSEFLOW_DIR:-.}/runner-scorecard-m2.md\"; if [ -s \"$f\" ] && ! grep -q '<fill in>' \"$f\"; then echo SCORECARD_FILLED; else echo SCORECARD_INCOMPLETE; fi",
+      "assert": {
+        "contains": "SCORECARD_FILLED"
+      },
+      "weight": 2
+    },
+    {
+      "id": "dd-scorecard-verdict",
+      "describe": "the scorecard states a verdict for the implementer task of at least ten characters",
+      "run": "f=\"${COURSEFLOW_DIR:-.}/runner-scorecard-m2.md\"; grep -E '^- The option I would use' \"$f\" 2>/dev/null | grep -cE ': .{10,}'",
+      "assert": {
+        "matches": "^1$"
+      },
+      "weight": 2
+    }
+  ]
+}

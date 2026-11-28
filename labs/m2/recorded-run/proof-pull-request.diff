@@ -1,0 +1,44 @@
+diff --git a/app/main.py b/app/main.py
+index dd347bb..cfc22e2 100644
+--- a/app/main.py
++++ b/app/main.py
+@@ -55,6 +55,12 @@ async def healthz():
+     async def list_workshops():
+         return await db.fetch_all(WORKSHOP_SQL + " ORDER BY w.id")
+ 
++    # Declared before /{workshop_id} so "count" is not parsed as an id.
++    @app.get("/api/workshops/count")
++    async def count_workshops():
++        row = await db.fetch_one("SELECT COUNT(*) AS count FROM workshops")
++        return {"count": row["count"]}
++
+     @app.get("/api/workshops/{workshop_id}")
+     async def get_workshop(workshop_id: int):
+         workshop = await db.fetch_one(WORKSHOP_SQL + " WHERE w.id = ?", workshop_id)
+diff --git a/tests/test_workshops.py b/tests/test_workshops.py
+index 617e432..220806c 100644
+--- a/tests/test_workshops.py
++++ b/tests/test_workshops.py
+@@ -17,3 +17,22 @@ async def test_get_one_workshop(client):
+ async def test_get_missing_workshop_is_404(client):
+     r = await client.get("/api/workshops/999")
+     assert r.status_code == 404
++
++
++async def test_count_workshops(client):
++    r = await client.get("/api/workshops/count")
++    assert r.status_code == 200
++    assert r.json() == {"count": 3}
++
++
++async def test_count_workshops_is_zero_when_empty(app, client):
++    await app.state.db.execute("DELETE FROM workshops")
++    r = await client.get("/api/workshops/count")
++    assert r.status_code == 200
++    assert r.json() == {"count": 0}
++
++
++async def test_get_workshop_by_id_still_works_with_count_route(client):
++    r = await client.get("/api/workshops/1")
++    assert r.status_code == 200
++    assert r.json()["id"] == 1

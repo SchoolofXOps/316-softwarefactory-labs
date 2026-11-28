@@ -1,0 +1,29 @@
+Part A, as captured on the Module 1 run (46117540731). Read this if you have no Module 1 run of your own.
+Repository shown as <you>/courseflow-factory. The same findings are in labs/m1/recorded-run/.
+
+$ gh api repos/$REPO/actions/runs/$RUN_ID --jq '{event, actor: .actor.login, triggering_actor: .triggering_actor.login, path, head_branch, display_title, run_started_at, run_attempt}'
+{"actor":"<you>","display_title":"Show remaining seats for a workshop","event":"issues","head_branch":"main","path":".github/workflows/demo-implementer.yml","run_attempt":1,"run_started_at":"2026-11-28T06:38:29Z","triggering_actor":"<you>"}
+
+$ gh api repos/$REPO/issues/1/events --jq '.[] | select(.event == "labeled") | {event, label: .label.name, actor: .actor.login, created_at}'
+{"actor":"<you>","created_at":"2026-11-28T06:38:26Z","event":"labeled","label":"factory:build"}
+
+$ gh api repos/$REPO/actions/runs/$RUN_ID/jobs --jq '.jobs[] | {name, runner_name, runner_group_name, labels, started_at, completed_at, conclusion}'
+{"completed_at":"2026-11-28T06:39:21Z","conclusion":"success","labels":["ubuntu-latest"],"name":"implement","runner_group_name":"GitHub Actions","runner_name":"GitHub Actions 1000000279","started_at":"2026-11-28T06:38:31Z"}
+
+$ gh run view $RUN_ID --log | grep -i -m 5 -E "operating system|runner image|image:"
+implement	Set up job	2026-11-28T06:38:32.9510812Z ##[group]Runner Image Provisioner
+implement	Set up job	2026-11-28T06:38:32.9524059Z ##[group]Operating System
+implement	Set up job	2026-11-28T06:38:32.9529635Z ##[group]Runner Image
+implement	Set up job	2026-11-28T06:38:32.9530875Z Image: ubuntu-26.04
+
+$ gh api repos/$REPO/actions/runs/$RUN_ID/jobs --jq '.jobs[] | {job: .name, seconds: ((.completed_at | fromdateiso8601) - (.started_at | fromdateiso8601))}'
+{"job":"implement","seconds":50}
+
+$ git ls-tree -r --name-only origin/factory/issue-1 | grep -c '.factory-run' || true
+0
+
+$ gh api repos/$REPO/actions/runs/$RUN_ID/artifacts --jq '{total_count}'
+{"total_count":0}
+
+$ gh api repos/$REPO/actions/runs/$RUN_ID --jq '[.event, .path, .conclusion] | @tsv'
+issues	.github/workflows/demo-implementer.yml	success

@@ -1,0 +1,4 @@
+=== run 46120744068 (second run, guard job)
+guard	Count open pull requests for this issue	2026-11-28T07:21:20.3144619Z open pull requests for factory/issue-7: 1
+=== run 46120736242 (first run, guard job)
+guard	Count open pull requests for this issue	2026-11-28T07:20:21.8798638Z open pull requests for factory/issue-7: 0

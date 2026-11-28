@@ -1,0 +1,94 @@
+{
+  "checks": [
+    {
+      "id": "a-run-found",
+      "describe": "Part A: the Module 1 run is on record as a finished issues run of demo-implementer",
+      "run": "gh run list --repo \"$COURSEFLOW_REPO\" --workflow demo-implementer --json event,conclusion --jq '.[] | \"\\(.event) \\(.conclusion)\"'",
+      "assert": {
+        "contains": "issues success"
+      },
+      "weight": 2
+    },
+    {
+      "id": "b-design-exists",
+      "describe": "Part B: factory/DESIGN.md exists in the learner's repository",
+      "run": "cd \"${COURSEFLOW_DIR:-.}\" && if [ -s factory/DESIGN.md ]; then echo DESIGN_EXISTS; else echo DESIGN_MISSING; fi",
+      "assert": {
+        "contains": "DESIGN_EXISTS"
+      },
+      "weight": 1
+    },
+    {
+      "id": "b-design-no-placeholder",
+      "describe": "Part B: DESIGN.md has no <fill in> marker left",
+      "run": "cd \"${COURSEFLOW_DIR:-.}\" && if [ -s factory/DESIGN.md ] && ! grep -q '<fill in>' factory/DESIGN.md; then echo DESIGN_FILLED; else echo DESIGN_INCOMPLETE; fi",
+      "assert": {
+        "contains": "DESIGN_FILLED"
+      },
+      "weight": 3
+    },
+    {
+      "id": "b-design-vocabulary",
+      "describe": "Part B: DESIGN.md names all nine vocabulary terms",
+      "run": "cd \"${COURSEFLOW_DIR:-.}\"; missing=0; for t in 'task' 'trigger' 'run' 'runner' 'ticket tracker' 'ticket source' 'git host' 'orchestrator' 'observability platform'; do grep -qiw \"$t\" factory/DESIGN.md 2>/dev/null || missing=$((missing+1)); done; echo \"missing=$missing\"",
+      "assert": {
+        "matches": "^missing=0$"
+      },
+      "weight": 2
+    },
+    {
+      "id": "b-design-on-main",
+      "describe": "Part B: DESIGN.md is on the default branch of the repository",
+      "run": "gh api repos/$COURSEFLOW_REPO/contents/factory/DESIGN.md --jq .name",
+      "assert": {
+        "matches": "^DESIGN\\.md$"
+      },
+      "weight": 2
+    },
+    {
+      "id": "c-workflow-concurrency",
+      "describe": "Part C: the workflow on the default branch has the per-issue concurrency group and cancel-in-progress false",
+      "run": "gh api -H \"Accept: application/vnd.github.raw\" repos/$COURSEFLOW_REPO/contents/.github/workflows/demo-implementer.yml | grep -cF -e 'group: factory-issue-${{ github.event.issue.number }}' -e 'cancel-in-progress: false'",
+      "assert": {
+        "matches": "^2$"
+      },
+      "weight": 3
+    },
+    {
+      "id": "c-workflow-guard",
+      "describe": "Part C: the workflow on the default branch has the guard job, the needs line and the open_prs condition",
+      "run": "gh api -H \"Accept: application/vnd.github.raw\" repos/$COURSEFLOW_REPO/contents/.github/workflows/demo-implementer.yml | grep -cE '^  guard:|needs: guard|needs\\.guard\\.outputs\\.open_prs == '",
+      "assert": {
+        "matches": "^[3-9]$"
+      },
+      "weight": 3
+    },
+    {
+      "id": "c-proof-one-success-one-skipped",
+      "describe": "Part C: the proof issue has one run where implement succeeded and one where it was skipped",
+      "run": "N=$(gh issue list --repo \"$COURSEFLOW_REPO\" --state all --limit 100 --json number,title --jq '.[] | select(.title == \"Count workshops, guarded run\") | .number' | head -1); for id in $(gh run list --repo \"$COURSEFLOW_REPO\" --workflow demo-implementer --limit 30 --json databaseId,displayTitle --jq \".[] | select(.displayTitle | endswith(\\\"issue #$N\\\")) | .databaseId\"); do gh run view $id --repo \"$COURSEFLOW_REPO\" --json jobs --jq '.jobs[] | select(.name == \"implement\") | .conclusion'; done | sort | tr '\\n' ' '; echo",
+      "assert": {
+        "contains": "skipped success"
+      },
+      "weight": 4
+    },
+    {
+      "id": "c-proof-draft-pr",
+      "describe": "Part C: an open draft pull request exists for the proof issue's branch",
+      "run": "N=$(gh issue list --repo \"$COURSEFLOW_REPO\" --state all --limit 100 --json number,title --jq '.[] | select(.title == \"Count workshops, guarded run\") | .number' | head -1); gh pr list --repo \"$COURSEFLOW_REPO\" --head \"factory/issue-$N\" --state open --json isDraft --jq '.[0].isDraft'",
+      "assert": {
+        "matches": "^true$"
+      },
+      "weight": 3
+    },
+    {
+      "id": "c-design-q5-updated",
+      "describe": "Part C: DESIGN.md records the concurrency group and the guard in the implementer's answer to question 5",
+      "run": "cd \"${COURSEFLOW_DIR:-.}\"; if grep -qi 'concurrency' factory/DESIGN.md && grep -qi 'guard' factory/DESIGN.md; then echo Q5_UPDATED; else echo Q5_STALE; fi",
+      "assert": {
+        "contains": "Q5_UPDATED"
+      },
+      "weight": 1
+    }
+  ]
+}
