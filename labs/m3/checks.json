@@ -29,8 +29,8 @@
     },
     {
       "id": "bc-six-runs",
-      "describe": "Parts B and C: all six run folders exist with a summary.json (live runs only)",
-      "run": "cd \"${COURSEFLOW_DIR:-.}\"; n=0; for d in a-no-limits b-max-turns-3 c-tight-tools d-cannot-finish e-timeout-8 f-budget; do [ -s factory/runs/$d/summary.json ] && n=$((n+1)); done; echo runs=$n",
+      "describe": "Parts B and C: all six run folders exist with a summary.json (your own runs, or the recorded folders copied in)",
+      "run": "cd \"${COURSEFLOW_DIR:-.}\"; n=0; for d in a-generous-limits b-max-turns-3 c-tight-tools d-cannot-finish e-timeout-8 f-budget; do [ -s factory/runs/$d/summary.json ] && n=$((n+1)); done; echo runs=$n",
       "assert": {
         "matches": "^runs=6$"
       },
@@ -38,7 +38,7 @@
     },
     {
       "id": "c-timeout-run",
-      "describe": "Part C: the timeout run ended with exit_reason timeout (live runs only)",
+      "describe": "Part C: the timeout run ended with exit_reason timeout (your own run, or the recorded folder copied in)",
       "run": "cd \"${COURSEFLOW_DIR:-.}\" && grep -c '\"exit_reason\": \"timeout\"' factory/runs/e-timeout-8/summary.json",
       "assert": {
         "matches": "^1$"
@@ -110,8 +110,8 @@
     },
     {
       "id": "d-design-updated",
-      "describe": "Part D: DESIGN.md names the container runner (run-agent.sh) and the three stops (turns, timeout, budget)",
-      "run": "cd \"${COURSEFLOW_DIR:-.}\"; if grep -qF 'run-agent.sh' factory/DESIGN.md && grep -qF -- '--max-turns' factory/DESIGN.md && grep -qF -- '--timeout' factory/DESIGN.md && grep -qF -- '--budget' factory/DESIGN.md && grep -qi 'container' factory/DESIGN.md; then echo DESIGN_M3_OK; else echo DESIGN_M3_MISSING; fi",
+      "describe": "Part D: DESIGN.md names the container runner (run-agent.sh) and the three stops (turns, timeout, budget), says the timeout is enforced from outside, says the turn limit or the budget is enforced by the agent, and does not claim that no stop depends on the agent",
+      "run": "cd \"${COURSEFLOW_DIR:-.}\"; f=factory/DESIGN.md; if grep -qF 'run-agent.sh' $f && grep -qF -- '--max-turns' $f && grep -qF -- '--timeout' $f && grep -qF -- '--budget' $f && grep -qi 'container' $f && grep -F -- '--timeout' $f | grep -qiE 'outside|external' && grep -F -e '--max-turns' -e '--budget' $f | grep -qiE 'agent process|agent itself|by the agent|inside the agent|in the agent' && ! grep -qiE 'none of which depend on the agent' $f; then echo DESIGN_M3_OK; else echo DESIGN_M3_MISSING; fi",
       "assert": {
         "contains": "DESIGN_M3_OK"
       },

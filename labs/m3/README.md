@@ -13,7 +13,7 @@ Copy `factory/` and `tickets/` into your own repository (the tickets go to `fact
 | `run-comparison.md` | The worksheet. Copy it to `run-comparison-m3.md` in your repository and fill in one row per run. |
 | `checks.json` | Machine-readable end-state checks for the lab. |
 | `deep-dive.checks.json` | End-state checks for the Deep Dive. |
-| `recorded-run/` | Recorded runs (summary.json, result.json, change.patch, console.txt, tests-after-patch.txt per folder), for anyone who cannot run the agent; see the folder's own README. |
+| `recorded-run/` | Recorded runs for anyone who cannot run the agent. Most folders hold `summary.json`, `result.json`, `change.patch`, `console.txt` and `tests-after-patch.txt`; the folder's own README lists the exceptions and the numbers of each run. |
 
 Add this line to `.gitignore` in your repository: `factory/runs/`.
 
