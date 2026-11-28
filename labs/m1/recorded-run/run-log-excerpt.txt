@@ -32,204 +32,7 @@ Run the agent	2026-11-28T06:38:37.9618575Z env:
 Run the agent	2026-11-28T06:38:37.9618758Z   BRANCH: factory/issue-1
 Run the agent	2026-11-28T06:38:37.9619033Z   UV_CACHE_DIR: /home/runner/work/_temp/setup-uv-cache
 Run the agent	2026-11-28T06:38:37.9619461Z ##[endgroup]
-Run the agent	2026-11-28T06:38:37.9679699Z ##[start-action display=Install Bun;id=agent.setup-bun]
-Run the agent	2026-11-28T06:38:37.9797612Z ##[group]Run oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
-Run the agent	2026-11-28T06:38:37.9798004Z with:
-Run the agent	2026-11-28T06:38:37.9798207Z   bun-version: 1.4.4
-Run the agent	2026-11-28T06:38:37.9801325Z   token: ***
-Run the agent	2026-11-28T06:38:37.9801541Z   no-cache: true
-Run the agent	2026-11-28T06:38:37.9801742Z env:
-Run the agent	2026-11-28T06:38:37.9801929Z   BRANCH: factory/issue-1
-Run the agent	2026-11-28T06:38:37.9802219Z   UV_CACHE_DIR: /home/runner/work/_temp/setup-uv-cache
-Run the agent	2026-11-28T06:38:37.9802537Z ##[endgroup]
-Run the agent	2026-11-28T06:38:38.1633896Z Downloading a new version of Bun: https://github.com/oven-sh/bun/releases/download/bun-v1.4.4/bun-linux-x64.zip
-Run the agent	2026-11-28T06:38:38.7553772Z [command]/usr/bin/unzip -o -q /home/runner/work/_temp/b277b02c-2381-4b0e-9daf-4f0ea474c0f7.zip
-Run the agent	2026-11-28T06:38:39.5921849Z [command]/home/runner/.bun/bin/bun --revision
-Run the agent	2026-11-28T06:38:39.6087085Z 1.4.4+38afee6c8
-Run the agent	2026-11-28T06:38:39.6317416Z ##[end-action id=agent.setup-bun;outcome=success;conclusion=success;duration_ms=1663]
-Run the agent	2026-11-28T06:38:39.6323413Z ##[start-action display=Setup Custom Bun Path;id=agent.__run]
-Run the agent	2026-11-28T06:38:39.6333490Z ##[end-action id=agent.__run;outcome=skipped;conclusion=skipped;duration_ms=0]
-Run the agent	2026-11-28T06:38:39.6335320Z ##[start-action display=Install Dependencies;id=agent.__run_2]
-Run the agent	2026-11-28T06:38:39.6352906Z ##[group]Run cd ${GITHUB_ACTION_PATH}
-Run the agent	2026-11-28T06:38:39.6353213Z cd ${GITHUB_ACTION_PATH}
-Run the agent	2026-11-28T06:38:39.6353484Z bun install --production
-Run the agent	2026-11-28T06:38:39.6387243Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
-Run the agent	2026-11-28T06:38:39.6387582Z env:
-Run the agent	2026-11-28T06:38:39.6387776Z   BRANCH: factory/issue-1
-Run the agent	2026-11-28T06:38:39.6388066Z   UV_CACHE_DIR: /home/runner/work/_temp/setup-uv-cache
-Run the agent	2026-11-28T06:38:39.6388366Z ##[endgroup]
-Run the agent	2026-11-28T06:38:39.6476931Z bun install v1.4.4 (38afee6c8)
-Run the agent	2026-11-28T06:38:41.7402698Z 
-Run the agent	2026-11-28T06:38:41.7403733Z + @actions/core@1.11.1
-Run the agent	2026-11-28T06:38:41.7404540Z + @actions/github@6.0.1
-Run the agent	2026-11-28T06:38:41.7405092Z + @anthropic-ai/claude-agent-sdk@0.3.332
-Run the agent	2026-11-28T06:38:41.7405853Z + @modelcontextprotocol/sdk@1.16.0
-Run the agent	2026-11-28T06:38:41.7406836Z + @octokit/graphql@8.2.2
-Run the agent	2026-11-28T06:38:41.7417699Z + @octokit/rest@21.1.1
-Run the agent	2026-11-28T06:38:41.7419038Z + @octokit/webhooks-types@7.6.1
-Run the agent	2026-11-28T06:38:41.7420213Z + node-fetch@3.3.2
-Run the agent	2026-11-28T06:38:41.7420734Z + shell-quote@1.8.4
-Run the agent	2026-11-28T06:38:41.7421224Z + zod@3.25.76
-Run the agent	2026-11-28T06:38:41.7421588Z 
-Run the agent	2026-11-28T06:38:41.7421907Z 139 packages installed [2.09s]
-Run the agent	2026-11-28T06:38:41.7457943Z ##[end-action id=agent.__run_2;outcome=success;conclusion=success;duration_ms=2112]
-Run the agent	2026-11-28T06:38:41.7460863Z ##[start-action display=Install subprocess isolation dependencies;id=agent.__run_3]
-Run the agent	2026-11-28T06:38:41.7465664Z ##[end-action id=agent.__run_3;outcome=skipped;conclusion=skipped;duration_ms=0]
-Run the agent	2026-11-28T06:38:41.7468336Z ##[start-action display=Pin bun binary for post-steps;id=agent.__run_4]
-Run the agent	2026-11-28T06:38:41.7472152Z ##[end-action id=agent.__run_4;outcome=skipped;conclusion=skipped;duration_ms=0]
-Run the agent	2026-11-28T06:38:41.7473989Z ##[start-action display=Prepend system bin dirs to PATH;id=agent.__run_5]
-Run the agent	2026-11-28T06:38:41.7477496Z ##[end-action id=agent.__run_5;outcome=skipped;conclusion=skipped;duration_ms=0]
-Run the agent	2026-11-28T06:38:41.7533632Z ##[start-action display=Run Claude Code Action;id=agent.run]
-Run the agent	2026-11-28T06:38:41.7824785Z ##[group]Run # Keep these options wherever the action runs its own scripts, so that Bun
-Run the agent	2026-11-28T06:38:41.7825880Z # Keep these options wherever the action runs its own scripts, so that Bun
-Run the agent	2026-11-28T06:38:41.7826871Z # takes its settings from the action's directory. Bun before 1.4.3 logs
-Run the agent	2026-11-28T06:38:41.7827749Z # "directory mismatch" for --tsconfig-override (oven-sh/bun#25730).
-Run the agent	2026-11-28T06:38:41.7828405Z #
-Run the agent	2026-11-28T06:38:41.7828802Z # Bash reads this script as it runs, so exec also keeps it from running what a
-Run the agent	2026-11-28T06:38:41.7829590Z # session adds. When the run is cancelled, the runner signals only this step's
-Run the agent	2026-11-28T06:38:41.7830129Z # own process, and Bun has to get that signal to stop the session.
-Run the agent	2026-11-28T06:38:41.7830584Z exec bun --no-env-file \
-Run the agent	2026-11-28T06:38:41.7831155Z   --config="${GITHUB_ACTION_PATH}/bunfig.toml" \
-Run the agent	2026-11-28T06:38:41.7831675Z   --tsconfig-override="${GITHUB_ACTION_PATH}/tsconfig.json" \
-Run the agent	2026-11-28T06:38:41.7832102Z   run ${GITHUB_ACTION_PATH}/src/entrypoints/run.ts
-Run the agent	2026-11-28T06:38:41.7867499Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
-Run the agent	2026-11-28T06:38:41.7867860Z env:
-Run the agent	2026-11-28T06:38:41.7868059Z   BRANCH: factory/issue-1
-Run the agent	2026-11-28T06:38:41.7868356Z   UV_CACHE_DIR: /home/runner/work/_temp/setup-uv-cache
-Run the agent	2026-11-28T06:38:41.7868683Z   BUN_RUNTIME_TRANSPILER_CACHE_PATH: 0
-Run the agent	2026-11-28T06:38:41.7868958Z   MODE: 
-Run the agent	2026-11-28T06:38:41.7870211Z   PROMPT: Read the ticket in .factory-run/ticket.md and implement it in this repository.
-Run the agent	Write the test first, then the code. Run the tests with: uv run pytest
-Run the agent	Change only files under app/ and tests/.
-Run the agent	Do not commit, do not push, do not open a pull request. The workflow does that.
-Run the agent	
-Run the agent	2026-11-28T06:38:41.7871252Z   TRIGGER_PHRASE: @claude
-Run the agent	2026-11-28T06:38:41.7871493Z   ASSIGNEE_TRIGGER: 
-Run the agent	2026-11-28T06:38:41.7871704Z   LABEL_TRIGGER: claude
-Run the agent	2026-11-28T06:38:41.7871908Z   BASE_BRANCH: 
-Run the agent	2026-11-28T06:38:41.7872105Z   BRANCH_PREFIX: claude/
-Run the agent	2026-11-28T06:38:41.7872336Z   BRANCH_NAME_TEMPLATE: 
-Run the agent	2026-11-28T06:38:41.7875232Z   OVERRIDE_GITHUB_TOKEN: ***
-Run the agent	2026-11-28T06:38:41.7875485Z   ALLOWED_BOTS: 
-Run the agent	2026-11-28T06:38:41.7875695Z   ALLOWED_NON_WRITE_USERS: 
-Run the agent	2026-11-28T06:38:41.7875929Z   ALLOW_FORK_PRS: false
-Run the agent	2026-11-28T06:38:41.7876153Z   RESTRICT_UNTRUSTED_PRS: true
-Run the agent	2026-11-28T06:38:41.7876411Z   CLAUDE_CODE_SUBPROCESS_ENV_SCRUB: 
-Run the agent	2026-11-28T06:38:41.7876671Z   CLAUDE_CODE_SCRIPT_CAPS: 
-Run the agent	2026-11-28T06:38:41.7877142Z   INCLUDE_COMMENTS_BY_ACTOR: 
-Run the agent	2026-11-28T06:38:41.7877380Z   EXCLUDE_COMMENTS_BY_ACTOR: 
-Run the agent	2026-11-28T06:38:41.7877618Z   GITHUB_RUN_ID: 46117540731
-Run the agent	2026-11-28T06:38:41.7877847Z   USE_STICKY_COMMENT: false
-Run the agent	2026-11-28T06:38:41.7878083Z   CLASSIFY_INLINE_COMMENTS: true
-Run the agent	2026-11-28T06:38:41.7881070Z   DEFAULT_WORKFLOW_TOKEN: ***
-Run the agent	2026-11-28T06:38:41.7881325Z   USE_COMMIT_SIGNING: false
-Run the agent	2026-11-28T06:38:41.7881744Z   SSH_SIGNING_KEY: 
-Run the agent	2026-11-28T06:38:41.7881945Z   BOT_ID: 41898282
-Run the agent	2026-11-28T06:38:41.7882147Z   BOT_NAME: claude[bot]
-Run the agent	2026-11-28T06:38:41.7882361Z   TRACK_PROGRESS: false
-Run the agent	2026-11-28T06:38:41.7882575Z   INCLUDE_FIX_LINKS: true
-Run the agent	2026-11-28T06:38:41.7882809Z   ADDITIONAL_PERMISSIONS: 
-Run the agent	2026-11-28T06:38:41.7883345Z   CLAUDE_ARGS: --max-turns 25
-Run the agent	--permission-mode acceptEdits
-Run the agent	--allowedTools "Read,Edit,Write,Glob,Grep,Bash(uv run pytest:*)"
-Run the agent	
-Run the agent	2026-11-28T06:38:41.7891579Z   ALL_INPUTS: {
-Run the agent	  "claude_code_oauth_token": "***",
-Run the agent	  "github_token": "***",
-Run the agent	  "prompt": "Read the ticket in .factory-run/ticket.md and implement it in this repository.\nWrite the test first, then the code. Run the tests with: uv run pytest\nChange only files under app/ and tests/.\nDo not commit, do not push, do not open a pull request. The workflow does that.\n",
-Run the agent	  "claude_args": "--max-turns 25\n--permission-mode acceptEdits\n--allowedTools \"Read,Edit,Write,Glob,Grep,Bash(uv run pytest:*)\"\n",
-Run the agent	  "trigger_phrase": "@claude",
-Run the agent	  "assignee_trigger": "",
-Run the agent	  "label_trigger": "claude",
-Run the agent	  "base_branch": "",
-Run the agent	  "branch_prefix": "claude/",
-Run the agent	  "branch_name_template": "",
-Run the agent	  "allowed_bots": "",
-Run the agent	  "allowed_non_write_users": "",
-Run the agent	  "allow_fork_prs": "false",
-Run the agent	  "restrict_untrusted_prs": "true",
-Run the agent	  "include_comments_by_actor": "",
-Run the agent	  "exclude_comments_by_actor": "",
-Run the agent	  "settings": "",
-Run the agent	  "anthropic_api_key": "",
-Run the agent	  "anthropic_federation_rule_id": "",
-Run the agent	  "anthropic_organization_id": "",
-Run the agent	  "anthropic_service_account_id": "",
-Run the agent	  "anthropic_workspace_id": "",
-Run the agent	  "anthropic_oidc_audience": "",
-Run the agent	  "use_bedrock": "false",
-Run the agent	  "use_vertex": "false",
-Run the agent	  "use_foundry": "false",
-Run the agent	  "additional_permissions": "",
-Run the agent	  "use_sticky_comment": "false",
-Run the agent	  "classify_inline_comments": "true",
-Run the agent	  "use_commit_signing": "false",
-Run the agent	  "ssh_signing_key": "",
-Run the agent	  "bot_id": "41898282",
-Run the agent	  "bot_name": "claude[bot]",
-Run the agent	  "track_progress": "false",
-Run the agent	  "include_fix_links": "true",
-Run the agent	  "path_to_claude_code_executable": "",
-Run the agent	  "path_to_bun_executable": "",
-Run the agent	  "display_report": "false",
-Run the agent	  "show_full_output": "false",
-Run the agent	  "plugins": "",
-Run the agent	  "plugin_marketplaces": ""
-Run the agent	}
-Run the agent	2026-11-28T06:38:41.7896716Z   INPUT_PROMPT_FILE: /home/runner/work/_temp/claude-prompts/claude-prompt.txt
-Run the agent	2026-11-28T06:38:41.7897117Z   INPUT_SETTINGS: 
-Run the agent	2026-11-28T06:38:41.7897583Z   INPUT_EXPERIMENTAL_SLASH_COMMANDS_DIR: /home/runner/work/_actions/anthropics/claude-code-action/v1/slash-commands
-Run the agent	2026-11-28T06:38:41.7898123Z   INPUT_PATH_TO_CLAUDE_CODE_EXECUTABLE: 
-Run the agent	2026-11-28T06:38:41.7898408Z   INPUT_PATH_TO_BUN_EXECUTABLE: 
-Run the agent	2026-11-28T06:38:41.7898660Z   INPUT_SHOW_FULL_OUTPUT: false
-Run the agent	2026-11-28T06:38:41.7898903Z   DISPLAY_REPORT: false
-Run the agent	2026-11-28T06:38:41.7899119Z   INPUT_PLUGINS: 
-Run the agent	2026-11-28T06:38:41.7899441Z   INPUT_PLUGIN_MARKETPLACES: 
-Run the agent	2026-11-28T06:38:41.7899690Z   PATH_TO_CLAUDE_CODE_EXECUTABLE: 
-Run the agent	2026-11-28T06:38:41.7899930Z   NODE_VERSION: 
-Run the agent	2026-11-28T06:38:41.7900139Z   ANTHROPIC_API_KEY: 
-Run the agent	2026-11-28T06:38:41.7900760Z   CLAUDE_CODE_OAUTH_TOKEN: ***
-Run the agent	2026-11-28T06:38:41.7901005Z   ANTHROPIC_FEDERATION_RULE_ID: 
-Run the agent	2026-11-28T06:38:41.7901256Z   ANTHROPIC_ORGANIZATION_ID: 
-Run the agent	2026-11-28T06:38:41.7901493Z   ANTHROPIC_SERVICE_ACCOUNT_ID: 
-Run the agent	2026-11-28T06:38:41.7901739Z   ANTHROPIC_WORKSPACE_ID: 
-Run the agent	2026-11-28T06:38:41.7901963Z   ANTHROPIC_OIDC_AUDIENCE: 
-Run the agent	2026-11-28T06:38:41.7902189Z   ANTHROPIC_BASE_URL: 
-Run the agent	2026-11-28T06:38:41.7902407Z   ANTHROPIC_CUSTOM_HEADERS: 
-Run the agent	2026-11-28T06:38:41.7902638Z   CLAUDE_CODE_USE_BEDROCK: 
-Run the agent	2026-11-28T06:38:41.7902862Z   CLAUDE_CODE_USE_VERTEX: 
-Run the agent	2026-11-28T06:38:41.7903090Z   CLAUDE_CODE_USE_FOUNDRY: 
-Run the agent	2026-11-28T06:38:41.7903308Z   AWS_REGION: 
-Run the agent	2026-11-28T06:38:41.7903504Z   AWS_ACCESS_KEY_ID: 
-Run the agent	2026-11-28T06:38:41.7903873Z   AWS_SECRET_ACCESS_KEY: 
-Run the agent	2026-11-28T06:38:41.7904096Z   AWS_SESSION_TOKEN: 
-Run the agent	2026-11-28T06:38:41.7904312Z   AWS_BEARER_TOKEN_BEDROCK: 
-Run the agent	2026-11-28T06:38:41.7904542Z   ANTHROPIC_BEDROCK_BASE_URL: 
-Run the agent	2026-11-28T06:38:41.7904789Z   ANTHROPIC_VERTEX_PROJECT_ID: 
-Run the agent	2026-11-28T06:38:41.7905021Z   CLOUD_ML_REGION: 
-Run the agent	2026-11-28T06:38:41.7905238Z   GOOGLE_APPLICATION_CREDENTIALS: 
-Run the agent	2026-11-28T06:38:41.7905620Z   ANTHROPIC_VERTEX_BASE_URL: 
-Run the agent	2026-11-28T06:38:41.7905855Z   VERTEX_REGION_CLAUDE_3_5_HAIKU: 
-Run the agent	2026-11-28T06:38:41.7906106Z   VERTEX_REGION_CLAUDE_3_5_SONNET: 
-Run the agent	2026-11-28T06:38:41.7906368Z   VERTEX_REGION_CLAUDE_3_7_SONNET: 
-Run the agent	2026-11-28T06:38:41.7906613Z   ANTHROPIC_FOUNDRY_RESOURCE: 
-Run the agent	2026-11-28T06:38:41.7906860Z   ANTHROPIC_FOUNDRY_BASE_URL: 
-Run the agent	2026-11-28T06:38:41.7907104Z   ANTHROPIC_DEFAULT_SONNET_MODEL: 
-Run the agent	2026-11-28T06:38:41.7907364Z   ANTHROPIC_DEFAULT_HAIKU_MODEL: 
-Run the agent	2026-11-28T06:38:41.7907613Z   ANTHROPIC_DEFAULT_OPUS_MODEL: 
-Run the agent	2026-11-28T06:38:41.7907850Z   MCP_TIMEOUT: 
-Run the agent	2026-11-28T06:38:41.7908044Z   MCP_TOOL_TIMEOUT: 
-Run the agent	2026-11-28T06:38:41.7908263Z   MAX_MCP_OUTPUT_TOKENS: 
-Run the agent	2026-11-28T06:38:41.7908494Z   CLAUDE_CODE_ENABLE_TELEMETRY: 
-Run the agent	2026-11-28T06:38:41.7908737Z   OTEL_METRICS_EXPORTER: 
-Run the agent	2026-11-28T06:38:41.7908957Z   OTEL_LOGS_EXPORTER: 
-Run the agent	2026-11-28T06:38:41.7909175Z   OTEL_EXPORTER_OTLP_PROTOCOL: 
-Run the agent	2026-11-28T06:38:41.7909571Z   OTEL_EXPORTER_OTLP_ENDPOINT: 
-Run the agent	2026-11-28T06:38:41.7909812Z   OTEL_EXPORTER_OTLP_HEADERS: 
-Run the agent	2026-11-28T06:38:41.7910054Z   OTEL_METRIC_EXPORT_INTERVAL: 
-Run the agent	2026-11-28T06:38:41.7910293Z   OTEL_LOGS_EXPORT_INTERVAL: 
-Run the agent	2026-11-28T06:38:41.7910533Z   OTEL_RESOURCE_ATTRIBUTES: 
-Run the agent	2026-11-28T06:38:41.7910757Z ##[endgroup]
+Run the agent	[...]
 Run the agent	2026-11-28T06:38:42.1067367Z Auto-detected mode: agent for event: issues
 Run the agent	2026-11-28T06:38:42.1068486Z Using provided GITHUB_TOKEN for authentication
 Run the agent	2026-11-28T06:38:42.1083281Z Checking permissions for actor: <you>
@@ -251,22 +54,7 @@ Run the agent	2026-11-28T06:38:42.5135555Z ✓ Updated remote URL with authentic
 Run the agent	2026-11-28T06:38:42.5136413Z Git authentication configured successfully
 Run the agent	2026-11-28T06:38:42.5155264Z Installing Claude Code v2.1.332...
 Run the agent	2026-11-28T06:38:42.5156043Z Installation attempt 1...
-Run the agent	2026-11-28T06:38:45.3527666Z Setting up Claude Code...
-Run the agent	2026-11-28T06:38:45.7138176Z 
-Run the agent	2026-11-28T06:38:45.7271651Z Checking installation…
-Run the agent	2026-11-28T06:38:51.7402659Z Installing Claude Code native build 2.1.332…
-Run the agent	2026-11-28T06:38:53.6237644Z Setting up launcher and shell integration…
-Run the agent	2026-11-28T06:38:53.6246654Z ✔ Claude Code successfully installed!
-Run the agent	2026-11-28T06:38:53.6246919Z 
-Run the agent	2026-11-28T06:38:53.6247011Z   Version: 2.1.332
-Run the agent	2026-11-28T06:38:53.6247147Z 
-Run the agent	2026-11-28T06:38:53.6247280Z   Location: ~/.local/bin/claude
-Run the agent	2026-11-28T06:38:53.6247446Z 
-Run the agent	2026-11-28T06:38:53.6247452Z 
-Run the agent	2026-11-28T06:38:53.6247572Z   Next: Run claude --help to get started
-Run the agent	2026-11-28T06:38:53.9521274Z 
-Run the agent	2026-11-28T06:38:53.9522317Z ✅ Installation complete!
-Run the agent	2026-11-28T06:38:53.9522906Z 
+Run the agent	[...]
 Run the agent	2026-11-28T06:38:53.9540026Z Claude Code installed successfully
 Run the agent	2026-11-28T06:38:53.9546349Z Setting up Claude settings at: /home/runner/.claude/settings.json
 Run the agent	2026-11-28T06:38:53.9547026Z Creating .claude directory...
@@ -303,7 +91,7 @@ Run the agent	2026-11-28T06:38:54.6009696Z {
 Run the agent	2026-11-28T06:38:54.6013286Z   "type": "system",
 Run the agent	2026-11-28T06:38:54.6018457Z   "subtype": "init",
 Run the agent	2026-11-28T06:38:54.6019395Z   "message": "Claude Code initialized",
-Run the agent	2026-11-28T06:38:54.6020546Z   "model": "claude-sonnet-5-5"
+Run the agent	2026-11-28T06:38:54.6020546Z   "model": "<model>"
 Run the agent	2026-11-28T06:38:54.6021331Z }
 Run the agent	2026-11-28T06:39:12.6450692Z {
 Run the agent	2026-11-28T06:39:12.6458155Z   "type": "result",
@@ -314,11 +102,11 @@ Run the agent	2026-11-28T06:39:12.6462313Z   "num_turns": 8,
 Run the agent	2026-11-28T06:39:12.6462888Z   "total_cost_usd": 0.09236260000000002,
 Run the agent	2026-11-28T06:39:12.6463587Z   "permission_denials_count": 2,
 Run the agent	2026-11-28T06:39:12.6464166Z   "modelUsage": {
-Run the agent	2026-11-28T06:39:12.6464695Z     "claude-sonnet-5-5": {
+Run the agent	2026-11-28T06:39:12.6464695Z     "<model>": {
 Run the agent	2026-11-28T06:39:12.6465273Z       "contextWindow": 1000000,
 Run the agent	2026-11-28T06:39:12.6465918Z       "maxOutputTokens": 128000
 Run the agent	2026-11-28T06:39:12.6466498Z     },
-Run the agent	2026-11-28T06:39:12.6467018Z     "claude-haiku-5-5": {
+Run the agent	2026-11-28T06:39:12.6467018Z     "<model>": {
 Run the agent	2026-11-28T06:39:12.6467630Z       "contextWindow": 1000000,
 Run the agent	2026-11-28T06:39:12.6468269Z       "maxOutputTokens": 128000
 Run the agent	2026-11-28T06:39:12.6468856Z     }

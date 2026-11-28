@@ -18,6 +18,8 @@ the draft pull request and its diff.
 
 For each station, say who or what did the work, and whether a human was involved.
 
+"None in this lab" is a valid answer for Spec, Deploy and Feedback. The ticket doubles as the spec, and nothing deploys yet.
+
 | Station | Who or what did it | Human involved? (yes / no) |
 |---|---|---|
 | Ticket | <fill in> | <fill in> |

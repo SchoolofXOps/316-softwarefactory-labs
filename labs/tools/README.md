@@ -1,11 +1,11 @@
-# labs/tools/ — live domain tooling
+# labs/tools/
 
-If this course ships a **live domain visualizer** (a locally-served, single-file tool that streams the
-learner's REAL environment state, with a per-module "lens" added over time), it lives here — one tool,
-served by whatever mechanism the domain provides, adding one lens per module.
+`probe.sh` checks that the tools the course needs are installed and answering.
 
-This is a per-course, optional deliverable. The pattern: a self-contained page served locally that reads
-real state from the running lab environment and renders it in the same visual language as the course
-simulators (see `../../SIM-TOOLKIT.md`). The sim teaches the model; the live tool shows reality.
+```bash
+bash 316-softwarefactory-labs/labs/tools/probe.sh            # git, gh, docker, claude, uv
+bash 316-softwarefactory-labs/labs/tools/probe.sh --cluster  # also kind and kubectl, for Modules 10 and 11
+```
 
-Leave this directory empty (just this README) until the course defines its live tool.
+Run it from `~/factory`, next to your clones. Exit code 0 means every required tool answered.
+The setup pages on the course site show the expected output.
