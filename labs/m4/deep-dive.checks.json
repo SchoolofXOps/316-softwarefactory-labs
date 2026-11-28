@@ -12,7 +12,7 @@
     {
       "id": "dd-pick-order",
       "describe": "Deep Dive: against the six recorded fixture steps the picker chooses 1, 2, nothing, 3, 4, nothing",
-      "run": "cd \"${COURSEFLOW_DIR:-.}\" && F=$HOME/factory/316-softwarefactory-labs/labs/m4/tickets/decompose/fixtures; for s in step0-all-open step1-1-closed step2-2-closed step3-human-readies-3 step4-3-closed step5-all-closed; do python3 factory/next-ticket.py --number $F/$s.json 2>&1 | head -1; done | paste -sd, -",
+      "run": "cd \"${COURSEFLOW_DIR:-.}\" && F=$HOME/factory/316-softwarefactory-labs/labs/m4/tickets/decompose/fixtures; for s in step0-all-open step1-1-closed step2-2-closed step3-human-readies-3 step4-3-closed step5-all-closed; do uv run python factory/next-ticket.py --number $F/$s.json 2>&1 | head -1; done | paste -sd, -",
       "assert": {
         "matches": "^1,2,nothing ready,3,4,nothing ready$"
       },
@@ -21,7 +21,7 @@
     {
       "id": "dd-cycle-exit",
       "describe": "Deep Dive exercise: factory/runs/dd-cycle.json is a ticket list the picker rejects as a dependency cycle (exit code 3)",
-      "run": "cd \"${COURSEFLOW_DIR:-.}\" && python3 factory/next-ticket.py factory/runs/dd-cycle.json >/dev/null 2>&1; echo exit=$?",
+      "run": "cd \"${COURSEFLOW_DIR:-.}\" && uv run python factory/next-ticket.py factory/runs/dd-cycle.json >/dev/null 2>&1; echo exit=$?",
       "assert": {
         "matches": "^exit=3$"
       },
@@ -30,7 +30,7 @@
     {
       "id": "dd-typo-blocks",
       "describe": "Deep Dive exercise: factory/runs/dd-typo.json has a ready ticket that depends on a number that is not in the list, and the picker does not choose it",
-      "run": "cd \"${COURSEFLOW_DIR:-.}\" && f=factory/runs/dd-typo.json; [ -s $f ] && [ \"$(jq '[.[] | select(.body | test(\"#99\"))] | length' $f)\" -ge 1 ] && python3 factory/next-ticket.py --number $f 2>&1 | head -1 | sed 's/^/picked=/'",
+      "run": "cd \"${COURSEFLOW_DIR:-.}\" && f=factory/runs/dd-typo.json; [ -s $f ] && [ \"$(jq '[.[] | select(.body | test(\"#99\"))] | length' $f)\" -ge 1 ] && uv run python factory/next-ticket.py --number $f 2>&1 | head -1 | sed 's/^/picked=/'",
       "assert": {
         "matches": "^picked=nothing ready$"
       },

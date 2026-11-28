@@ -11,15 +11,15 @@ Copy the pieces into your own repository. Paths below are inside this folder; th
 | `tickets/last-seat-issue-body.md`, `capacity-issue-body.md` | (used by the lab) | Issue bodies in the exact format the form produces. |
 | `factory/prompts/spec-interview.md` | `factory/prompts/` | The interview prompt. |
 | `factory/interview-turn.sh` | `factory/` | Runs the interview one `claude -p` call at a time. |
-| `github/ISSUE_TEMPLATE/{factory-ticket,config}.yml` | `.github/ISSUE_TEMPLATE/` | The ticket form. |
-| `factory/admission.py`, `factory/tests/test_admission.py` | `factory/`, `factory/tests/` | The admission check and its tests. |
+| `github/ISSUE_TEMPLATE/{factory-ticket,config}.yml` | `.github/ISSUE_TEMPLATE/` | The ticket form: the intake form of the ticket tracker. |
+| `factory/admission.py`, `factory/tests/test_admission.py` | `factory/`, `factory/tests/` | Admission (the script that labels a ticket) and its tests. It reads tickets made with the form; a spec or pointer file goes to the wrapper directly. |
 | `github/workflows/admission.yml` | `.github/workflows/` | Labels an issue `factory:ready` or `needs-human`. |
 | `factory/verify-patch.sh`, `factory/check_last_seat_rules.py` | `factory/` | Judge an agent's `change.patch` with commands. |
 | `factory/next-ticket.py`, `factory/tests/test_next_ticket.py`, `factory/tests/fixtures/` | `factory/`, `factory/tests/` | Deep Dive: pick the next ticket whose dependencies are closed. |
 | `tickets/decompose/` | (Deep Dive) | One large spec, the four tickets it splits into, and the fixtures that show the pick order. |
 | `spec-comparison.md` | `spec-comparison-m4.md` | The worksheet for the one-line ticket against the spec. |
 | `checks.json`, `deep-dive.checks.json` | (run from the labs folder) | End-state checks for the lab and the Deep Dive. |
-| `recorded-run/` | | Real runs for anyone who cannot run the agent. See `planning/lab-tests/m4-assets.md` for what each shows. |
+| `recorded-run/` | | Real runs for anyone who cannot run the agent. Its own `README.md` says what each folder shows, why the recorded issue numbers (9 and 10) differ from the lab page's (11 and 12), and why issue 10 changed label several times. |
 
 ## Run the tests
 
@@ -35,8 +35,8 @@ Lint (same config as the application): `uv run ruff check factory`.
 ## Use the pieces
 
 ```bash
-python3 factory/admission.py --body-file body.md          # JSON; exit 0 admit, 1 hold, 2 usage error
-gh issue list --state all --limit 200 --json number,title,state,body,labels | python3 factory/next-ticket.py
+uv run python factory/admission.py --body-file body.md          # JSON; exit 0 admit, 1 hold, 2 usage error
+gh issue list --state all --limit 200 --json number,title,state,body,labels | uv run python factory/next-ticket.py
 factory/verify-patch.sh factory/runs/NAME/change.patch factory/runs/NAME   # clean working tree
 factory/interview-turn.sh start factory/tickets/one-line-complaint.md
 factory/interview-turn.sh answer "your answer"

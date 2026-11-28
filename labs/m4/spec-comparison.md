@@ -34,3 +34,4 @@ If you skip the optional run c, write `not run` in every cell of its row, so no 
 - The runs that added a new test file are: <fill in>
 - What the agent of run b told the human to do about the reproduce script, and why it could not do it: <fill in>
 - Agent time of run b compared with run a, in your own words: <fill in>
+- What the risk-tier dropdown of the ticket form showed before I chose a tier (empty, or a tier already selected), or `skipped` if I did not submit the form: <fill in>

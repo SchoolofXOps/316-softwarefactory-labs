@@ -3,7 +3,7 @@
     {
       "id": "a-spec-criteria",
       "describe": "Part A: specs/last-seat.md is on the default branch and its Acceptance criteria section holds at least 5 criteria that admission.py's own logic reads as Given-When-Then or EARS",
-      "run": "gh api -H \"Accept: application/vnd.github.raw\" repos/$COURSEFLOW_REPO/contents/specs/last-seat.md 2>/dev/null | python3 -c \"import os,sys\nsys.path.insert(0,os.environ.get('COURSEFLOW_DIR','.')+'/factory')\nimport admission as a\nt=sys.stdin.read()\ni=t.find('## Acceptance criteria')\nr=t[i:] if i>=0 else ''\nj=r.find('\\n## ',3)\nb=r[:j] if j>=0 else r\nc=[x for x in a.split_criteria(b) if a.is_checkable(x)] if i>=0 else []\nprint('criteria=%d'%len(c))\n\" 2>/dev/null || echo criteria=0",
+      "run": "cd \"${COURSEFLOW_DIR:-.}\" && gh api -H \"Accept: application/vnd.github.raw\" repos/$COURSEFLOW_REPO/contents/specs/last-seat.md 2>/dev/null | uv run python -c \"import os,sys\nsys.path.insert(0,os.environ.get('COURSEFLOW_DIR','.')+'/factory')\nimport admission as a\nt=sys.stdin.read()\ni=t.find('## Acceptance criteria')\nr=t[i:] if i>=0 else ''\nj=r.find('\\n## ',3)\nb=r[:j] if j>=0 else r\nc=[x for x in a.split_criteria(b) if a.is_checkable(x)] if i>=0 else []\nprint('criteria=%d'%len(c))\n\" 2>/dev/null || echo criteria=0",
       "assert": {
         "matches": "^criteria=([5-9]|[1-9][0-9]+)$"
       },
@@ -21,7 +21,7 @@
     {
       "id": "b-workflow-skips-built",
       "describe": "Part B: the committed admission workflow skips an issue that already carries factory:build",
-      "run": "gh api -H \"Accept: application/vnd.github.raw\" repos/$COURSEFLOW_REPO/contents/.github/workflows/admission.yml 2>/dev/null | grep -cF \"contains(github.event.issue.labels.*.name, 'factory:build')\" || true",
+      "run": "cd \"${COURSEFLOW_DIR:-.}\" && gh api -H \"Accept: application/vnd.github.raw\" repos/$COURSEFLOW_REPO/contents/.github/workflows/admission.yml 2>/dev/null | grep -cF \"contains(github.event.issue.labels.*.name, 'factory:build')\" || true",
       "assert": {
         "matches": "^[1-9][0-9]*$"
       },
@@ -48,7 +48,7 @@
     {
       "id": "b-admission-script",
       "describe": "Part B: run locally, admission.py holds the one-line complaint and admits the medium-tier capacity ticket",
-      "run": "cd \"${COURSEFLOW_DIR:-.}\" && T=$HOME/factory/316-softwarefactory-labs/labs/m4/tickets && a=$(python3 factory/admission.py --body-file $T/one-line-complaint.md | jq -r .admit); b=$(python3 factory/admission.py --body-file $T/capacity-issue-body.md | jq -r '.admit,.risk_tier' | tr '\\n' ' '); echo \"complaint=$a capacity=$b\"",
+      "run": "cd \"${COURSEFLOW_DIR:-.}\" && T=$HOME/factory/316-softwarefactory-labs/labs/m4/tickets && a=$(uv run python factory/admission.py --body-file $T/one-line-complaint.md | jq -r .admit); b=$(uv run python factory/admission.py --body-file $T/capacity-issue-body.md | jq -r '.admit,.risk_tier' | tr '\\n' ' '); echo \"complaint=$a capacity=$b\"",
       "assert": {
         "matches": "^complaint=false capacity=true medium $"
       },
