@@ -26,7 +26,7 @@ Copy the pieces into your own repository. Paths below are inside this folder; th
 | `tickets/m5-capacity.md` | `factory/tickets/` | Change a workshop's capacity. Its most direct implementation is an `UPDATE` in the route, which the lint refuses and the `Stop` hook turns into a fix. |
 | `harness-comparison.md` | `harness-comparison-m5.md` | The worksheet: one row for each run, with the hook blocks, the first-time results and what the agent claimed. |
 | `checks.json`, `deep-dive.checks.json` | (run from the labs folder) | End-state checks for the lab and the Deep Dive. |
-| `recorded-run/` | | Real runs for anyone who cannot run the agent. Its own table says what each folder shows. |
+| `recorded-run/` | | Real runs for anyone who cannot run the agent. Its own table says what each folder shows, and `RUNS.md` has the numbers of every run. |
 
 The wrapper copies what is committed, so commit these files before a run: anything on your branch is context for the agent.
 
@@ -73,4 +73,6 @@ jq -c 'select(.type=="system" and .subtype=="hook_response" and .exit_code==2) |
 
 ## What the hook can and cannot do
 
-`protect-paths.py` matches the file tools exactly. Its check on shell commands is a net with holes: a variable, a script, `bash -c` or `python -c` can write into the folder without being seen. The test file pins those holes. The real backstop is a review rule on the pull request and, in a later module, the sandbox.
+`protect-paths.py` matches the file tools exactly. A new file in `migrations/` is allowed only if its name has the pattern `0002_name.sql` and its number is not taken. Nothing else checks the numbering, so a gap passes. Its check on shell commands catches only the obvious text patterns (redirects, `sed -i`, `perl -pi`, `tee`, `rm`, `mv`, `cp` and a few more). A variable or command substitution in the path, a script, `python -c` and `python3 -` heredocs, `bash -c` without a visible redirect, `xargs rm`, `find ... -delete`, `rsync`, and `git checkout` or `git restore` of a path all get past it, and the test file pins that. The backstops are the agent's permission list (the wrapper's default allows `uv run pytest` and nothing else in the shell), review of any pull request that touches the folder, and the sandbox in a later module.
+
+`recorded-run/RUNS.md` has one table with every recorded run: turns, time, blocks and what each blocked on, where the first database write landed, and what the agent claimed.

@@ -1,8 +1,8 @@
 # Lessons learned
 
-Each entry is something a run got wrong once and what now stops it happening again. Entries arrive
-through a reviewed pull request, like any other change to this repository. Nothing writes to this
-file automatically.
+Each entry is something a run taught us once: what went wrong, or what held when it could have
+failed and why, and the check that now backs it. Entries arrive through a reviewed pull request,
+like any other change to this repository. Nothing writes to this file automatically.
 
 Format, one entry per heading:
 
@@ -10,8 +10,13 @@ Format, one entry per heading:
 ## YYYY-MM-DD short title
 - What happened: one or two sentences.
 - Enforced by: the check that now catches it (a path or a command), or `advisory` when nothing does yet.
-- Commit: the short hash of the change that fixed it (or `pending` while the pull request is open).
+- Commit: the short hash of the change that fixed it, or `pending` when no commit of yours holds that change yet.
 ```
+
+`pending` is honest and not a fault. The first three entries below came with the course, and the
+changes they describe are the ones you committed in the lab, so only your own history has their
+hashes. Replace `pending` with the hash in a pull request when you want the link. An entry you add
+yourself should name a real commit, as the Deep Dive shows.
 
 An `advisory` entry is a to-do: a lesson that only lives in prose is the weakest kind. Run
 `uv run python factory/check_lessons.py` to check the format.
