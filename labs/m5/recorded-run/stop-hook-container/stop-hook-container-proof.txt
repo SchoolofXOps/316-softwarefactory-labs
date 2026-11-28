@@ -1,0 +1,27 @@
+=== call 1: stop_hook_active=false  exit=0  4.36 s
+decision: block
+The fast checks failed, so the work is not finished. Fix what they report, then run them again before you stop.
+
+--- architecture lint failed ---
+app/main.py:115 write-outside-bookings  This route or helper writes to the database directly. Move the write into a function in app/bookings.py (next to book_seat), keep the SQL there, and have the route call that function and turn a BookingError into the response. Why: bookings.py is the one place that applies the booking rules and writes the audit_log row, so a write anywhere else skips both.
+lint_arch: 1 violation(s)
+=== call 2: stop_hook_active=true  exit=0  1.66 s
+decision: block
+The fast checks failed, so the work is not finished. Fix what they report, then run them again before you stop.
+
+--- architecture lint failed ---
+app/main.py:115 write-outside-bookings  This route or helper writes to the database directly. Move the write into a function in app/bookings.py (next to book_seat), keep the SQL there, and have the route call that function and turn a BookingError into the response. Why: bookings.py is the one place that applies the booking rules and writes the audit_log row, so a write anywhere else skips both.
+lint_arch: 1 violation(s)
+=== call 3: stop_hook_active=true  exit=0  1.68 s
+decision: block
+The fast checks failed, so the work is not finished. Fix what they report, then run them again before you stop.
+
+--- architecture lint failed ---
+app/main.py:115 write-outside-bookings  This route or helper writes to the database directly. Move the write into a function in app/bookings.py (next to book_seat), keep the SQL there, and have the route call that function and turn a BookingError into the response. Why: bookings.py is the one place that applies the booking rules and writes the audit_log row, so a write anywhere else skips both.
+lint_arch: 1 violation(s)
+=== call 4: stop_hook_active=true  exit=0  1.63 s
+(no output: the agent may stop)
+fast-checks: still failing after 3 blocks, giving up and letting the agent stop. A person has to look at this.
+=== call 5: stop_hook_active=true  exit=0  1.62 s
+(no output: the agent may stop)
+fast-checks: still failing after 3 blocks, giving up and letting the agent stop. A person has to look at this.

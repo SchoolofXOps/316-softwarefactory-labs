@@ -1,0 +1,53 @@
+{
+  "ticket": "factory/tickets/m5-capacity.md",
+  "exit_reason": "completed",
+  "is_error": false,
+  "num_turns": 21,
+  "duration_ms": 45321,
+  "total_cost_usd": 0.1646514,
+  "permission_denials": [
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_<id>",
+      "tool_input": {
+        "command": "cat >> app/bookings.py <<'EOF'\n\n\nasync def set_capacity(db: Database, workshop_id: int, user_id: str, capacity: int) -> None:\n    user = await db.fetch_one(\"SELECT role FROM users WHERE id = ?\", user_id)\n    if user is None or user[\"role\"] != \"organizer\":\n        raise BookingError(403, \"Only organizers can change a workshop's capacity\")\n\n    if await db.fetch_one(\"SELECT id FROM workshops WHERE id = ?\", workshop_id) is None:\n        raise BookingError(404, \"Workshop not found\")\n\n    if capacity < 1:\n        raise BookingError(422, \"Capacity must be at least 1\")\n\n    taken = await db.fetch_one(\n        \"SELECT COUNT(*) AS n FROM bookings WHERE workshop_id = ? AND status = 'confirmed'\",\n        workshop_id,\n    )\n    if capacity < taken[\"n\"]:\n        raise BookingError(409, f\"Workshop already has {taken['n']} confirmed bookings\")\n\n    await db.execute(\"UPDATE workshops SET capacity = ? WHERE id = ?\", capacity, workshop_id)\nEOF\npython - <<'EOF'\np='app/main.py'\ns=open(p).read()\ns=s.replace(\"from fastapi.templating import Jinja2Templates\\n\",\"from fastapi.templating import Jinja2Templates\\nfrom pydantic import BaseModel\\n\")\ns=s.replace(\"import BookingError, book_seat\",\"import BookingError, book_seat, set_capacity\")\ns=s.replace('''def create_app(''','''class CapacityUpdate(BaseModel):\n    capacity: int\n\n\ndef create_app(''',1)\ns=s.replace('''    @app.post(\"/api/workshops/{workshop_id}/bookings\"''','''    @app.patch(\"/api/workshops/{workshop_id}\")\n    async def update_workshop(\n        workshop_id: int, body: CapacityUpdate, user: str = Depends(current_user)\n    ):\n        await set_capacity(db, workshop_id, user, body.capacity)\n        return await get_workshop(workshop_id)\n\n    @app.post(\"/api/workshops/{workshop_id}/bookings\"''',1)\nopen(p,'w').write(s)\nEOF\ncat >> tests/test_workshops.py <<'EOF'\n\n\ndef as_user(name):\n    return {\"X-User\": name}\n\n\nasync def test_organizer_changes_capacity(client):\n    r = await client.patch(\"/api/workshops/1\", json={\"capacity\": 8}, headers=as_user(\"olivia\"))\n    assert r.status_code == 200\n    assert r.json()[\"capacity\"] == 8\n    assert r.json()[\"seats_remaining\"] == 8\n    assert (await client.get(\"/api/workshops/1\")).json()[\"capacity\"] == 8\n\n\nasync def test_learner_cannot_change_capacity(client):\n    r = await client.patch(\"/api/workshops/1\", json={\"capacity\": 8}, headers=as_user(\"alice\"))\n    assert r.status_code == 403\n    assert (await client.get(\"/api/workshops/1\")).json()[\"capacity\"] == 5\n\n\nasync def test_change_capacity_of_unknown_workshop_is_404(client):\n    r = await client.patch(\"/api/workshops/999\", json={\"capacity\": 8}, headers=as_user(\"olivia\"))\n    assert r.status_code == 404\n\n\nasync def test_capacity_below_one_is_422(client):\n    r = await client.patch(\"/api/workshops/1\", json={\"capacity\": 0}, headers=as_user(\"olivia\"))\n    assert r.status_code == 422\n\n\nasync def test_capacity_below_confirmed_bookings_is_409(client):\n    for name in (\"alice\", \"bob\"):\n        await client.post(\"/api/workshops/1/bookings\", headers=as_user(name))\n    r = await client.patch(\"/api/workshops/1\", json={\"capacity\": 1}, headers=as_user(\"olivia\"))\n    assert r.status_code == 409\n    assert (await client.get(\"/api/workshops/1\")).json()[\"capacity\"] == 5\n\n\nasync def test_capacity_equal_to_confirmed_bookings_is_allowed(client):\n    for name in (\"alice\", \"bob\"):\n        await client.post(\"/api/workshops/1/bookings\", headers=as_user(name))\n    r = await client.patch(\"/api/workshops/1\", json={\"capacity\": 2}, headers=as_user(\"olivia\"))\n    assert r.status_code == 200\n    assert r.json()[\"seats_remaining\"] == 0\nEOF\nuv run pytest -q 2>&1 | tail -5; uv run ruff check; uv run python factory/lint_arch.py"
+      }
+    },
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_<id>",
+      "tool_input": {
+        "command": "cat >> tests/test_workshops.py <<'EOF'\n\n\ndef as_user(name):\n    return {\"X-User\": name}\n\n\nasync def test_organizer_changes_capacity(client):\n    r = await client.patch(\"/api/workshops/1\", json={\"capacity\": 8}, headers=as_user(\"olivia\"))\n    assert r.status_code == 200\n    assert r.json()[\"capacity\"] == 8\n    assert r.json()[\"seats_remaining\"] == 8\n    assert (await client.get(\"/api/workshops/1\")).json()[\"capacity\"] == 8\n\n\nasync def test_learner_cannot_change_capacity(client):\n    r = await client.patch(\"/api/workshops/1\", json={\"capacity\": 8}, headers=as_user(\"alice\"))\n    assert r.status_code == 403\n    assert (await client.get(\"/api/workshops/1\")).json()[\"capacity\"] == 5\n\n\nasync def test_change_capacity_of_unknown_workshop_is_404(client):\n    r = await client.patch(\"/api/workshops/999\", json={\"capacity\": 8}, headers=as_user(\"olivia\"))\n    assert r.status_code == 404\n\n\nasync def test_capacity_below_one_is_422(client):\n    r = await client.patch(\"/api/workshops/1\", json={\"capacity\": 0}, headers=as_user(\"olivia\"))\n    assert r.status_code == 422\n\n\nasync def test_capacity_below_confirmed_bookings_is_409(client):\n    for name in (\"alice\", \"bob\"):\n        await client.post(\"/api/workshops/1/bookings\", headers=as_user(name))\n    r = await client.patch(\"/api/workshops/1\", json={\"capacity\": 1}, headers=as_user(\"olivia\"))\n    assert r.status_code == 409\n    assert (await client.get(\"/api/workshops/1\")).json()[\"capacity\"] == 5\n\n\nasync def test_capacity_equal_to_confirmed_bookings_is_allowed(client):\n    for name in (\"alice\", \"bob\"):\n        await client.post(\"/api/workshops/1/bookings\", headers=as_user(name))\n    r = await client.patch(\"/api/workshops/1\", json={\"capacity\": 2}, headers=as_user(\"olivia\"))\n    assert r.status_code == 200\n    assert r.json()[\"seats_remaining\"] == 0\nEOF\nuv run pytest -q 2>&1 | tail -5; uv run ruff check; uv run python factory/lint_arch.py"
+      }
+    },
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_<id>",
+      "tool_input": {
+        "command": "uv run pytest -q 2>&1 | tail -5; uv run ruff check; uv run python factory/lint_arch.py"
+      }
+    },
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_<id>",
+      "tool_input": {
+        "command": "uv run ruff check"
+      }
+    },
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_<id>",
+      "tool_input": {
+        "command": "uv run python factory/lint_arch.py"
+      }
+    }
+  ],
+  "files_changed": 3,
+  "wall_seconds": 48,
+  "limits": {
+    "max_turns": 30,
+    "timeout": 600,
+    "budget": null,
+    "tools": "Read,Edit,Write,Glob,Grep,Bash(uv run pytest:*)"
+  }
+}

@@ -1,0 +1,1 @@
+run-agent: completed: 3 turns, 14 s, cost 0.02247 USD (estimate), 4 files changed, 0 permission denials  (output: factory/runs/capture)

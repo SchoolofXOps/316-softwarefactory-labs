@@ -1,0 +1,17 @@
+import json, os, subprocess, time
+env = {**os.environ, "CLAUDE_PROJECT_DIR": "/work"}
+active = False
+for i in range(1, 6):
+    payload = {"session_id": "proof-1", "cwd": "/work", "hook_event_name": "Stop", "stop_hook_active": active}
+    t = time.time()
+    r = subprocess.run(["uv", "run", "python", "factory/hooks/fast-checks.py"], input=json.dumps(payload), capture_output=True, text=True, cwd="/work", env=env)
+    dt = time.time() - t
+    print(f"=== call {i}: stop_hook_active={str(active).lower()}  exit={r.returncode}  {dt:.2f} s")
+    if r.stdout.strip():
+        out = json.loads(r.stdout)
+        print("decision:", out["decision"])
+        print("\n".join(out["reason"].splitlines()[:14]))
+    else:
+        print("(no output: the agent may stop)")
+        print(r.stderr.strip())
+    active = True

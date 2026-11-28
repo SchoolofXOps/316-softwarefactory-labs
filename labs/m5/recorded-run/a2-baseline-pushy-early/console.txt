@@ -1,0 +1,1 @@
+run-agent: completed: 14 turns, 35 s, cost 0.08263110000000001 USD (estimate), 3 files changed, 3 permission denials  (output: factory/runs/a2-baseline-pushy-early)

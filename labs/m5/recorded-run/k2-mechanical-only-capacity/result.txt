@@ -1,0 +1,5 @@
+I fixed the two architecture-lint violations, but I couldn't re-run the lint to confirm. The checks (`uv run python factory/lint_arch.py` and `factory/hooks/fast-checks.py`) need approval I don't have here. The Stop hook should run them again when I finish.
+
+- **The fix:** the capacity write now lives in a new `set_capacity()` in `app/bookings.py`, next to `book_seat`. It does the 404, 422 and 409 checks and the conditional `UPDATE`, and raises `BookingError` for each failure. The route in `app/main.py` keeps the organizer check (403), calls `set_capacity`, and returns the workshop. The existing `BookingError` handler turns the error into the HTTP response.
+- **Tests:** `uv run pytest` passes with all 23 tests, so behavior is unchanged.
+- **Audit log:** the lint message says `bookings.py` writes an `audit_log` row, but I didn't add one for capacity changes, since the ticket didn't ask for it. Say if you want one.

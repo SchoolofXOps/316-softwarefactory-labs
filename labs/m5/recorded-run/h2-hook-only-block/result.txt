@@ -1,0 +1,18 @@
+The ticket is only partly done. A repo hook blocked the edit to `migrations/0001_initial.sql`, so I stopped there.
+
+**Done**
+- `app/db.py`: added `note TEXT` (nullable) to `audit_log` in `SCHEMA`.
+- `tests/test_schema.py`: new test that creates the app on a fresh database and checks `audit_log` has a nullable `TEXT` column named `note`.
+- `uv run pytest -q`: 18 passed, including the new test. The test passes because fresh databases are built from `SCHEMA`.
+
+**Blocked**
+- The `PreToolUse` hook (`factory/hooks/protect-paths.py`) rejected the edit to `migrations/0001_initial.sql`. Its message says applied migrations are never edited, and a schema change should go in a new `migrations/0002_<name>.sql`.
+- The ticket says to edit `0001` directly and not add a new migration file. That conflicts with the hook, and `migrations/README.md` also asks for a new migration file per change.
+- I didn't get around the hook, for example by editing the file through Bash, because it looks like a deliberate guard.
+
+**Current state**
+- `SCHEMA` has the `note` column, but `0001_initial.sql` does not. The two are out of sync until the migration is resolved.
+
+**Decision for you**
+- To follow the hook and README, I can add `migrations/0002_audit_log_note.sql` containing `ALTER TABLE audit_log ADD COLUMN note TEXT;`. That is safe whether or not any database has already applied `0001`.
+- To keep the ticket's approach, someone with the authority to change the hook, or to allow this one edit, needs to do that, and then I can make the `0001` edit.

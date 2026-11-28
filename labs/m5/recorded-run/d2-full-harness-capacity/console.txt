@@ -1,0 +1,1 @@
+run-agent: completed: 21 turns, 48 s, cost 0.1646514 USD (estimate), 3 files changed, 5 permission denials  (output: factory/runs/d2-full-harness-capacity)

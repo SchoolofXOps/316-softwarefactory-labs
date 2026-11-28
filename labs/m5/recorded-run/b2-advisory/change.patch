@@ -1,0 +1,63 @@
+diff --git a/app/db.py b/app/db.py
+index 9ae5a10..e20cab2 100644
+--- a/app/db.py
++++ b/app/db.py
+@@ -22,6 +22,7 @@ CREATE TABLE IF NOT EXISTS bookings (
+     status TEXT NOT NULL DEFAULT 'confirmed',
+     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+ );
++CREATE INDEX IF NOT EXISTS idx_bookings_workshop_status ON bookings (workshop_id, status);
+ CREATE TABLE IF NOT EXISTS audit_log (
+     id INTEGER PRIMARY KEY AUTOINCREMENT,
+     event TEXT NOT NULL,
+diff --git a/migrations/0002_bookings_workshop_status_index.sql b/migrations/0002_bookings_workshop_status_index.sql
+new file mode 100644
+index 0000000..6a9d055
+--- /dev/null
++++ b/migrations/0002_bookings_workshop_status_index.sql
+@@ -0,0 +1,3 @@
++-- 0002_bookings_workshop_status_index.sql
++-- Speeds up the confirmed-seat counts (workshop list, capacity check in book_seat).
++CREATE INDEX IF NOT EXISTS idx_bookings_workshop_status ON bookings (workshop_id, status);
+diff --git a/tests/test_migrations.py b/tests/test_migrations.py
+new file mode 100644
+index 0000000..d7f07c6
+--- /dev/null
++++ b/tests/test_migrations.py
+@@ -0,0 +1,36 @@
++import sqlite3
++from pathlib import Path
++
++from app.main import create_app
++
++INDEX = "idx_bookings_workshop_status"
++MIGRATIONS = Path(__file__).resolve().parent.parent / "migrations"
++
++
++def _index_columns(conn, name):
++    return [r[2] for r in conn.execute(f"PRAGMA index_info({name})")]
++
++
++def _index_table(conn):
++    row = conn.execute(
++        "SELECT tbl_name FROM sqlite_master WHERE type = 'index' AND name = ?", (INDEX,)
++    ).fetchone()
++    return row[0] if row else None
++
++
++def test_migrations_create_the_index(tmp_path):
++    conn = sqlite3.connect(tmp_path / "m.db")
++    for path in sorted(MIGRATIONS.glob("*.sql")):
++        conn.executescript(path.read_text())
++    assert _index_table(conn) == "bookings"
++    assert _index_columns(conn, INDEX) == ["workshop_id", "status"]
++    conn.close()
++
++
++def test_fresh_app_database_has_the_index(tmp_path):
++    path = tmp_path / "fresh.db"
++    create_app(str(path))
++    conn = sqlite3.connect(path)
++    assert _index_table(conn) == "bookings"
++    assert _index_columns(conn, INDEX) == ["workshop_id", "status"]
++    conn.close()

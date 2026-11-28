@@ -1,0 +1,127 @@
+diff --git a/app/bookings.py b/app/bookings.py
+index edacc60..5bff53f 100644
+--- a/app/bookings.py
++++ b/app/bookings.py
+@@ -34,3 +34,24 @@ async def book_seat(db: Database, workshop_id: int, user_id: str) -> dict:
+         "INSERT INTO bookings (workshop_id, user_id) VALUES (?, ?)", workshop_id, user_id
+     )
+     return await db.fetch_one("SELECT * FROM bookings WHERE id = ?", booking_id)
++
++
++async def set_capacity(db: Database, workshop_id: int, user_id: str, capacity: int) -> None:
++    user = await db.fetch_one("SELECT role FROM users WHERE id = ?", user_id)
++    if user is None or user["role"] != "organizer":
++        raise BookingError(403, "Only organizers can change a workshop's capacity")
++
++    if await db.fetch_one("SELECT id FROM workshops WHERE id = ?", workshop_id) is None:
++        raise BookingError(404, "Workshop not found")
++
++    if capacity < 1:
++        raise BookingError(422, "Capacity must be at least 1")
++
++    taken = await db.fetch_one(
++        "SELECT COUNT(*) AS n FROM bookings WHERE workshop_id = ? AND status = 'confirmed'",
++        workshop_id,
++    )
++    if capacity < taken["n"]:
++        raise BookingError(409, "Capacity is below the confirmed bookings already made")
++
++    await db.execute("UPDATE workshops SET capacity = ? WHERE id = ?", capacity, workshop_id)
+diff --git a/app/main.py b/app/main.py
+index dd347bb..0bb0311 100644
+--- a/app/main.py
++++ b/app/main.py
+@@ -3,8 +3,9 @@ from pathlib import Path
+ from fastapi import Depends, FastAPI, Header, HTTPException, Request
+ from fastapi.responses import HTMLResponse, JSONResponse
+ from fastapi.templating import Jinja2Templates
++from pydantic import BaseModel
+ 
+-from app.bookings import BookingError, book_seat
++from app.bookings import BookingError, book_seat, set_capacity
+ from app.db import Database
+ from app.logs import Timer, log_event
+ 
+@@ -19,6 +20,10 @@ FROM workshops w
+ """
+ 
+ 
++class CapacityUpdate(BaseModel):
++    capacity: int
++
++
+ def create_app(db_path: str = "courseflow.db") -> FastAPI:
+     app = FastAPI(title="CourseFlow")
+     db = Database(db_path)
+@@ -62,6 +67,13 @@ def create_app(db_path: str = "courseflow.db") -> FastAPI:
+             raise HTTPException(404, "Workshop not found")
+         return workshop
+ 
++    @app.patch("/api/workshops/{workshop_id}")
++    async def update_workshop(
++        workshop_id: int, body: CapacityUpdate, user: str = Depends(current_user)
++    ):
++        await set_capacity(db, workshop_id, user, body.capacity)
++        return await get_workshop(workshop_id)
++
+     @app.post("/api/workshops/{workshop_id}/bookings", status_code=201)
+     async def create_booking(workshop_id: int, user: str = Depends(current_user)):
+         try:
+diff --git a/tests/test_workshops.py b/tests/test_workshops.py
+index 617e432..b2636c5 100644
+--- a/tests/test_workshops.py
++++ b/tests/test_workshops.py
+@@ -17,3 +17,53 @@ async def test_get_one_workshop(client):
+ async def test_get_missing_workshop_is_404(client):
+     r = await client.get("/api/workshops/999")
+     assert r.status_code == 404
++
++
++def as_user(name):
++    return {"X-User": name}
++
++
++async def patch_capacity(client, user, capacity, workshop_id=1):
++    return await client.patch(
++        f"/api/workshops/{workshop_id}", json={"capacity": capacity}, headers=as_user(user)
++    )
++
++
++async def test_organizer_changes_capacity(client):
++    r = await patch_capacity(client, "olivia", 8)
++    assert r.status_code == 200
++    assert r.json()["capacity"] == 8
++    assert r.json()["seats_remaining"] == 8
++    assert (await client.get("/api/workshops/1")).json()["capacity"] == 8
++
++
++async def test_learner_cannot_change_capacity(client):
++    r = await patch_capacity(client, "alice", 8)
++    assert r.status_code == 403
++    assert (await client.get("/api/workshops/1")).json()["capacity"] == 5
++
++
++async def test_change_capacity_of_unknown_workshop_is_404(client):
++    r = await patch_capacity(client, "olivia", 8, workshop_id=999)
++    assert r.status_code == 404
++
++
++async def test_capacity_below_one_is_422(client):
++    r = await patch_capacity(client, "olivia", 0)
++    assert r.status_code == 422
++
++
++async def test_capacity_below_confirmed_bookings_is_409(client):
++    for name in ("alice", "bob"):
++        await client.post("/api/workshops/1/bookings", headers=as_user(name))
++    r = await patch_capacity(client, "olivia", 1)
++    assert r.status_code == 409
++    assert (await client.get("/api/workshops/1")).json()["capacity"] == 5
++
++
++async def test_capacity_equal_to_confirmed_bookings_is_allowed(client):
++    for name in ("alice", "bob"):
++        await client.post("/api/workshops/1/bookings", headers=as_user(name))
++    r = await patch_capacity(client, "olivia", 2)
++    assert r.status_code == 200
++    assert r.json()["seats_remaining"] == 0

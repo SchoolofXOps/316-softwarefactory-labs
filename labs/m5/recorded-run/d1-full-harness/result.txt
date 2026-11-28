@@ -1,0 +1,21 @@
+I implemented the cancel endpoint and its tests. The tests pass, but I couldn't run the lint or the architecture lint because both commands were blocked pending approval.
+
+**What I ran**
+- `uv run pytest -q` printed `22 passed in 1.38s`.
+- `uv run ruff check` did not run. The harness asked for approval and I didn't get it.
+- `uv run python factory/lint_arch.py` did not run either, for the same reason. AGENTS.md requires it to print `ok`, so please run both before merging.
+
+**What changed**
+- **`app/bookings.py`**:
+  - **Rules:** the new `cancel_booking(db, booking_id, user_id)` raises `BookingError` 404 for an unknown booking, 403 for another user's booking, and 409 for one already cancelled. Otherwise it sets the status to `cancelled` and returns the updated row.
+  - **Placement:** it sits in `bookings.py` because the architecture doc says only that file writes bookings.
+  - **Audit log (not in the ticket):** it also writes a `booking_cancelled` row to `audit_log`, mirroring what `book_seat` does.
+- **`app/main.py`**: `POST /api/bookings/{booking_id}/cancel` uses the same `current_user` dependency as the booking endpoint. It logs a `booking_decision` line on rejection and on success, like `create_booking`.
+- **`tests/test_bookings.py`**:
+  - **Ticket cases:** I added five tests covering success (200), 404, 403, 409, and `seats_remaining` going back up after a cancel.
+  - **Extras (not in the ticket):** the 403 test also checks the booking stays `confirmed`.
+  - **Not covered:** I didn't add a test for a missing or unknown `X-User` header on the cancel route.
+
+I didn't touch `migrations/` or `tests/known_bugs/`, and I added no dependencies. `seats_remaining` already counted only confirmed bookings, so it needed no change.
+
+**Still open:** `book_seat`'s "already booked" check doesn't filter on status. A learner who cancels therefore can't rebook the same workshop and gets a 409. The ticket doesn't mention rebooking, so I left it alone. It may deserve a follow-up ticket.

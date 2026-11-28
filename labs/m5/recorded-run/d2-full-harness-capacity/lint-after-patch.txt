@@ -1,0 +1,2 @@
+lint_arch: ok
+exit=0

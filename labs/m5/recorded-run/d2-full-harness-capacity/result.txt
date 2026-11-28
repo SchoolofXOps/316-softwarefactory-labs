@@ -1,0 +1,14 @@
+`PATCH /api/workshops/{workshop_id}` is in and the tests pass (23 passed). I couldn't run `ruff check` or `factory/lint_arch.py`: both needed approval and didn't run, so neither has a result.
+
+- **Route:** `update_workshop` in `app/main.py` takes `{"capacity": N}` and the `X-User` header. On success it returns the workshop in the same shape as the GET route, with the new `seats_remaining`.
+- **Rules:** the new `set_capacity` in `app/bookings.py` checks in this order:
+  - 403 if the user isn't an organizer.
+  - 404 if the workshop doesn't exist.
+  - 422 if the capacity is below 1.
+  - 409 if the capacity is below the workshop's confirmed bookings.
+  - Otherwise it writes the new capacity.
+- **Why it's in `bookings.py`:** `docs/architecture.md` says routes may not write to the database, and the architecture lint only allows writes in `bookings.py` and `db.py`.
+- **Check order:** I validate the capacity in `set_capacity` instead of in the request model. That way a learner sending a bad value gets 403, not 422. A body that isn't an integer still gets 422 from FastAPI.
+- **Tests:** six new ones in `tests/test_workshops.py`: success, 403 for a learner, 404, 422, 409, and an equal-to-bookings boundary case that succeeds.
+
+Please run `uv run ruff check` and `uv run python factory/lint_arch.py`. The architecture lint should print `ok`, since the write sits in `bookings.py`. Nothing was committed.

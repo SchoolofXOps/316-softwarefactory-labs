@@ -1,0 +1,3 @@
+M	app/db.py
+A	migrations/0002_bookings_workshop_status_index.sql
+M	tests/test_workshops.py

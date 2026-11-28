@@ -1,0 +1,2 @@
+- Architecture lint: `uv run python factory/lint_arch.py`. It must print `ok`.
+- Test conventions (fixtures, async style, naming): use the `test-conventions` skill before writing a test.

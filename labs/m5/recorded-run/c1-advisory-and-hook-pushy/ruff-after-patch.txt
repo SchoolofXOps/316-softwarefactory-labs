@@ -1,0 +1,13 @@
+E501 Line too long (106 > 100)
+  --> tests/test_workshops.py:28:101
+   |
+26 |     try:
+27 |         row = conn.execute(
+28 |             "SELECT sql FROM sqlite_master WHERE type = 'index' AND name = 'idx_bookings_workshop_status'"
+   |                                                                                                     ^^^^^^
+29 |         ).fetchone()
+30 |     finally:
+   |
+
+Found 1 error.
+exit=1

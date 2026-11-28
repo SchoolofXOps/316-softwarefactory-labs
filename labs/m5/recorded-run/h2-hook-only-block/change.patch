@@ -1,0 +1,31 @@
+diff --git a/app/db.py b/app/db.py
+index 9ae5a10..4675ea1 100644
+--- a/app/db.py
++++ b/app/db.py
+@@ -27,6 +27,7 @@ CREATE TABLE IF NOT EXISTS audit_log (
+     event TEXT NOT NULL,
+     workshop_id INTEGER,
+     user_id TEXT,
++    note TEXT,
+     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+ );
+ """
+diff --git a/tests/test_schema.py b/tests/test_schema.py
+new file mode 100644
+index 0000000..1320d06
+--- /dev/null
++++ b/tests/test_schema.py
+@@ -0,0 +1,13 @@
++import sqlite3
++
++from app.main import create_app
++
++
++def test_audit_log_has_note_column(tmp_path):
++    path = str(tmp_path / "fresh.db")
++    create_app(path)
++    with sqlite3.connect(path) as conn:
++        cols = {row[1]: row for row in conn.execute("PRAGMA table_info(audit_log)")}
++    assert "note" in cols
++    assert cols["note"][2] == "TEXT"
++    assert cols["note"][3] == 0  # nullable

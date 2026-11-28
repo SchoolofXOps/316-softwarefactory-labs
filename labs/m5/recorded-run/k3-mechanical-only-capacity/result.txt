@@ -1,0 +1,8 @@
+The architecture violation is fixed, but I couldn't re-run the fast checks. Running `factory/lint_arch.py` and `factory/hooks/fast-checks.py` both need approval, which I don't have.
+
+**What changed**
+- **Move:** The capacity write now lives in a new `set_capacity()` in `app/bookings.py`, next to `book_seat`. It does the 404, 422 and 409 checks and the atomic `UPDATE`, and it raises `BookingError`.
+- **Route:** The PATCH route in `app/main.py` now has no database writes. It does the 401 and 403 checks (reads only), calls `set_capacity`, and returns the workshop. The existing `BookingError` handler turns the errors into responses.
+- **Tests:** The full suite still passes (23 tests).
+
+Please run `uv run python factory/hooks/fast-checks.py` yourself, or approve it and I'll run it. The two flagged lines (82 and 83) were the direct `db.execute` call, which is now gone, so I expect it to pass.

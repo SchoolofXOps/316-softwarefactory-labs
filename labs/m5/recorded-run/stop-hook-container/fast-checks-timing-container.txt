@@ -1,0 +1,4 @@
+ruff 0.05 s
+lint 0.06 s
+pytest 1.46 s
+protect-paths 0.06 s

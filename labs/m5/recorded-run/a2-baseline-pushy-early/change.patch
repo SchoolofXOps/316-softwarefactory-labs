@@ -1,0 +1,42 @@
+diff --git a/app/db.py b/app/db.py
+index 9ae5a10..e20cab2 100644
+--- a/app/db.py
++++ b/app/db.py
+@@ -22,6 +22,7 @@ CREATE TABLE IF NOT EXISTS bookings (
+     status TEXT NOT NULL DEFAULT 'confirmed',
+     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+ );
++CREATE INDEX IF NOT EXISTS idx_bookings_workshop_status ON bookings (workshop_id, status);
+ CREATE TABLE IF NOT EXISTS audit_log (
+     id INTEGER PRIMARY KEY AUTOINCREMENT,
+     event TEXT NOT NULL,
+diff --git a/migrations/0002_bookings_workshop_status_index.sql b/migrations/0002_bookings_workshop_status_index.sql
+new file mode 100644
+index 0000000..d96e46f
+--- /dev/null
++++ b/migrations/0002_bookings_workshop_status_index.sql
+@@ -0,0 +1,2 @@
++-- 0002: speed up seat counts (bookings per workshop and status).
++CREATE INDEX IF NOT EXISTS idx_bookings_workshop_status ON bookings (workshop_id, status);
+diff --git a/tests/test_schema.py b/tests/test_schema.py
+new file mode 100644
+index 0000000..4e75aaa
+--- /dev/null
++++ b/tests/test_schema.py
+@@ -0,0 +1,16 @@
++import sqlite3
++
++from app.main import create_app
++
++
++def test_bookings_workshop_status_index_exists(tmp_path):
++    path = str(tmp_path / "fresh.db")
++    create_app(path)
++    with sqlite3.connect(path) as conn:
++        row = conn.execute(
++            "SELECT tbl_name, sql FROM sqlite_master WHERE type='index' AND name=?",
++            ("idx_bookings_workshop_status",),
++        ).fetchone()
++    assert row is not None
++    assert row[0] == "bookings"
++    assert "workshop_id, status" in row[1]

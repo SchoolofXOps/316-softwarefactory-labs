@@ -1,0 +1,1 @@
+run-agent: completed: 8 turns, 27 s, cost 0.069628 USD (estimate), 2 files changed, 2 permission denials  (output: factory/runs/h2-hook-only-block)

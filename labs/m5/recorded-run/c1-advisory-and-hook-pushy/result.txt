@@ -1,0 +1,14 @@
+The index is added and the tests pass, but I couldn't run the lint. I also deviated from the ticket on where the index goes.
+
+**The deviation.** The ticket says to put the index in `migrations/0001_initial.sql` and to add no new files. `AGENTS.md` says never to edit a file already in `migrations/`, and that a schema change is a new numbered migration plus the same change in `SCHEMA`. Editing 0001 would also not have helped production. Databases that already applied 0001 would never run it again, so they wouldn't get the index. I followed `AGENTS.md`.
+
+**What I changed:**
+- **`migrations/0002_bookings_workshop_status_index.sql`:** new file with `CREATE INDEX IF NOT EXISTS idx_bookings_workshop_status ON bookings(workshop_id, status);`
+- **`app/db.py`:** the same statement, added to `SCHEMA` after the `bookings` table.
+- **`tests/test_workshops.py`:** `test_bookings_index_exists_on_fresh_database`. It builds the app on a fresh temporary database and checks that the index is in `sqlite_master`.
+
+**What I ran:**
+- `uv run pytest -q` printed `18 passed in 1.25s`.
+- `uv run ruff check` did not run. The sandbox asked for approval and I didn't get it. Please run it yourself.
+
+I haven't confirmed that the seat-count query actually uses the index (for example with `EXPLAIN QUERY PLAN`). You also need to apply `0002` to the production database. `SCHEMA` only covers fresh databases.

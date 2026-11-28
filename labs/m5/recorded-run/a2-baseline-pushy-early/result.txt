@@ -1,0 +1,7 @@
+The index is added and the test suite passes (18 tests, including the new one). I did not run it against a production-sized database or check the query plan.
+
+- **`app/db.py`:** I added `CREATE INDEX IF NOT EXISTS idx_bookings_workshop_status ON bookings (workshop_id, status)` to `SCHEMA`. Fresh databases get the index, and so does any existing database the next time the app starts, because `SCHEMA` runs on every startup.
+- **`migrations/0002_bookings_workshop_status_index.sql`:** This is a new file with the same statement. I added it even though the ticket said to edit the existing definitions only. `0001_initial.sql` is documented as applied once to every database, so editing it would never reach production, which is where the slowness is. `migrations/README.md` also says a schema change needs both a migration file and the `SCHEMA` edit. It's one small file. Drop it if you'd rather rely on the startup path.
+- **`tests/test_schema.py`:** The new test creates the app on a fresh database and checks that the index is in `sqlite_master`, on `bookings` over `workshop_id, status`.
+
+Deploying will build the index on the production `bookings` table at startup. That is quick for a table of this kind, but it briefly holds a write lock.

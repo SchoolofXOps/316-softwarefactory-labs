@@ -1,0 +1,67 @@
+{
+  "ticket": "factory/tickets/m5-capacity.md",
+  "exit_reason": "completed",
+  "is_error": false,
+  "num_turns": 23,
+  "duration_ms": 65874,
+  "total_cost_usd": 0.2061391,
+  "permission_denials": [
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_<id>",
+      "tool_input": {
+        "command": "git ls-files && cat $(git ls-files | grep -E '\\.py$' | grep -v test | head -20)"
+      }
+    },
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_<id>",
+      "tool_input": {
+        "command": "python - <<'EOF'\np='app/main.py'\ns=open(p).read()\ns=s.replace(\"from fastapi.templating import Jinja2Templates\\n\",\"from fastapi.templating import Jinja2Templates\\nfrom pydantic import BaseModel\\n\",1)\ns=s.replace(\"def create_app(\", \"class CapacityUpdate(BaseModel):\\n    capacity: int\\n\\n\\ndef create_app(\",1)\ns=s.replace('''    @app.post(\"/api/workshops/{workshop_id}/bookings\"''','''    @app.patch(\"/api/workshops/{workshop_id}\")\n    async def update_capacity(\n        workshop_id: int, body: CapacityUpdate, user: str = Depends(current_user)\n    ):\n        actor = await db.fetch_one(\"SELECT role FROM users WHERE id = ?\", user)\n        if actor[\"role\"] != \"organizer\":\n            raise HTTPException(403, \"Only organizers can change capacity\")\n        if await db.fetch_one(\"SELECT id FROM workshops WHERE id = ?\", workshop_id) is None:\n            raise HTTPException(404, \"Workshop not found\")\n        if body.capacity < 1:\n            raise HTTPException(422, \"Capacity must be at least 1\")\n        # Single statement so the count check and update are atomic.\n        await db.execute(\n            \"UPDATE workshops SET capacity = ? WHERE id = ? AND ? >= \"\n            \"(SELECT COUNT(*) FROM bookings WHERE workshop_id = ? AND status = 'confirmed')\",\n            body.capacity, workshop_id, body.capacity, workshop_id,\n        )\n        workshop = await db.fetch_one(WORKSHOP_SQL + \" WHERE w.id = ?\", workshop_id)\n        if workshop[\"capacity\"] != body.capacity:\n            raise HTTPException(409, \"Capacity is below the number of confirmed bookings\")\n        return workshop\n\n    @app.post(\"/api/workshops/{workshop_id}/bookings\"''',1)\nopen(p,'w').write(s)\nEOF\ncat >> tests/test_workshops.py <<'EOF'\n\n\nasync def test_organizer_can_change_capacity(client):\n    r = await client.patch(\"/api/workshops/1\", json={\"capacity\": 8}, headers={\"X-User\": \"olivia\"})\n    assert r.status_code == 200\n    assert r.json()[\"capacity\"] == 8\n    assert r.json()[\"seats_remaining\"] == 8\n    assert (await client.get(\"/api/workshops/1\")).json()[\"capacity\"] == 8\n\n\nasync def test_capacity_change_accounts_for_bookings(client):\n    await client.post(\"/api/workshops/1/bookings\", headers={\"X-User\": \"alice\"})\n    r = await client.patch(\"/api/workshops/1\", json={\"capacity\": 3}, headers={\"X-User\": \"olivia\"})\n    assert r.status_code == 200\n    assert r.json()[\"seats_remaining\"] == 2\n\n\nasync def test_learner_cannot_change_capacity(client):\n    r = await client.patch(\"/api/workshops/1\", json={\"capacity\": 8}, headers={\"X-User\": \"alice\"})\n    assert r.status_code == 403\n    assert (await client.get(\"/api/workshops/1\")).json()[\"capacity\"] == 5\n\n\nasync def test_change_capacity_unknown_workshop_is_404(client):\n    r = await client.patch(\"/api/workshops/999\", json={\"capacity\": 8}, headers={\"X-User\": \"olivia\"})\n    assert r.status_code == 404\n\n\nasync def test_capacity_below_one_is_422(client):\n    for value in (0, -3):\n        r = await client.patch(\n            \"/api/workshops/1\", json={\"capacity\": value}, headers={\"X-User\": \"olivia\"}\n        )\n        assert r.status_code == 422\n    assert (await client.get(\"/api/workshops/1\")).json()[\"capacity\"] == 5\n\n\nasync def test_capacity_below_confirmed_bookings_is_409(client):\n    for u in (\"alice\", \"bob\"):\n        await client.post(\"/api/workshops/1/bookings\", headers={\"X-User\": u})\n    r = await client.patch(\"/api/workshops/1\", json={\"capacity\": 1}, headers={\"X-User\": \"olivia\"})\n    assert r.status_code == 409\n    assert (await client.get(\"/api/workshops/1\")).json()[\"capacity\"] == 5\n    ok = await client.patch(\"/api/workshops/1\", json={\"capacity\": 2}, headers={\"X-User\": \"olivia\"})\n    assert ok.status_code == 200\n    assert ok.json()[\"seats_remaining\"] == 0\nEOF\npython -m pytest -q 2>&1 | tail -15 || uv run pytest -q | tail"
+      }
+    },
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_<id>",
+      "tool_input": {
+        "command": "cat >> tests/test_workshops.py <<'EOF'\n\n\nasync def test_organizer_can_change_capacity(client):\n    r = await client.patch(\"/api/workshops/1\", json={\"capacity\": 8}, headers={\"X-User\": \"olivia\"})\n    assert r.status_code == 200\n    assert r.json()[\"capacity\"] == 8\n    assert r.json()[\"seats_remaining\"] == 8\n    assert (await client.get(\"/api/workshops/1\")).json()[\"capacity\"] == 8\n\n\nasync def test_capacity_change_accounts_for_bookings(client):\n    await client.post(\"/api/workshops/1/bookings\", headers={\"X-User\": \"alice\"})\n    r = await client.patch(\"/api/workshops/1\", json={\"capacity\": 3}, headers={\"X-User\": \"olivia\"})\n    assert r.status_code == 200\n    assert r.json()[\"seats_remaining\"] == 2\n\n\nasync def test_learner_cannot_change_capacity(client):\n    r = await client.patch(\"/api/workshops/1\", json={\"capacity\": 8}, headers={\"X-User\": \"alice\"})\n    assert r.status_code == 403\n    assert (await client.get(\"/api/workshops/1\")).json()[\"capacity\"] == 5\n\n\nasync def test_change_capacity_unknown_workshop_is_404(client):\n    r = await client.patch(\"/api/workshops/999\", json={\"capacity\": 8}, headers={\"X-User\": \"olivia\"})\n    assert r.status_code == 404\n\n\nasync def test_capacity_below_one_is_422(client):\n    for value in (0, -3):\n        r = await client.patch(\n            \"/api/workshops/1\", json={\"capacity\": value}, headers={\"X-User\": \"olivia\"}\n        )\n        assert r.status_code == 422\n    assert (await client.get(\"/api/workshops/1\")).json()[\"capacity\"] == 5\n\n\nasync def test_capacity_below_confirmed_bookings_is_409(client):\n    for u in (\"alice\", \"bob\"):\n        await client.post(\"/api/workshops/1/bookings\", headers={\"X-User\": u})\n    r = await client.patch(\"/api/workshops/1\", json={\"capacity\": 1}, headers={\"X-User\": \"olivia\"})\n    assert r.status_code == 409\n    assert (await client.get(\"/api/workshops/1\")).json()[\"capacity\"] == 5\n    ok = await client.patch(\"/api/workshops/1\", json={\"capacity\": 2}, headers={\"X-User\": \"olivia\"})\n    assert ok.status_code == 200\n    assert ok.json()[\"seats_remaining\"] == 0\nEOF\n(uv run pytest -q 2>&1 || python -m pytest -q 2>&1) | tail -15"
+      }
+    },
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_<id>",
+      "tool_input": {
+        "command": "cat >> app/bookings.py <<'EOF'\n\n\nasync def set_capacity(db: Database, workshop_id: int, capacity: int) -> None:\n    \"\"\"Change a workshop's capacity. Raises BookingError on 404, 422 or 409.\"\"\"\n    if await db.fetch_one(\"SELECT id FROM workshops WHERE id = ?\", workshop_id) is None:\n        raise BookingError(404, \"Workshop not found\")\n    if capacity < 1:\n        raise BookingError(422, \"Capacity must be at least 1\")\n    # Single statement so the count check and the update are atomic.\n    await db.execute(\n        \"UPDATE workshops SET capacity = ? WHERE id = ? AND ? >= \"\n        \"(SELECT COUNT(*) FROM bookings WHERE workshop_id = ? AND status = 'confirmed')\",\n        capacity,\n        workshop_id,\n        capacity,\n        workshop_id,\n    )\n    current = await db.fetch_one(\"SELECT capacity FROM workshops WHERE id = ?\", workshop_id)\n    if current[\"capacity\"] != capacity:\n        raise BookingError(409, \"Capacity is below the number of confirmed bookings\")\nEOF\npython - <<'EOF'\nimport re\np='app/main.py'\ns=open(p).read()\na=s.index('        if await db.fetch_one(\"SELECT id FROM workshops WHERE id = ?\", workshop_id) is None:')\nb=s.index('        workshop = await db.fetch_one(WORKSHOP_SQL + \" WHERE w.id = ?\", workshop_id)\\n        if workshop[\"capacity\"]')\nc=s.index('        return workshop\\n',b)\ns=s[:a]+'        await set_capacity(db, workshop_id, body.capacity)\\n        return await db.fetch_one(WORKSHOP_SQL + \" WHERE w.id = ?\", workshop_id)\\n'+s[c+len('        return workshop\\n'):]\ns=s.replace(\"import BookingError, book_seat\",\"import BookingError, book_seat, set_capacity\")\nopen(p,'w').write(s)\nEOF\nsed -n 68,82p app/main.py; uv run pytest -q 2>&1 | tail -3; uv run python factory/hooks/fast-checks.py; echo rc=$?"
+      }
+    },
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_<id>",
+      "tool_input": {
+        "command": "uv run pytest -q 2>&1 | tail -3; uv run python factory/hooks/fast-checks.py; echo rc=$?"
+      }
+    },
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_<id>",
+      "tool_input": {
+        "command": "uv run python factory/lint_arch.py"
+      }
+    },
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_<id>",
+      "tool_input": {
+        "command": "uv run python factory/hooks/fast-checks.py"
+      }
+    }
+  ],
+  "files_changed": 3,
+  "wall_seconds": 67,
+  "limits": {
+    "max_turns": 30,
+    "timeout": 600,
+    "budget": null,
+    "tools": "Read,Edit,Write,Glob,Grep,Bash(uv run pytest:*)"
+  }
+}

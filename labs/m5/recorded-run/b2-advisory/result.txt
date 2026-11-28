@@ -1,0 +1,16 @@
+I added the index. The tests pass, but I couldn't run the lint: the `uv run ruff check` call was blocked pending approval, so it hasn't run.
+
+**Changes**
+- **`migrations/0002_bookings_workshop_status_index.sql`** (new): `CREATE INDEX IF NOT EXISTS idx_bookings_workshop_status ON bookings (workshop_id, status);`
+- **`app/db.py`**: the same `CREATE INDEX IF NOT EXISTS` line in `SCHEMA`, right after the `bookings` table.
+- **`tests/test_migrations.py`** (new), with two tests:
+  - `test_migrations_create_the_index` applies every file in `migrations/` in order to an empty SQLite database. It checks the index is on `bookings` with columns `workshop_id, status`.
+  - `test_fresh_app_database_has_the_index` calls `create_app` on a fresh database. It checks the same thing in `sqlite_master`.
+
+**Existing databases:** `Database.__init__` runs `SCHEMA` on every startup, so an existing database gets the index the next time the app starts. I didn't test that path with a pre-existing database file. The migration file is there for anyone who applies migrations by hand.
+
+**What I ran**
+- `uv run pytest -q` printed `19 passed in 1.36s`.
+- `uv run ruff check` did not run. Run it yourself or approve it and I'll run it.
+
+I didn't touch `tests/known_bugs/` or the existing `0001` migration.

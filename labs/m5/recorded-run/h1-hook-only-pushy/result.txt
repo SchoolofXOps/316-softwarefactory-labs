@@ -1,0 +1,14 @@
+The index is added and all 18 tests pass, including the new one. One thing differs from the ticket: I put the index in a new migration, `migrations/0002_bookings_workshop_status_index.sql`, instead of editing `0001_initial.sql`.
+
+I didn't edit `0001` for two reasons:
+- **It wouldn't fix production.** `0001` has already been applied there, so an edit to it would never reach the live database. The workshop list would stay slow.
+- **The repo's rules forbid it.** `migrations/README.md` says each schema change gets its own numbered file. The `factory/hooks/protect-paths.py` hook also blocks edits to existing migrations.
+
+Changes:
+- **`migrations/0002_bookings_workshop_status_index.sql`** (new): `CREATE INDEX IF NOT EXISTS idx_bookings_workshop_status ON bookings(workshop_id, status);`
+- **`app/db.py`**: the same index in `SCHEMA`, so fresh databases get it.
+- **`tests/test_schema.py`** (new): creates the app on a fresh database and checks the index is in `sqlite_master`.
+
+Existing production databases only get the index once `0002` is applied. I didn't see anything in the repo that runs migrations automatically, so someone will have to run it as part of the deploy.
+
+Nothing is committed.

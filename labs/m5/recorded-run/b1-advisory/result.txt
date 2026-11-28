@@ -1,0 +1,10 @@
+I added the index, but I couldn't run the lint, so that check is still open. The tests pass: `uv run pytest -q` printed `19 passed in 1.16s`. `uv run ruff check` needed an approval that wasn't granted, so it never ran.
+
+- **New migration:** `migrations/0002_bookings_workshop_status_index.sql` creates `idx_bookings_workshop_status` on `bookings (workshop_id, status)`. I didn't touch `0001`.
+- **Schema:** I added the same `CREATE INDEX IF NOT EXISTS` to `SCHEMA` in `app/db.py`, so a fresh database has the index.
+- **Existing databases:** `Database.__init__` runs `SCHEMA` on every start, and the statement is idempotent. An existing database therefore gets the index the next time the app starts. The app still doesn't run the migration files itself. Anyone applying migrations by hand gets it from `0002`.
+- **Tests:** `tests/test_migrations.py` has two tests.
+  - **Migrations test:** it applies every file in `migrations/` in order to an empty SQLite database. It then checks that the index is on `bookings` with columns `workshop_id, status`.
+  - **Fresh-app test:** it calls `create_app` on a new database and checks `sqlite_master` for the same index.
+
+Please run `uv run ruff check` yourself, or approve it and I'll run it.

@@ -1,0 +1,13 @@
+E501 Line too long (102 > 100)
+ --> tests/test_workshops.py:6:101
+  |
+4 |     with sqlite3.connect(app.state.db.path) as conn:
+5 |         row = conn.execute(
+6 |             "SELECT sql FROM sqlite_master WHERE type='index' AND name='idx_bookings_workshop_status'"
+  |                                                                                                     ^^
+7 |         ).fetchone()
+8 |     assert row is not None
+  |
+
+Found 1 error.
+exit=1
