@@ -1,8 +1,8 @@
 # Module 1 worksheet: who decided, and what checked the agent
 
 Copy this file into your `courseflow-factory` repository as `worksheet-m1.md`, then replace every
-`<fill in>` with your own words. One short sentence per cell is enough. The lab check looks for
-leftover `<fill in>` markers.
+placeholder in angle brackets with your own words. One short sentence per cell is enough. The lab
+check looks for leftover placeholders, so do not leave any behind.
 
 Have these open while you write: the issue, the Actions run page, the "Show the run result" step,
 the draft pull request and its diff.
