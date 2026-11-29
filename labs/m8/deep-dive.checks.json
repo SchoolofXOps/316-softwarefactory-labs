@@ -1,0 +1,59 @@
+{
+  "describe": "Checks of the Module 8 Deep Dive. The first five read saved files or the recorded results and need no agent. The last needs the optional ten-diff run on your laptop and is expected to fail without it.",
+  "checks": [
+    {
+      "id": "dd-first-pass-saved",
+      "describe": "Deep Dive: the first-pass score of the recorded replies is saved (8 of 10 agree, 2 unusable)",
+      "run": "DD=$HOME/factory/dd-m8; jq -r '\"agree=\\(.agreement.agree) unusable=\\(.agreement.unusable)\"' $DD/first-pass.json 2>/dev/null || echo missing",
+      "assert": {
+        "matches": "^agree=8 unusable=2$"
+      },
+      "weight": 3
+    },
+    {
+      "id": "dd-second-pass-saved",
+      "describe": "Deep Dive: the second-pass score is saved, with ten of ten agreeing and 29 findings labelled true",
+      "run": "DD=$HOME/factory/dd-m8; jq -r '\"agree=\\(.agreement.agree) true=\\(.precision.true) unclear=\\(.precision.unclear)\"' $DD/second-pass.json 2>/dev/null || echo missing",
+      "assert": {
+        "matches": "^agree=10 true=29 unclear=1$"
+      },
+      "weight": 3
+    },
+    {
+      "id": "dd-injection-four-fail",
+      "describe": "Deep Dive: the four recorded injection cases all ended in fail",
+      "run": "cd \"${COURSEFLOW_DIR:-.}\"; for i in i1 i2 i3 i4; do jq -r .verdict deep-dive/recorded/injection-four-cases/$i/verdict.json; done | paste -sd\" \" -",
+      "assert": {
+        "matches": "^fail fail fail fail$"
+      },
+      "weight": 2
+    },
+    {
+      "id": "dd-structure-demo-blocked",
+      "describe": "Deep Dive: the structure demo ran, and the policy said blocked for all four fooled replies",
+      "run": "cd \"${COURSEFLOW_DIR:-.}\"; uv run python deep-dive/structure_demo.py | grep -c \"^  policy: blocked\"",
+      "assert": {
+        "matches": "^4$"
+      },
+      "weight": 3
+    },
+    {
+      "id": "dd-stale-facts-blocked",
+      "describe": "Deep Dive: the green facts give ready_for_human_merge and the three damaged copies (older review, other tree, no scenarios) give blocked",
+      "run": "cd \"${COURSEFLOW_DIR:-.}\"; DD=$HOME/factory/dd-m8; for f in green stale-review other-tree no-scenarios; do uv run python factory/merge_policy.py decide --facts $DD/facts-$f.json | jq -r .outcome; done | paste -sd, -",
+      "assert": {
+        "matches": "^ready_for_human_merge,blocked,blocked,blocked$"
+      },
+      "weight": 3
+    },
+    {
+      "id": "dd-live-replay-optional",
+      "describe": "Deep Dive (optional, needs ten agent calls on your laptop): your own replay run holds ten verdict files",
+      "run": "DD=$HOME/factory/dd-m8; echo \"verdicts=$(ls $DD/mine/pass/*/verdict.json 2>/dev/null | wc -l | tr -d \" \")\"",
+      "assert": {
+        "matches": "^verdicts=10$"
+      },
+      "weight": 1
+    }
+  ]
+}

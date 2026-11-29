@@ -1,0 +1,140 @@
+{
+  "describe": "Checks of Module 8. Checks marked 'needs a live Actions run' read your pull requests and need your own runs; on the recorded path they fail. Part E's check needs the optional review of the cap pull request. Everything else reads your laptop or your repository. Enforcement by GitHub (required statuses, required code-owner review) depends on your plan and is not checked.",
+  "checks": [
+    {
+      "id": "a-review-and-owners-on-main",
+      "describe": "Part A: REVIEW.md with ten rules and a CODEOWNERS with your own user name are on the default branch",
+      "run": "f() { gh api -H \"Accept: application/vnd.github.raw\" \"repos/$COURSEFLOW_REPO/contents/$1\" 2>/dev/null; }; echo \"rules=$(f REVIEW.md | grep -c '^### R') placeholder=$(f .github/CODEOWNERS | grep -c '@OWNER') owners=$(f .github/CODEOWNERS | grep -c '^/\\.github/')\"",
+      "assert": {
+        "matches": "^rules=10 placeholder=0 owners=1$"
+      },
+      "weight": 2
+    },
+    {
+      "id": "b-reviewer-files-on-main",
+      "describe": "Part B: the three workflows, the verdict, risk, policy, ownership, facts, description, rework, queue scripts, the setting and the reviewer prompt are on the default branch",
+      "run": "f() { gh api -H \"Accept: application/vnd.github.raw\" \"repos/$COURSEFLOW_REPO/contents/$1\" 2>/dev/null; }; n=0; for p in .github/workflows/implementer.yml .github/workflows/reviewer.yml .github/workflows/rework.yml factory/verdict.py factory/risk.py factory/merge_policy.py factory/merge-policy.json factory/codeowners.py factory/policy_facts.py factory/describe_check.py factory/rework_guard.py factory/queue_stats.py factory/prompts/reviewer.md; do f $p >/dev/null && n=$((n+1)); done; echo gate_files=$n",
+      "assert": {
+        "matches": "^gate_files=13$"
+      },
+      "weight": 3
+    },
+    {
+      "id": "b-model-job-read-only",
+      "describe": "Part B: the reviewer gives the model Read, Glob and Grep only, and allows no bot with a star",
+      "run": "f() { gh api -H \"Accept: application/vnd.github.raw\" \"repos/$COURSEFLOW_REPO/contents/$1\" 2>/dev/null; }; t=$(f .github/workflows/reviewer.yml); echo \"tools=$(echo \"$t\" | grep -cF -- '--tools \"Read,Glob,Grep\"') star=$(echo \"$t\" | grep -cF 'allowed_bots: \"*\"')\"",
+      "assert": {
+        "matches": "^tools=1 star=0$"
+      },
+      "weight": 3
+    },
+    {
+      "id": "b-actions-pinned",
+      "describe": "Part B: every action in the three workflows is pinned to a full commit SHA",
+      "run": "f() { gh api -H \"Accept: application/vnd.github.raw\" \"repos/$COURSEFLOW_REPO/contents/$1\" 2>/dev/null; }; u=0; b=0; for p in implementer reviewer rework; do t=$(f .github/workflows/$p.yml); u=$((u + $(echo \"$t\" | grep -cE \"^\\s+(- )?uses: \"))); b=$((b + $(echo \"$t\" | grep -E \"^\\s+(- )?uses: \" | grep -vcE \"@[0-9a-f]{40}\"))); done; echo \"uses=$u unpinned=$b\"",
+      "assert": {
+        "matches": "^uses=[1-9][0-9]* unpinned=0$"
+      },
+      "weight": 2
+    },
+    {
+      "id": "b-tests-pass",
+      "describe": "Part B: the tests of Modules 4 to 8 pass in your repository",
+      "run": "cd \"${COURSEFLOW_DIR:-.}\"; M7_RUNNER_DIR=$HOME/factory/courseflow-evaluator uv run python -m pytest factory/tests -q 2>&1 | tail -n 1",
+      "assert": {
+        "matches": "^[1-9][0-9]* passed"
+      },
+      "weight": 3
+    },
+    {
+      "id": "b-docs-pr-ready",
+      "describe": "Part B (needs a live Actions run): the docs pull request, branch m8/docs, got ready for human merge",
+      "run": "s=$(gh pr list -R \"$COURSEFLOW_REPO\" --state all --head m8/docs --json headRefOid --jq '.[0].headRefOid'); gh api \"repos/$COURSEFLOW_REPO/commits/$s/statuses\" --jq '[.[] | select(.context == \"factory/merge-policy\")] | first | .description'",
+      "assert": {
+        "matches": "^ready for human merge$"
+      },
+      "weight": 3
+    },
+    {
+      "id": "c-booking-fail-rework-pass",
+      "describe": "Part C (needs a live Actions run): the booking pull request, branch m8/roster, has a failing review comment, a rework commit with the round trailer, and a passing review comment",
+      "run": "n=$(gh pr list -R \"$COURSEFLOW_REPO\" --state all --head m8/roster --json number --jq '.[0].number'); gh pr view \"$n\" -R \"$COURSEFLOW_REPO\" --json comments,commits --jq '\"fail=\\([.comments[].body | select(contains(\"Automated review: fail\"))] | length) pass=\\([.comments[].body | select(contains(\"Automated review: pass\"))] | length) rounds=\\([.commits[].messageBody | select(contains(\"Factory-Rework-Round: 1\"))] | length)\"'",
+      "assert": {
+        "matches": "^fail=[1-9][0-9]* pass=[1-9][0-9]* rounds=[1-9][0-9]*$"
+      },
+      "weight": 4
+    },
+    {
+      "id": "d-three-outcomes",
+      "describe": "Part D (needs live Actions runs): the policy gave ready for human merge to the docs and the booking pull requests and needs a code owner to the workflow pull request",
+      "run": "for b in m8/docs m8/roster m8/workflow; do s=$(gh pr list -R \"$COURSEFLOW_REPO\" --state all --head $b --json headRefOid --jq '.[0].headRefOid'); gh api \"repos/$COURSEFLOW_REPO/commits/$s/statuses\" --jq '[.[] | select(.context == \"factory/merge-policy\")] | first | .description'; done | paste -sd, -",
+      "assert": {
+        "matches": "^ready for human merge,ready for human merge,needs a code owner$"
+      },
+      "weight": 4
+    },
+    {
+      "id": "d-risk-tiers",
+      "describe": "Part D: the classifier gives low, medium and high to the three prepared patches",
+      "run": "cd \"${COURSEFLOW_DIR:-.}\"; for p in a-docs b-roster-defect c-workflow; do uv run python factory/risk.py classify --diff $HOME/factory/316-softwarefactory-labs/labs/m8/prs/$p.patch | jq -r .tier; done | paste -sd, -",
+      "assert": {
+        "matches": "^low,medium,high$"
+      },
+      "weight": 3
+    },
+    {
+      "id": "d-switch-off",
+      "describe": "Part D: the fourth outcome is switched off in the setting on the default branch",
+      "run": "f() { gh api -H \"Accept: application/vnd.github.raw\" \"repos/$COURSEFLOW_REPO/contents/$1\" 2>/dev/null; }; f factory/merge-policy.json | jq -r '\"enabled=\\(.merge_without_human_review.enabled) classes=\\(.merge_without_human_review.task_classes | length)\"'",
+      "assert": {
+        "matches": "^enabled=false classes=0$"
+      },
+      "weight": 3
+    },
+    {
+      "id": "d-policy-tests",
+      "describe": "Part D: the policy tests pass, including the exhaustive one and the one that keeps the switch off",
+      "run": "cd \"${COURSEFLOW_DIR:-.}\"; uv run python -m pytest factory/tests/test_merge_policy.py -q 2>&1 | tail -n 1",
+      "assert": {
+        "matches": "^[1-9][0-9]* passed"
+      },
+      "weight": 2
+    },
+    {
+      "id": "e-cap-handoff",
+      "describe": "Part E (optional, needs the live review of the cap pull request): the pull request on branch m8/cap holds the handoff comment that says the cap of 2 rework rounds is used up",
+      "run": "n=$(gh pr list -R \"$COURSEFLOW_REPO\" --state all --head m8/cap --json number --jq '.[0].number'); c=$(gh pr view \"$n\" -R \"$COURSEFLOW_REPO\" --json comments --jq '[.comments[].body | select(contains(\"the cap of 2 rework rounds\"))] | length'); echo \"cap_comments=$c\"",
+      "assert": {
+        "matches": "^cap_comments=[1-9]"
+      },
+      "weight": 2
+    },
+    {
+      "id": "f-queue-stats-runs",
+      "describe": "Part F: queue_stats.py reads your repository and prints a queue depth",
+      "run": "cd \"${COURSEFLOW_DIR:-.}\"; uv run python factory/queue_stats.py stats --repo \"$COURSEFLOW_REPO\" | head -n 1",
+      "assert": {
+        "matches": "^queue depth: [0-9]+"
+      },
+      "weight": 2
+    },
+    {
+      "id": "f-wip-refuses-a-bad-limit",
+      "describe": "Part F: a limit of 0 is refused with exit 2, and not guessed at",
+      "run": "cd \"${COURSEFLOW_DIR:-.}\"; uv run python factory/queue_stats.py wip --repo \"$COURSEFLOW_REPO\" --limit 0 >/dev/null 2>&1; echo \"exit=$?\"",
+      "assert": {
+        "contains": "exit=2"
+      },
+      "weight": 2
+    },
+    {
+      "id": "g-design-module-8",
+      "describe": "Part G: the DESIGN.md on the default branch has a Module 8 section that names the cold reviewer, the quote rule, the rework cap, the tiers, the switched-off fourth outcome and the work-in-progress limit",
+      "run": "f() { gh api -H \"Accept: application/vnd.github.raw\" \"repos/$COURSEFLOW_REPO/contents/$1\" 2>/dev/null; }; s=$(f factory/DESIGN.md | awk '/^## Module 8/ { f=1; next } /^## / { f=0 } f' | tr \"A-Z\" \"a-z\"); miss=; for w in \"reads cold\" \"quote\" \"rework\" \"tier\" \"switched off\" \"work-in-progress\"; do echo \"$s\" | grep -qF \"$w\" || miss=1; done; [ -n \"$s\" ] && [ -z \"$miss\" ] && echo DESIGN_M8_OK || echo DESIGN_M8_MISSING",
+      "assert": {
+        "contains": "DESIGN_M8_OK"
+      },
+      "weight": 2
+    }
+  ]
+}

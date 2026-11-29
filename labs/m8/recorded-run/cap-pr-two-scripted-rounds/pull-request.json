@@ -1,0 +1,14 @@
+{
+  "title": "Add a roster endpoint for organizers (cap case)",
+  "state": "OPEN",
+  "draft": false,
+  "labels": [
+    "needs-human",
+    "risk:medium"
+  ],
+  "commits": [
+    "Add a roster endpoint for organizers",
+    "Rework round 1: say who the roster is for",
+    "Rework round 2: explain the roster route"
+  ]
+}

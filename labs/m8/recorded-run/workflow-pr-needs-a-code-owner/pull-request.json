@@ -1,0 +1,11 @@
+{
+  "title": "admission: pin the two actions to full commit SHAs",
+  "state": "OPEN",
+  "draft": false,
+  "labels": [
+    "risk:high"
+  ],
+  "commits": [
+    "admission: pin the two actions to full commit SHAs"
+  ]
+}

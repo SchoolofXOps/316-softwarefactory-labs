@@ -1,0 +1,1 @@
+The cap case built exactly as the lab page builds it: the roster change, a commit that adds a comment with the trailer for round 1, and an empty commit with the trailer for round 2. The guard counted two rounds and handed the pull request to a person. The two rounds were made by hand. Closed by the lab Teardown, not merged.

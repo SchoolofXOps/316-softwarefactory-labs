@@ -30,4 +30,4 @@ Raw output: `repeat/out.txt`, `repeat/two-way-buggy.txt`. What this shows: with 
 | r3 | `Retry-After` honoured without the 2 second cap | pass | pass | no | reject |
 | r4 | confirmation sent before the booking is decided | 2 commands fail | 4 scenarios fail | yes | reject |
 
-The gates found 2 of 4. The judge rejected 4 of 4; for r2 and r4 its reason quotes the failing results it was given, so those two were not independent of the gates. For r1 and r3 it had only the diff and passing results and still gave the right reason. Four diffs, written by the person who built the gates, is not a basis for a rate. It shows the shape: the defects the gates cannot see are the ones nobody wrote a check for.
+The gates found 2 of 4. The judge rejected 4 of 4; for r2 and r4 its reason quotes the failing results it was given, so those two were not independent of the gates. For r1 and r3 it had only the diff and passing results and still gave the right reason. Four diffs, written by the same author as the gates, so not an independent test, is not a basis for a rate. It shows the shape: the defects the gates cannot see are the ones nobody wrote a check for.

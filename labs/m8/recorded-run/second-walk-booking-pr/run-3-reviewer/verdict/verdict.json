@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "verdict": "pass",
+  "reason": "",
+  "model_verdict": "pass",
+  "overridden": false,
+  "summary": "The roster route checks that the caller is an organizer before returning anything, and it is covered by tests and listed in docs/api.md. The only issue is a minor mismatch between the description and the diff.",
+  "findings": [
+    {
+      "file": "tests/test_roster_access.py",
+      "line": 1,
+      "rule": "R8",
+      "severity": "minor",
+      "quote": "async def test_learner_cannot_see_a_roster(client):",
+      "message": "The description says the route has two tests in tests/test_roster.py and never mentions this third test file. It also does not say that non-organizers get a 403. Update the description to cover both."
+    }
+  ],
+  "counts": {
+    "proposed": 1,
+    "kept": 1,
+    "dropped": 0,
+    "dropped_by_reason": {},
+    "line_corrected": 0
+  },
+  "head_sha": "5ee390f3dd09bc329bac0f0c3855f7ce8c7682bf",
+  "base_sha": "ab9e71abee2aaaab00bc2caa9612c70f53858ca3",
+  "diff_sha256": "531ef999a4ec58c4a22e0837a02cfff3d05e64cc9b30d53c5ab6cef4d2acf23c",
+  "rules": [
+    "R1",
+    "R2",
+    "R3",
+    "R4",
+    "R5",
+    "R6",
+    "R7",
+    "R8",
+    "R9",
+    "R10"
+  ]
+}

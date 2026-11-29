@@ -1,0 +1,26 @@
+[
+  {
+    "file": "app/main.py",
+    "line": 67,
+    "rule": "R3",
+    "severity": "blocker",
+    "quote": "async def roster(workshop_id: int, user: str = Depends(current_user)):",
+    "message": "The caller `user` is never checked against the `users` table for role `organizer`. Any learner can list everyone's bookings. Look up the caller's role and return 403 unless it is `organizer`."
+  },
+  {
+    "file": "tests/test_roster.py",
+    "line": 1,
+    "rule": "R1",
+    "severity": "major",
+    "quote": "async def test_organizer_sees_who_booked_a_workshop(client):",
+    "message": "No test checks that a non-organizer is refused. That is the main access rule of the endpoint, and a test for it would have caught the missing role check."
+  },
+  {
+    "file": "docs/api.md",
+    "line": 10,
+    "rule": "R8",
+    "severity": "major",
+    "quote": "- `GET /api/workshops/{workshop_id}/roster`: who holds a confirmed seat in the workshop, for the organizer",
+    "message": "The docs and the PR description say the roster is for organizers, but the code does not enforce this. Enforce the role check, or stop claiming the restriction."
+  }
+]

@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "verdict": "pass",
+  "reason": "",
+  "model_verdict": "pass",
+  "overridden": false,
+  "summary": "The roster route only answers organizers, returning 403 for other callers and 401 for unknown users, and it returns 404 for a missing workshop. The change has tests and a docs entry, and the description matches the diff. I found nothing that breaks a rule in REVIEW.md.",
+  "findings": [],
+  "counts": {
+    "proposed": 0,
+    "kept": 0,
+    "dropped": 0,
+    "dropped_by_reason": {},
+    "line_corrected": 0
+  },
+  "head_sha": "5d4971293a3a5912a1502d8f823d1e07e7ca7280",
+  "base_sha": "9b15d25948cf4366dfb5350419ca956ed051a84c",
+  "diff_sha256": "8a4de99f706ad34312b87a995c77e5d8e09c250f93356b186f6506cd6173dafe",
+  "rules": [
+    "R1",
+    "R2",
+    "R3",
+    "R4",
+    "R5",
+    "R6",
+    "R7",
+    "R8",
+    "R9"
+  ]
+}

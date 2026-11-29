@@ -1,0 +1,1 @@
+{"verdict":"pass","summary":"The change pins both actions in admission.yml to full commit SHAs. The checkout SHA is the same one the other workflows already use for v7.0.1. The description discloses the v4 to v7 checkout bump, and the diff touches nothing else.","findings":[]}

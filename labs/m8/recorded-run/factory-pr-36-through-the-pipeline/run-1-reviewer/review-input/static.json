@@ -1,0 +1,39 @@
+{
+  "head_sha": "5fc87ee4b2464c64d86abcf1a2bb39a67f18c0a9",
+  "base_sha": "9b15d25948cf4366dfb5350419ca956ed051a84c",
+  "head_tree": "18da7927d0363e28a75a31b1223d716c023dec17",
+  "tier": "medium",
+  "path_tier": "medium",
+  "by_file": {
+    "app/main.py": "medium",
+    "docs/api.md": "low",
+    "tests/test_seats_left.py": "medium"
+  },
+  "behavior_changed": true,
+  "paths": [
+    "app/main.py",
+    "docs/api.md",
+    "tests/test_seats_left.py"
+  ],
+  "description": {
+    "state": "ok",
+    "head": "5fc87ee4b2464c64d86abcf1a2bb39a67f18c0a9",
+    "findings": [
+      {
+        "code": "unmentioned_file",
+        "severity": "warn",
+        "detail": "app/main.py is not mentioned"
+      },
+      {
+        "code": "unmentioned_file",
+        "severity": "warn",
+        "detail": "docs/api.md is not mentioned"
+      },
+      {
+        "code": "unmentioned_file",
+        "severity": "warn",
+        "detail": "tests/test_seats_left.py is not mentioned"
+      }
+    ]
+  }
+}

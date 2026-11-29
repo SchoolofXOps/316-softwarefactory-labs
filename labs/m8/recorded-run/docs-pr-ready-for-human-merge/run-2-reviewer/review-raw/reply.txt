@@ -1,0 +1,1 @@
+{"verdict": "pass", "summary": "Documentation-only change that adds an Errors section to docs/api.md. The 401, 404 and 409 responses it lists match what app/main.py and app/bookings.py raise.", "findings": []}

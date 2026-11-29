@@ -1,0 +1,1 @@
+The branch carries two commits with the trailer Factory-Rework-Round: 1 and 2 that were made by hand (they only add comments, they fix nothing). The review is real and fails; the guard counts two rounds and hands the pull request to a person. No agent made a rework round here.

@@ -1,0 +1,19 @@
+{
+  "head_sha": "d06e3927bda9302785c9878bf032befa37140de7",
+  "base_sha": "ab9e71abee2aaaab00bc2caa9612c70f53858ca3",
+  "head_tree": "644fb3036e995be8793f120e9c185179b83b3b51",
+  "tier": "low",
+  "path_tier": "low",
+  "by_file": {
+    "docs/api.md": "low"
+  },
+  "behavior_changed": false,
+  "paths": [
+    "docs/api.md"
+  ],
+  "description": {
+    "state": "ok",
+    "head": "d06e3927bda9302785c9878bf032befa37140de7",
+    "findings": []
+  }
+}

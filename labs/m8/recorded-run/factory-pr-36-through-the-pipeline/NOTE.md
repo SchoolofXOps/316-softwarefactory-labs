@@ -1,0 +1,1 @@
+A draft pull request the Module 7 factory opened (the seats-left ticket), reviewed for the first time by the Module 8 reviewer. Its description carries the Module 7 evidence block, which the description check found bound to this commit and tree. The policy says ready for human merge and notes that the pull request is still a draft. It was not merged.

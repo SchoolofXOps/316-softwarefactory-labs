@@ -1,0 +1,10 @@
+[
+  {
+    "file": "app/main.py",
+    "line": 67,
+    "rule": "R3",
+    "severity": "blocker",
+    "quote": "async def roster(workshop_id: int, user: str = Depends(current_user)):",
+    "message": "The handler takes the caller from X-User but never looks up their role in `users`, so any learner can list other people's bookings and user ids. Check that the caller has role `organizer` and return 403 if not. Add a test that a learner gets 403."
+  }
+]

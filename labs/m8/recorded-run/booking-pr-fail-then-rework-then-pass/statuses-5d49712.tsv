@@ -1,0 +1,8 @@
+factory/merge-policy	success	ready for human merge	github-actions[bot]
+factory/scenarios	success	pass tree=db54df959ae490191a657abdbb7949497b5217fc	github-actions[bot]
+factory/checks	success	pass tree=db54df959ae490191a657abdbb7949497b5217fc	github-actions[bot]
+factory/review	success	pass	github-actions[bot]
+factory/merge-policy	failure	blocked	github-actions[bot]
+factory/scenarios	success	pass tree=db54df959ae490191a657abdbb7949497b5217fc	github-actions[bot]
+factory/checks	success	pass tree=db54df959ae490191a657abdbb7949497b5217fc	github-actions[bot]
+factory/review	failure	unusable	github-actions[bot]

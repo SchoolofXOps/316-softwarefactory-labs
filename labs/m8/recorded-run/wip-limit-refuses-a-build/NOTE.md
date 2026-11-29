@@ -1,0 +1,1 @@
+FACTORY_WIP_LIMIT was set to 1 for this run and deleted afterwards. Four factory pull requests were open. The wip job blocked the build, no agent step ran, the ticket got one comment and kept factory:ready.

@@ -1,0 +1,23 @@
+{
+  "head_sha": "76cea8a13742bc7a141001e76391e719cac3c9d9",
+  "base_sha": "9b15d25948cf4366dfb5350419ca956ed051a84c",
+  "head_tree": "601bd3d93a6aac620fd1292b7e14c93de41ccaff",
+  "tier": "medium",
+  "path_tier": "medium",
+  "by_file": {
+    "app/main.py": "medium",
+    "docs/api.md": "low",
+    "tests/test_roster.py": "medium"
+  },
+  "behavior_changed": true,
+  "paths": [
+    "app/main.py",
+    "docs/api.md",
+    "tests/test_roster.py"
+  ],
+  "description": {
+    "state": "ok",
+    "head": "76cea8a13742bc7a141001e76391e719cac3c9d9",
+    "findings": []
+  }
+}

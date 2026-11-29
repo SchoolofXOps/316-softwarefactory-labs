@@ -1,0 +1,1 @@
+The lab ticket given factory:build while FACTORY_WIP_LIMIT was 1 and four factory pull requests were open. The wip job blocked the build; build, evaluate, publish and review were skipped. No agent step ran. The variable was set back and the ticket closed afterwards.

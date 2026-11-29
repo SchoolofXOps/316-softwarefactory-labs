@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "verdict": "pass",
+  "reason": "",
+  "model_verdict": "pass",
+  "overridden": false,
+  "summary": "The change adds a read-only `GET /api/workshops/seats-left` route. The route is declared before the `{workshop_id}` route, so the literal path isn't parsed as an id. It has tests for all four criteria and a line in `docs/api.md`. I found nothing that breaks a rule in REVIEW.md.",
+  "findings": [],
+  "counts": {
+    "proposed": 0,
+    "kept": 0,
+    "dropped": 0,
+    "dropped_by_reason": {},
+    "line_corrected": 0
+  },
+  "head_sha": "5fc87ee4b2464c64d86abcf1a2bb39a67f18c0a9",
+  "base_sha": "9b15d25948cf4366dfb5350419ca956ed051a84c",
+  "diff_sha256": "3e78c544825a1052e76f9aff1f2f998a32b30da725a7763ee182d4cbf7806487",
+  "rules": [
+    "R1",
+    "R2",
+    "R3",
+    "R4",
+    "R5",
+    "R6",
+    "R7",
+    "R8",
+    "R9",
+    "R10"
+  ]
+}

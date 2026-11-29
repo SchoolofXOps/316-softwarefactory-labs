@@ -1,0 +1,24 @@
+{
+  "round": 0,
+  "passed": true,
+  "gates": [
+    {
+      "name": "ruff",
+      "command": "uv run ruff check",
+      "exit_code": 0,
+      "seconds": 0.0
+    },
+    {
+      "name": "architecture lint",
+      "command": "uv run python factory/lint_arch.py",
+      "exit_code": 0,
+      "seconds": 0.0
+    },
+    {
+      "name": "tests",
+      "command": "uv run pytest -q",
+      "exit_code": 0,
+      "seconds": 6.8
+    }
+  ]
+}

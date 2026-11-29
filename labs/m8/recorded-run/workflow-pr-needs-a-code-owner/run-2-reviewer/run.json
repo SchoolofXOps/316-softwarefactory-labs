@@ -1,0 +1,45 @@
+{
+  "workflow": "reviewer for pull request #39",
+  "event": "workflow_dispatch",
+  "actor_type": "user",
+  "conclusion": "success",
+  "created_at": "2026-11-29T05:46:45Z",
+  "jobs": [
+    {
+      "name": "prepare",
+      "conclusion": "success",
+      "started_at": "2026-11-29T05:46:48Z",
+      "completed_at": "2026-11-29T05:46:56Z"
+    },
+    {
+      "name": "review",
+      "conclusion": "success",
+      "started_at": "2026-11-29T05:46:58Z",
+      "completed_at": "2026-11-29T05:47:32Z"
+    },
+    {
+      "name": "gates",
+      "conclusion": "success",
+      "started_at": "2026-11-29T05:46:58Z",
+      "completed_at": "2026-11-29T05:47:17Z"
+    },
+    {
+      "name": "scenarios",
+      "conclusion": "skipped",
+      "started_at": "2026-11-29T05:46:57Z",
+      "completed_at": "2026-11-29T05:46:56Z"
+    },
+    {
+      "name": "post",
+      "conclusion": "success",
+      "started_at": "2026-11-29T05:47:34Z",
+      "completed_at": "2026-11-29T05:47:47Z"
+    },
+    {
+      "name": "decide",
+      "conclusion": "success",
+      "started_at": "2026-11-29T05:47:48Z",
+      "completed_at": "2026-11-29T05:48:06Z"
+    }
+  ]
+}

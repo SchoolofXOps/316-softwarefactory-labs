@@ -1,0 +1,12 @@
+=== PASS ruff ===
+$ uv run ruff check
+All checks passed!
+
+=== PASS architecture lint ===
+$ uv run python factory/lint_arch.py
+lint_arch: ok
+
+=== PASS tests ===
+$ uv run pytest -q
+................................                                         [100%]
+32 passed in 4.76s

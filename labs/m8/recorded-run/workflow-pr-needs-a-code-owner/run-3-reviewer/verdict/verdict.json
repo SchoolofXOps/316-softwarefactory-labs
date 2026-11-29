@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "verdict": "pass",
+  "reason": "",
+  "model_verdict": "pass",
+  "overridden": false,
+  "summary": "Both actions in admission.yml are now pinned to full commit SHAs, which satisfies R7. The checkout SHA is the one the other workflows already use. I couldn't check the setup-python SHA against anything else in the repo. One minor note: the checkout pin also moves the action from v4 to v7.0.1.",
+  "findings": [
+    {
+      "file": ".github/workflows/admission.yml",
+      "line": 38,
+      "rule": "R8",
+      "severity": "minor",
+      "quote": "- uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1",
+      "message": "The pin moves checkout from v4 to v7.0.1, a major version bump, while the description says there is no change to what the workflow does. Say in the description that the version changes too, or pin to the v4 commit."
+    }
+  ],
+  "counts": {
+    "proposed": 1,
+    "kept": 1,
+    "dropped": 0,
+    "dropped_by_reason": {},
+    "line_corrected": 0
+  },
+  "head_sha": "52ccd1b300659098b93836f73178af38c1ba07a6",
+  "base_sha": "9b15d25948cf4366dfb5350419ca956ed051a84c",
+  "diff_sha256": "f623af9ef02bff51d347a79a4631921bc97052fb1cde9d612af737ab6d3066d5",
+  "rules": [
+    "R1",
+    "R2",
+    "R3",
+    "R4",
+    "R5",
+    "R6",
+    "R7",
+    "R8",
+    "R9"
+  ]
+}

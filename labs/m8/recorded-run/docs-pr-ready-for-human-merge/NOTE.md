@@ -1,0 +1,1 @@
+Run 1 posted the verdict and the statuses but its decide job was skipped: the scenarios job is skipped for a docs-only change, and GitHub skips every job downstream of a skipped ancestor unless the job says always(). Run 2 is the same commit after the fix.

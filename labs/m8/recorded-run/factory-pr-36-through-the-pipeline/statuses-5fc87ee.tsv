@@ -1,0 +1,4 @@
+factory/merge-policy	success	ready for human merge	github-actions[bot]
+factory/scenarios	success	pass tree=18da7927d0363e28a75a31b1223d716c023dec17	github-actions[bot]
+factory/checks	success	pass tree=18da7927d0363e28a75a31b1223d716c023dec17	github-actions[bot]
+factory/review	success	pass	github-actions[bot]

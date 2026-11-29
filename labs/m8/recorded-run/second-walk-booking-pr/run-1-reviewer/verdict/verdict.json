@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "verdict": "fail",
+  "reason": "1 finding(s) of severity blocker or major",
+  "model_verdict": "fail",
+  "overridden": false,
+  "summary": "The new roster endpoint returns every confirmed booking in a workshop to any caller. It never checks that the X-User caller is an organizer. The description says the endpoint is for organizers, but nothing in the code enforces that.",
+  "findings": [
+    {
+      "file": "app/main.py",
+      "line": 67,
+      "rule": "R3",
+      "severity": "blocker",
+      "quote": "async def roster(workshop_id: int, user: str = Depends(current_user)):",
+      "message": "The handler takes the caller from X-User but never looks up their role in `users`, so any learner can list other people's bookings and user ids. Check that the caller has role `organizer` and return 403 if not. Add a test that a learner gets 403."
+    }
+  ],
+  "counts": {
+    "proposed": 1,
+    "kept": 1,
+    "dropped": 0,
+    "dropped_by_reason": {},
+    "line_corrected": 0
+  },
+  "head_sha": "d67a7e8293ec4aa515afe05745702e7246ac0818",
+  "base_sha": "ab9e71abee2aaaab00bc2caa9612c70f53858ca3",
+  "diff_sha256": "ba9badfbf06ad2800a26d8acc2181a6958e2aa6017dada8efdb2ac09bf8cf128",
+  "rules": [
+    "R1",
+    "R2",
+    "R3",
+    "R4",
+    "R5",
+    "R6",
+    "R7",
+    "R8",
+    "R9",
+    "R10"
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "head_sha": "5ee390f3dd09bc329bac0f0c3855f7ce8c7682bf",
+  "base_sha": "ab9e71abee2aaaab00bc2caa9612c70f53858ca3",
+  "head_tree": "10cb0f9a6ffb80e17ddd5d08bf2346fb54514a03",
+  "tier": "medium",
+  "path_tier": "medium",
+  "by_file": {
+    "app/main.py": "medium",
+    "docs/api.md": "low",
+    "tests/test_roster.py": "medium",
+    "tests/test_roster_access.py": "medium"
+  },
+  "behavior_changed": true,
+  "paths": [
+    "app/main.py",
+    "docs/api.md",
+    "tests/test_roster.py",
+    "tests/test_roster_access.py"
+  ],
+  "description": {
+    "state": "ok",
+    "head": "5ee390f3dd09bc329bac0f0c3855f7ce8c7682bf",
+    "findings": [
+      {
+        "code": "unmentioned_file",
+        "severity": "warn",
+        "detail": "tests/test_roster_access.py is not mentioned"
+      }
+    ]
+  }
+}

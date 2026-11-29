@@ -1,0 +1,63 @@
+{
+  "workflow": "implementer for issue #48",
+  "event": "issues",
+  "actor_type": "user",
+  "conclusion": "success",
+  "created_at": "2026-11-29T06:59:55Z",
+  "jobs": [
+    {
+      "name": "authorise",
+      "conclusion": "success",
+      "started_at": "2026-11-29T06:59:57Z",
+      "completed_at": "2026-11-29T07:00:05Z"
+    },
+    {
+      "name": "guard",
+      "conclusion": "success",
+      "started_at": "2026-11-29T07:00:07Z",
+      "completed_at": "2026-11-29T07:00:11Z"
+    },
+    {
+      "name": "prefilter",
+      "conclusion": "success",
+      "started_at": "2026-11-29T07:00:12Z",
+      "completed_at": "2026-11-29T07:00:24Z"
+    },
+    {
+      "name": "wip",
+      "conclusion": "success",
+      "started_at": "2026-11-29T07:00:25Z",
+      "completed_at": "2026-11-29T07:00:31Z"
+    },
+    {
+      "name": "report",
+      "conclusion": "success",
+      "started_at": "2026-11-29T07:00:34Z",
+      "completed_at": "2026-11-29T07:00:52Z"
+    },
+    {
+      "name": "evaluate",
+      "conclusion": "skipped",
+      "started_at": "2026-11-29T07:00:32Z",
+      "completed_at": "2026-11-29T07:00:31Z"
+    },
+    {
+      "name": "build",
+      "conclusion": "skipped",
+      "started_at": "2026-11-29T07:00:32Z",
+      "completed_at": "2026-11-29T07:00:31Z"
+    },
+    {
+      "name": "publish",
+      "conclusion": "skipped",
+      "started_at": "2026-11-29T07:00:32Z",
+      "completed_at": "2026-11-29T07:00:31Z"
+    },
+    {
+      "name": "review",
+      "conclusion": "skipped",
+      "started_at": "2026-11-29T07:00:32Z",
+      "completed_at": "2026-11-29T07:00:31Z"
+    }
+  ]
+}

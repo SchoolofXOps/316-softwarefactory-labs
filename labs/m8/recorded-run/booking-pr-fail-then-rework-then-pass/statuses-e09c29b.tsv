@@ -1,0 +1,4 @@
+factory/merge-policy	failure	blocked	github-actions[bot]
+factory/scenarios	success	pass tree=efe919e133704682171b0bc6b3b19c9402caa470	github-actions[bot]
+factory/checks	success	pass tree=efe919e133704682171b0bc6b3b19c9402caa470	github-actions[bot]
+factory/review	failure	fail	github-actions[bot]

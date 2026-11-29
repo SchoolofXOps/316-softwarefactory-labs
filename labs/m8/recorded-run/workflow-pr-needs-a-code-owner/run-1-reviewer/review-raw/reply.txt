@@ -1,0 +1,1 @@
+{"verdict": "pass", "summary": "The change pins `actions/checkout` and `actions/setup-python` in `admission.yml` to full commit SHAs and changes nothing else. The checkout SHA is the same one the other workflows already use for v7.0.1. I couldn't check the `setup-python` SHA against upstream, because no other workflow uses that action.", "findings": []}

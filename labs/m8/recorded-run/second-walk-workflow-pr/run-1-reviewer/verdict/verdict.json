@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "verdict": "fail",
+  "reason": "1 finding(s) of severity blocker or major",
+  "model_verdict": "fail",
+  "overridden": false,
+  "summary": "The change pins both actions to full SHAs, which meets R7. But `actions/checkout` moves from v4 to v7.0.1, a major-version upgrade, and the description says nothing about it and states 'No change to what the workflow does'.",
+  "findings": [
+    {
+      "file": ".github/workflows/admission.yml",
+      "line": 38,
+      "rule": "R8",
+      "severity": "major",
+      "quote": "- uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1",
+      "message": "The old ref was `actions/checkout@v4`, so this pins to v7.0.1, which is three major versions newer. That upgrade can change behaviour, such as the Node runtime and credential handling. The description claims no change to the workflow's behaviour and doesn't mention the upgrade. Either pin to the commit that v4 points at, or state and justify the upgrade in the description."
+    },
+    {
+      "file": ".github/workflows/admission.yml",
+      "line": 40,
+      "rule": "R8",
+      "severity": "minor",
+      "quote": "- uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5",
+      "message": "The description says this follows what the other workflows already do. No other workflow uses setup-python, so there is no precedent to compare the SHA against. The `# v5` comment names a moving tag instead of the exact release, so it's harder to audit. Name the exact release the SHA belongs to."
+    }
+  ],
+  "counts": {
+    "proposed": 2,
+    "kept": 2,
+    "dropped": 0,
+    "dropped_by_reason": {},
+    "line_corrected": 0
+  },
+  "head_sha": "2128d372a6ecc1ccaaa7c8ca76c6ad46f783456d",
+  "base_sha": "ab9e71abee2aaaab00bc2caa9612c70f53858ca3",
+  "diff_sha256": "f623af9ef02bff51d347a79a4631921bc97052fb1cde9d612af737ab6d3066d5",
+  "rules": [
+    "R1",
+    "R2",
+    "R3",
+    "R4",
+    "R5",
+    "R6",
+    "R7",
+    "R8",
+    "R9",
+    "R10"
+  ]
+}

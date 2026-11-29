@@ -1,0 +1,1 @@
+{"verdict":"pass","summary":"The change adds a read-only `GET /api/workshops/seats-left` route. The route is declared before the `{workshop_id}` route, so the literal path isn't parsed as an id. It has tests for all four criteria and a line in `docs/api.md`. I found nothing that breaks a rule in REVIEW.md.","findings":[]}

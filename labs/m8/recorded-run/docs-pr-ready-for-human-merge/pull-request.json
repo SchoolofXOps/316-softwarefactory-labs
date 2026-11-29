@@ -1,0 +1,11 @@
+{
+  "title": "docs: list the error responses of the API",
+  "state": "OPEN",
+  "draft": false,
+  "labels": [
+    "risk:low"
+  ],
+  "commits": [
+    "docs: list the error responses of the API"
+  ]
+}

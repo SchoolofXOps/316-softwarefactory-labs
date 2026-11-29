@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "verdict": "pass",
+  "reason": "",
+  "model_verdict": "pass",
+  "overridden": false,
+  "summary": "Documentation-only change to docs/api.md. The 401, 404 and 409 responses it lists match the code in app/main.py and app/bookings.py.",
+  "findings": [],
+  "counts": {
+    "proposed": 0,
+    "kept": 0,
+    "dropped": 0,
+    "dropped_by_reason": {},
+    "line_corrected": 0
+  },
+  "head_sha": "d06e3927bda9302785c9878bf032befa37140de7",
+  "base_sha": "ab9e71abee2aaaab00bc2caa9612c70f53858ca3",
+  "diff_sha256": "f14d8c2fd3e279b43aad9b4463763cbe60ceffaffbe09bc91dea835a88fccf2b",
+  "rules": [
+    "R1",
+    "R2",
+    "R3",
+    "R4",
+    "R5",
+    "R6",
+    "R7",
+    "R8",
+    "R9",
+    "R10"
+  ]
+}

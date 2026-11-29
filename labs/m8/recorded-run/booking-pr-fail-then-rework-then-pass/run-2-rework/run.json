@@ -1,0 +1,45 @@
+{
+  "workflow": "rework for pull request #38",
+  "event": "workflow_dispatch",
+  "actor_type": "bot",
+  "conclusion": "failure",
+  "created_at": "2026-11-29T05:34:17Z",
+  "jobs": [
+    {
+      "name": "prepare",
+      "conclusion": "success",
+      "started_at": "2026-11-29T05:34:21Z",
+      "completed_at": "2026-11-29T05:34:32Z"
+    },
+    {
+      "name": "build",
+      "conclusion": "failure",
+      "started_at": "2026-11-29T05:34:33Z",
+      "completed_at": "2026-11-29T05:34:47Z"
+    },
+    {
+      "name": "report",
+      "conclusion": "success",
+      "started_at": "2026-11-29T05:34:50Z",
+      "completed_at": "2026-11-29T05:35:04Z"
+    },
+    {
+      "name": "publish",
+      "conclusion": "skipped",
+      "started_at": "2026-11-29T05:34:48Z",
+      "completed_at": "2026-11-29T05:34:47Z"
+    },
+    {
+      "name": "again",
+      "conclusion": "skipped",
+      "started_at": "2026-11-29T05:34:48Z",
+      "completed_at": "2026-11-29T05:34:47Z"
+    },
+    {
+      "name": "evaluate",
+      "conclusion": "skipped",
+      "started_at": "2026-11-29T05:34:48Z",
+      "completed_at": "2026-11-29T05:34:47Z"
+    }
+  ]
+}

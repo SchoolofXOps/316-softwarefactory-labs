@@ -1,0 +1,1 @@
+{"verdict": "pass", "summary": "The roster route only answers organizers, returning 403 for other callers and 401 for unknown users, and it returns 404 for a missing workshop. The change has tests and a docs entry, and the description matches the diff. I found nothing that breaks a rule in REVIEW.md.", "findings": []}

@@ -1,0 +1,10 @@
+{
+  "action": "rework",
+  "round": 1,
+  "named": [
+    "app/main.py",
+    "docs/api.md",
+    "tests/test_roster.py"
+  ],
+  "reason": "round 1 of 2"
+}

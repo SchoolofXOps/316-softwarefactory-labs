@@ -1,0 +1,19 @@
+{
+  "head_sha": "2128d372a6ecc1ccaaa7c8ca76c6ad46f783456d",
+  "base_sha": "ab9e71abee2aaaab00bc2caa9612c70f53858ca3",
+  "head_tree": "5bc189458da3380e4686cd67ad3b822b3b799733",
+  "tier": "high",
+  "path_tier": "high",
+  "by_file": {
+    ".github/workflows/admission.yml": "high"
+  },
+  "behavior_changed": false,
+  "paths": [
+    ".github/workflows/admission.yml"
+  ],
+  "description": {
+    "state": "ok",
+    "head": "2128d372a6ecc1ccaaa7c8ca76c6ad46f783456d",
+    "findings": []
+  }
+}

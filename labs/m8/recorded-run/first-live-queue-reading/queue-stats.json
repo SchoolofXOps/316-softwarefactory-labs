@@ -1,0 +1,17 @@
+{
+  "queue_depth": 4,
+  "drafts": 4,
+  "waiting": 4,
+  "oldest_waiting_hours": 23.152570626944442,
+  "pickup_hours": {
+    "count": 0,
+    "median": null,
+    "max": null
+  },
+  "pull_requests": [
+    36,
+    21,
+    8,
+    2
+  ]
+}

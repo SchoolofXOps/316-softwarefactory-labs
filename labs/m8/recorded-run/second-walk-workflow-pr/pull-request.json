@@ -1,0 +1,11 @@
+{
+  "title": "Pin the actions in admission.yml to commit SHAs",
+  "state": "CLOSED",
+  "draft": false,
+  "labels": [
+    "risk:high"
+  ],
+  "commits": [
+    "Pin the actions in admission.yml to commit SHAs"
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "title": "Add a roster endpoint for organizers",
+  "state": "CLOSED",
+  "draft": false,
+  "labels": [
+    "risk:medium"
+  ],
+  "commits": [
+    "Add a roster endpoint for organizers",
+    "Rework round 1: fix what the review named"
+  ]
+}
