@@ -1,0 +1,39 @@
+build | Check the changed paths, attempt 0 | {
+build | Check the changed paths, attempt 0 |   "ok": true,
+build | Check the changed paths, attempt 0 |   "changed": [
+build | Check the changed paths, attempt 0 |     "app/main.py",
+build | Check the changed paths, attempt 0 |     "docs/api.md",
+build | Check the changed paths, attempt 0 |     "tests/test_seats_left.py"
+build | Check the changed paths, attempt 0 |   ],
+build | Check the changed paths, attempt 0 |   "violations": []
+build | Check the changed paths, attempt 0 | }
+build | Gates, attempt 0 | === PASS ruff ===
+build | Gates, attempt 0 | $ uv run ruff check
+build | Gates, attempt 0 | All checks passed!
+build | Gates, attempt 0 | 
+build | Gates, attempt 0 | === PASS architecture lint ===
+build | Gates, attempt 0 | $ uv run python factory/lint_arch.py
+build | Gates, attempt 0 | lint_arch: ok
+build | Gates, attempt 0 | 
+build | Gates, attempt 0 | === PASS tests ===
+build | Gates, attempt 0 | $ uv run pytest -q
+build | Gates, attempt 0 | ................................                                         [100%]
+build | Gates, attempt 0 | 32 passed in 4.54s
+build | Name the outcome | {"rounds_used": 0, "outcome": "pr_ready", "text": ""}
+evaluate | Apply the patch and bind the result to it | {"base": "9b15d25948cf4366dfb5350419ca956ed051a84c", "patch_sha256": "c554708929e76c4c49fe7b976142304f2d4bcffafd56f3e6a290038f10142618", "tree": "18da7927d0363e28a75a31b1223d716c023dec17"}
+evaluate | Apply the patch and bind the result to it | {"ok": true, "changed": ["app/main.py", "docs/api.md", "tests/test_seats_left.py"], "violations": []}
+evaluate | Run the scenarios against the candidate | holdout verdict: pass
+evaluate | Run the scenarios against the candidate | candidate tree: 18da7927d0363e28a75a31b1223d716c023dec17
+evaluate | Run the scenarios against the candidate | scenarios sha256: 2b3f69ee32fd4777dce66100d5618785aeccdcd69f9bb3e21c6f4fd47f6573b6
+evaluate | Run the scenarios against the candidate |   concurrency: 3 passed, 0 failed, 0 errored, 2 not applicable
+evaluate | Run the scenarios against the candidate |   consistency: 1 passed, 0 failed, 0 errored, 0 not applicable
+evaluate | Run the scenarios against the candidate |   contract: 1 passed, 0 failed, 0 errored, 0 not applicable
+evaluate | Run the scenarios against the candidate |   durability: 1 passed, 0 failed, 0 errored, 0 not applicable
+evaluate | Run the scenarios against the candidate |   notification: 5 passed, 0 failed, 0 errored, 0 not applicable
+evaluate | Run the scenarios against the candidate |   total: 11 passed, 0 failed, 0 errored, 2 not applicable
+evaluate | Run the scenarios against the candidate | runner exit code: 0
+evaluate | Decide | verdict=pass
+publish | Apply the patch and check the paths again | Switched to a new branch 'factory/issue-35'
+publish | Apply the patch and check the paths again | {"ok": true, "changed": ["app/main.py", "docs/api.md", "tests/test_seats_left.py"], "violations": []}
+publish | Check this commit is the change that was evaluated | published change is the evaluated change
+report | Say what happened | updated comment 7250544481 on #35

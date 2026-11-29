@@ -1,0 +1,3 @@
+Behaviour that did not hold, by category: concurrency.
+
+The scenarios themselves are not shown: they are kept where the agent cannot read them. A person with access to the evaluator repository can run them against this change and read what failed.

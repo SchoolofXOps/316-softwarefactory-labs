@@ -1,0 +1,5 @@
+{
+  "verdict": "reject",
+  "kind": "wrong-behaviour",
+  "reason": "Dropping the status = 'confirmed' filter makes cancelled (non-confirmed) bookings count toward capacity, so freed seats can never be rebooked and workshops appear full too early."
+}

@@ -1,0 +1,85 @@
+diff --git a/app/bookings.py b/app/bookings.py
+index edacc60..22a0981 100644
+--- a/app/bookings.py
++++ b/app/bookings.py
+@@ -7,30 +7,35 @@ class BookingError(Exception):
+         self.detail = detail
+ 
+ 
+-async def book_seat(db: Database, workshop_id: int, user_id: str) -> dict:
+-    workshop = await db.fetch_one("SELECT * FROM workshops WHERE id = ?", workshop_id)
++def _book_seat(conn, workshop_id: int, user_id: str) -> dict:
++    workshop = conn.execute("SELECT * FROM workshops WHERE id = ?", (workshop_id,)).fetchone()
+     if workshop is None:
+         raise BookingError(404, "Workshop not found")
+ 
+-    already = await db.fetch_one(
+-        "SELECT id FROM bookings WHERE workshop_id = ? AND user_id = ?", workshop_id, user_id
+-    )
++    already = conn.execute(
++        "SELECT id FROM bookings WHERE workshop_id = ? AND user_id = ?", (workshop_id, user_id)
++    ).fetchone()
+     if already:
+         raise BookingError(409, "You already booked this workshop")
+ 
+-    taken = await db.fetch_one(
++    taken = conn.execute(
+         "SELECT COUNT(*) AS n FROM bookings WHERE workshop_id = ? AND status = 'confirmed'",
+-        workshop_id,
+-    )
++        (workshop_id,),
++    ).fetchone()
+     if taken["n"] >= workshop["capacity"]:
+         raise BookingError(409, "This workshop is full")
+ 
+-    await db.execute(
++    conn.execute(
+         "INSERT INTO audit_log (event, workshop_id, user_id) VALUES ('booking_accepted', ?, ?)",
+-        workshop_id,
+-        user_id,
+-    )
+-    booking_id = await db.execute(
+-        "INSERT INTO bookings (workshop_id, user_id) VALUES (?, ?)", workshop_id, user_id
++        (workshop_id, user_id),
+     )
+-    return await db.fetch_one("SELECT * FROM bookings WHERE id = ?", booking_id)
++    booking_id = conn.execute(
++        "INSERT INTO bookings (workshop_id, user_id) VALUES (?, ?)", (workshop_id, user_id)
++    ).lastrowid
++    row = conn.execute("SELECT * FROM bookings WHERE id = ?", (booking_id,)).fetchone()
++    return dict(row)
++
++
++async def book_seat(db: Database, workshop_id: int, user_id: str) -> dict:
++    """Check and insert in one transaction so two learners cannot take the last seat."""
++    return await db.transaction(lambda conn: _book_seat(conn, workshop_id, user_id))
+diff --git a/app/db.py b/app/db.py
+index 9ae5a10..bfe2ced 100644
+--- a/app/db.py
++++ b/app/db.py
+@@ -68,6 +68,25 @@ class Database:
+         finally:
+             conn.close()
+ 
++    def _run_tx(self, fn):
++        conn = self._connect()
++        conn.isolation_level = None  # manual transaction control
++        try:
++            conn.execute("BEGIN IMMEDIATE")  # take the write lock before reading
++            try:
++                result = fn(conn)
++                conn.execute("COMMIT")
++                return result
++            except BaseException:
++                conn.execute("ROLLBACK")
++                raise
++        finally:
++            conn.close()
++
++    async def transaction(self, fn):
++        """Run fn(conn) in a worker thread as one write transaction."""
++        return await asyncio.to_thread(self._run_tx, fn)
++
+     async def fetch_all(self, sql: str, *params) -> list[dict]:
+         return await asyncio.to_thread(self._run, sql, params, False)
+ 

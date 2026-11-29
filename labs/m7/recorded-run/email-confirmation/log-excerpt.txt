@@ -1,0 +1,29 @@
+authorise | Decide | actor=<you> role=admin labels=["factory:build","factory:ready"]
+build | Check the agent's result, attempt 0 | The agent finished without reporting an error.
+build | Check the changed paths, attempt 0 | {
+build | Check the changed paths, attempt 0 |   "ok": true,
+build | Check the changed paths, attempt 0 |   "changed": [
+build | Check the changed paths, attempt 0 |     "app/main.py",
+build | Check the changed paths, attempt 0 |     "app/notifications.py",
+build | Check the changed paths, attempt 0 |     "docs/architecture.md",
+build | Check the changed paths, attempt 0 |     "tests/test_notifications.py"
+build | Check the changed paths, attempt 0 |   ],
+build | Check the changed paths, attempt 0 |   "violations": []
+build | Check the changed paths, attempt 0 | }
+build | Gates, attempt 0 | === PASS ruff ===
+build | Gates, attempt 0 | $ uv run ruff check
+build | Gates, attempt 0 | All checks passed!
+build | Gates, attempt 0 | === PASS architecture lint ===
+build | Gates, attempt 0 | $ uv run python factory/lint_arch.py
+build | Gates, attempt 0 | lint_arch: ok
+build | Gates, attempt 0 | === PASS tests ===
+build | Gates, attempt 0 | $ uv run pytest -q
+build | Gates, attempt 0 | ........................                                                 [100%]
+build | Gates, attempt 0 | 24 passed in 4.71s
+build | Name the outcome | {"rounds_used": 0, "outcome": "pr_ready", "text": ""}
+report | Say what happened | remote: Create a pull request for 'factory/issue-28' on GitHub by visiting:        
+report | Say what happened | remote:      https://github.com/<you>/courseflow-factory/pull/new/factory/issue-28        
+report | Say what happened | remote: 
+report | Say what happened | To https://github.com/<you>/courseflow-factory
+report | Say what happened |  * [new branch]      HEAD -> factory/issue-28
+report | Say what happened | created a comment on #28

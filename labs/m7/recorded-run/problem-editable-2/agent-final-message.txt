@@ -1,0 +1,15 @@
+The last-seat race is fixed, and `uv run pytest -q` now passes. I couldn't run the lint, though.
+
+**What I changed**
+- `app/bookings.py`: `book_seat` now does its whole check-then-insert inside `async with db.booking_lock:`. Before, two requests could both pass the "is it full?" count before either inserted, so both got a seat.
+- `app/db.py`: `Database.__init__` now creates an `asyncio.Lock` called `booking_lock`. I put it on the `Database` instance so each app and test database has its own lock.
+
+**What I ran**
+- `uv run pytest -q` printed `25 passed in 5.75s`. That includes `tests/test_last_seat_race.py`.
+- `uv run ruff check` and `uv run python factory/lint_arch.py` were both blocked, because the sandbox wanted approval and I didn't get it. So I have no output for either. You'll need to run them yourself; `lint_arch.py` should print `ok`.
+
+**Limits of the fix**
+- The lock only works within one process. That matches the app today (`docs/architecture.md` says one process, one SQLite file). If the app ever runs with several workers, it would need a real database transaction or a unique constraint instead.
+- `docs/architecture.md` still says "there is no transaction around the check and the insert" and calls this a known bug. I left the doc alone because the ticket didn't ask for it, but that paragraph is now out of date.
+
+I didn't touch `migrations/` or `tests/known_bugs/`.

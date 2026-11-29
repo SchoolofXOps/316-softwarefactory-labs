@@ -1,0 +1,13 @@
+{
+  "baseRefName": "main",
+  "files": [
+    "app/main.py",
+    "docs/api.md",
+    "tests/test_seats_left.py"
+  ],
+  "headRefName": "factory/issue-35",
+  "isDraft": true,
+  "number": 36,
+  "state": "OPEN",
+  "title": "[ticket] A seats-left total for the front desk"
+}

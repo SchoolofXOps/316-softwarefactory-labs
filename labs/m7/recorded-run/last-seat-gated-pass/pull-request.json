@@ -1,0 +1,13 @@
+{
+  "baseRefName": "main",
+  "files": [
+    "app/bookings.py",
+    "app/db.py",
+    "tests/test_booking_races.py"
+  ],
+  "headRefName": "factory/issue-32",
+  "isDraft": false,
+  "number": 33,
+  "state": "MERGED",
+  "title": "[ticket] The last seat is never sold twice (Module 7)"
+}

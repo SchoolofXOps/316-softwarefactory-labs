@@ -1,0 +1,210 @@
+diff --git a/app/main.py b/app/main.py
+index dd347bb..59dfe20 100644
+--- a/app/main.py
++++ b/app/main.py
+@@ -7,6 +7,7 @@ from fastapi.templating import Jinja2Templates
+ from app.bookings import BookingError, book_seat
+ from app.db import Database
+ from app.logs import Timer, log_event
++from app.notifications import send_booking_confirmation
+ 
+ templates = Jinja2Templates(directory=Path(__file__).parent / "templates")
+ 
+@@ -82,6 +83,10 @@ def create_app(db_path: str = "courseflow.db") -> FastAPI:
+             outcome="confirmed",
+             booking_id=booking["id"],
+         )
++        workshop = await db.fetch_one(
++            "SELECT title, starts_on FROM workshops WHERE id = ?", workshop_id
++        )
++        await send_booking_confirmation(booking, workshop)
+         return booking
+ 
+     @app.get("/api/bookings")
+diff --git a/app/notifications.py b/app/notifications.py
+new file mode 100644
+index 0000000..e60411d
+--- /dev/null
++++ b/app/notifications.py
+@@ -0,0 +1,60 @@
++"""Booking confirmation email: one POST to an HTTP email API, retried with an idempotency key."""
++
++import asyncio
++import json
++import os
++import urllib.error
++import urllib.request
++
++from app.logs import log_event
++
++MAX_ATTEMPTS = 3
++TIMEOUT_S = 2
++MAX_RETRY_AFTER_S = 2
++
++
++def _post(url: str, payload: dict, key: str) -> tuple[bool, bool, float]:
++    """One call. Returns (ok, retryable, wait_seconds)."""
++    request = urllib.request.Request(
++        url,
++        data=json.dumps(payload).encode(),
++        method="POST",
++        headers={"Content-Type": "application/json", "Idempotency-Key": key},
++    )
++    try:
++        with urllib.request.urlopen(request, timeout=TIMEOUT_S) as response:
++            return 200 <= response.status < 300, False, 0
++    except urllib.error.HTTPError as err:
++        if err.code == 429:
++            try:
++                wait = float(err.headers.get("Retry-After", 0))
++            except ValueError:
++                wait = 0
++            return False, True, min(max(wait, 0), MAX_RETRY_AFTER_S)
++        return False, err.code >= 500, 0
++    except (OSError, ValueError):  # cannot connect, timeout, dropped connection
++        return False, True, 0
++
++
++async def send_booking_confirmation(booking: dict, workshop: dict) -> bool:
++    """Send the confirmation for a saved booking. Never raises; failure is logged."""
++    base = os.environ.get("EMAIL_API_URL", "").strip()
++    if not base:
++        return False
++    payload = {
++        "to": f"{booking['user_id']}@courseflow.example",
++        "subject": f"Booking confirmed: {workshop['title']}",
++        "body": f"You are booked for {workshop['title']} on {workshop['starts_on']}.",
++    }
++    url = f"{base.rstrip('/')}/v1/messages"
++    key = f"booking-{booking['id']}"
++    for attempt in range(1, MAX_ATTEMPTS + 1):
++        ok, retryable, wait = await asyncio.to_thread(_post, url, payload, key)
++        if ok:
++            return True
++        if not retryable:
++            break
++        if attempt < MAX_ATTEMPTS and wait:
++            await asyncio.sleep(wait)
++    log_event("notification_failed", booking_id=booking["id"])
++    return False
+diff --git a/docs/architecture.md b/docs/architecture.md
+index 9dd05a9..2c94f48 100644
+--- a/docs/architecture.md
++++ b/docs/architecture.md
+@@ -49,3 +49,12 @@ changes for databases that already exist; the app does not run them itself.
+ 
+ `tests/conftest.py` gives every test its own database in a temporary folder (`app` and `client`
+ fixtures). Tests call the app through `httpx.ASGITransport`, not through a real server.
++
++## Booking confirmation email
++
++After `book_seat` has saved a booking, `create_booking` calls `send_booking_confirmation` in
++`app/notifications.py`. It POSTs to `{EMAIL_API_URL}/v1/messages` (read at send time; unset or
++empty means no call) with `Idempotency-Key: booking-<id>`. Up to 3 attempts, 2 s timeout; connection
++errors, timeouts, `429` (waits `Retry-After`, at most 2 s) and `5xx` are retried, other `4xx` are not.
++A `200` with `Idempotent-Replayed: true` counts as success. If every attempt fails the booking stays
++confirmed and a `notification_failed` event with the booking id is logged. No queue, no later retry.
+diff --git a/tests/test_notifications.py b/tests/test_notifications.py
+new file mode 100644
+index 0000000..63a67d2
+--- /dev/null
++++ b/tests/test_notifications.py
+@@ -0,0 +1,98 @@
++import importlib.util
++import json
++import time
++import urllib.request
++from pathlib import Path
++
++import pytest
++
++from app import notifications
++
++_spec = importlib.util.spec_from_file_location(
++    "email_twin", Path(__file__).parent.parent / "twin" / "email_twin.py"
++)
++email_twin = importlib.util.module_from_spec(_spec)
++_spec.loader.exec_module(email_twin)
++
++
++@pytest.fixture
++def twin(monkeypatch):
++    t = email_twin.EmailTwin().start()
++    monkeypatch.setenv("EMAIL_API_URL", t.url)
++    yield t
++    t.stop()
++
++
++def as_user(name):
++    return {"X-User": name}
++
++
++async def book(client, workshop, user):
++    return await client.post(f"/api/workshops/{workshop}/bookings", headers=as_user(user))
++
++
++async def test_booking_sends_one_confirmation_email(client, twin):
++    response = await book(client, 1, "alice")
++    assert response.status_code == 201
++    sent = twin.state()["sent"]
++    assert len(sent) == 1
++    assert sent[0]["to"] == "alice@courseflow.example"
++    assert "Booking confirmed: " in sent[0]["subject"]
++    assert sent[0]["key"] == f"booking-{response.json()['id']}"
++
++
++async def test_failed_sends_are_retried_until_one_message_exists(client, twin):
++    twin.set_faults(fail_next=2)
++    assert (await book(client, 1, "alice")).status_code == 201
++    assert len(twin.state()["sent"]) == 1
++
++
++async def test_a_lost_reply_does_not_create_a_second_message(client, twin):
++    twin.set_faults(lose_reply_next=1)
++    assert (await book(client, 1, "alice")).status_code == 201
++    assert len(twin.state()["sent"]) == 1
++
++
++async def test_email_service_down_still_confirms_the_booking(client, twin, capsys):
++    twin.set_faults(down=True)
++    response = await book(client, 1, "alice")
++    assert response.status_code == 201
++    listed = await client.get("/api/bookings", params={"user": "alice"})
++    assert len(listed.json()) == 1
++    assert twin.state()["sent"] == []
++    assert twin.state()["attempts"] == 3
++    lines = [json.loads(x) for x in capsys.readouterr().out.splitlines() if x.startswith("{")]
++    failed = [x for x in lines if x["event"] == "notification_failed"]
++    assert failed and failed[0]["booking_id"] == response.json()["id"]
++
++
++async def test_refused_booking_sends_no_email(client, twin):
++    await book(client, 3, "alice")
++    assert (await book(client, 3, "bob")).status_code == 409
++    assert (await book(client, 999, "bob")).status_code == 404
++    assert len(twin.state()["sent"]) == 1
++
++
++async def test_no_call_is_made_without_email_api_url(client, monkeypatch):
++    monkeypatch.delenv("EMAIL_API_URL", raising=False)
++
++    def boom(*args, **kwargs):
++        raise AssertionError("network call made")
++
++    monkeypatch.setattr(urllib.request, "urlopen", boom)
++    assert (await book(client, 1, "alice")).status_code == 201
++
++
++async def test_rate_limited_send_waits_retry_after_then_retries(client, twin, monkeypatch):
++    twin.set_faults(rate_limit_max=1, rate_limit_window_s=1)
++    await book(client, 1, "alice")
++    waits = []
++
++    async def fake_sleep(seconds):
++        waits.append(seconds)
++        time.sleep(1.1)
++
++    monkeypatch.setattr(notifications.asyncio, "sleep", fake_sleep)
++    assert (await book(client, 1, "bob")).status_code == 201
++    assert waits == [1]
++    assert len(twin.state()["sent"]) == 2

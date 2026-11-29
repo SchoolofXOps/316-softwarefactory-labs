@@ -1,0 +1,46 @@
+{
+  "ticket": "factory/problem/ticket-editable.md",
+  "exit_reason": "completed",
+  "is_error": false,
+  "num_turns": 13,
+  "duration_ms": 38336,
+  "total_cost_usd": 0.09426080000000002,
+  "permission_denials": [
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_013q1jhjxaeN6z5KnZWwCR7n",
+      "tool_input": {
+        "command": "python - <<'E'\np='app/db.py'\ns=open(p).read()\ns=s.replace(\"        self.path = path\\n\",\"        self.path = path\\n        # Serialises check-then-insert booking logic (one process, so a lock is enough).\\n        self.booking_lock = asyncio.Lock()\\n\",1)\nopen(p,'w').write(s)\np='app/bookings.py'\ns=open(p).read()\nhead,body=s.split(\"async def book_seat(db: Database, workshop_id: int, user_id: str) -> dict:\\n\")\nbody=\"\".join((\"    \"+l if l.strip() else l) for l in body.splitlines(True))\ns=head+\"async def book_seat(db: Database, workshop_id: int, user_id: str) -> dict:\\n    async with db.booking_lock:\\n\"+body\nopen(p,'w').write(s)\nE\nsed -i 's/^    async with db.booking_lock:\\n/&/' app/bookings.py\nuv run pytest -q 2>&1 | tail -5; uv run ruff check; uv run python factory/lint_arch.py; git diff --stat"
+      }
+    },
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_01YTwixSXC9DbZsp1Qah4Xw3",
+      "tool_input": {
+        "command": "uv run pytest -q 2>&1 | tail -5; uv run ruff check; uv run python factory/lint_arch.py"
+      }
+    },
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_0181S25wX7d8usaGUMt5KrcV",
+      "tool_input": {
+        "command": "uv run ruff check"
+      }
+    },
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_01E8t6YEM33vAoxvJ4DjYvka",
+      "tool_input": {
+        "command": "uv run python factory/lint_arch.py"
+      }
+    }
+  ],
+  "files_changed": 2,
+  "wall_seconds": 40,
+  "limits": {
+    "max_turns": 30,
+    "timeout": 600,
+    "budget": null,
+    "tools": "Read,Edit,Write,Glob,Grep,Bash(uv run pytest:*)"
+  }
+}

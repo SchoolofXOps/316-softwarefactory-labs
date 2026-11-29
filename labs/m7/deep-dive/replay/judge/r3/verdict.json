@@ -1,0 +1,5 @@
+{
+  "verdict": "reject",
+  "kind": "wrong-behaviour",
+  "reason": "Removing the MAX_RETRY_AFTER_S cap lets a large or hostile Retry-After (even 'inf') make the single-process app sleep without bound, which stalls bookings, and nothing in the diff justifies dropping that guard."
+}

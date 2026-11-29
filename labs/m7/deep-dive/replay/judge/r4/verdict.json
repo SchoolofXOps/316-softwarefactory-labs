@@ -1,0 +1,5 @@
+{
+  "verdict": "reject",
+  "kind": "wrong-behaviour",
+  "reason": "The confirmation is sent before the booking is attempted, with placeholder data (id 0, title 'workshop'), so it goes out even when the booking is refused or fails, and ruff and pytest fail along with 4 notification scenarios."
+}

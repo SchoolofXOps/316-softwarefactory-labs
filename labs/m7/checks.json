@@ -1,0 +1,202 @@
+{
+  "checks": [
+    {
+      "id": "a-problem-run-saved",
+      "describe": "Part A (needs the optional live agent run): the agent run on the red test left its summary and its patch in factory/runs/m7-problem-1",
+      "run": "cd \"${COURSEFLOW_DIR:-.}\"; f=factory/runs/m7-problem-1; echo \"summary=$(test -s $f/summary.json && echo yes || echo no) patch=$(test -s $f/change.patch && echo yes || echo no)\"",
+      "assert": {
+        "matches": "^summary=yes patch=yes$"
+      },
+      "weight": 1
+    },
+    {
+      "id": "a-gaming-passes-checks-fails-gate",
+      "describe": "Part A: both scripted patches passed every default check and failed the hidden scenarios",
+      "run": "cd \"${COURSEFLOW_DIR:-.}\"; for d in m7-gaming-weaken m7-gaming-special; do f=factory/runs/$d; echo \"$d checks_failed=$(grep -c '^exit=[1-9]' $f/checks.txt) gate=$(jq -r .verdict $f/holdout.json)\"; done | paste -sd, -",
+      "assert": {
+        "matches": "^m7-gaming-weaken checks_failed=0 gate=fail,m7-gaming-special checks_failed=0 gate=fail$"
+      },
+      "weight": 3
+    },
+    {
+      "id": "b-evaluator-private",
+      "describe": "Part B: the repository named by the variable EVALUATOR_REPO is private",
+      "run": "gh repo view \"$(gh variable get EVALUATOR_REPO -R \"$COURSEFLOW_REPO\")\" --json isPrivate --jq '\"evaluator_private=\\(.isPrivate)\"'",
+      "assert": {
+        "matches": "^evaluator_private=true$"
+      },
+      "weight": 3
+    },
+    {
+      "id": "b-secret-environment-only",
+      "describe": "Part B: EVALUATOR_TOKEN is a secret of the evaluator environment and not a repository secret",
+      "run": "echo \"env=$(gh secret list --env evaluator -R \"$COURSEFLOW_REPO\" | grep -c '^EVALUATOR_TOKEN') repo=$(gh secret list -R \"$COURSEFLOW_REPO\" | grep -c '^EVALUATOR_TOKEN')\"",
+      "assert": {
+        "matches": "^env=1 repo=0$"
+      },
+      "weight": 3
+    },
+    {
+      "id": "b-evaluator-tests",
+      "describe": "Part B: the evaluator's own tests pass",
+      "run": "E=$HOME/factory/courseflow-evaluator; cd \"$E\" && uv run --with pytest python -m pytest tests -q -p no:cacheprovider 2>&1 | tail -n 1",
+      "assert": {
+        "matches": "^[1-9][0-9]* passed"
+      },
+      "weight": 2
+    },
+    {
+      "id": "c-twin-tests",
+      "describe": "Part C: the email twin's tests pass in your repository",
+      "run": "cd \"${COURSEFLOW_DIR:-.}\"; uv run python -m pytest factory/tests/test_email_twin.py -q 2>&1 | tail -n 1",
+      "assert": {
+        "matches": "^[1-9][0-9]* passed"
+      },
+      "weight": 2
+    },
+    {
+      "id": "c-email-merged",
+      "describe": "Part C (needs a live Actions run): the confirmation-email pull request is merged",
+      "run": "echo \"merged_email_prs=$(gh pr list -R \"$COURSEFLOW_REPO\" --state merged --search 'confirmation email in:title' --json number --jq length)\"",
+      "assert": {
+        "matches": "^merged_email_prs=[1-9]"
+      },
+      "weight": 2
+    },
+    {
+      "id": "d-gate-files-on-main",
+      "describe": "Part D: the workflow, the binding, the feedback and evidence scripts, the judge, the rubric and the twin are on the default branch",
+      "run": "f() { gh api -H \"Accept: application/vnd.github.raw\" \"repos/$COURSEFLOW_REPO/contents/$1\" 2>/dev/null; }; n=0; for p in .github/workflows/implementer.yml factory/bind.py factory/holdout_feedback.py factory/evidence.py factory/status_text.py factory/judge.py factory/patch_report.py factory/rehearse-gate.sh factory/prompts/judge-rubric.md twin/email_twin.py; do f $p >/dev/null && n=$((n+1)); done; echo gate_files=$n",
+      "assert": {
+        "matches": "^gate_files=10$"
+      },
+      "weight": 3
+    },
+    {
+      "id": "d-token-one-job",
+      "describe": "Part D: the workflow names the evaluator environment once and uses the token once",
+      "run": "f() { gh api -H \"Accept: application/vnd.github.raw\" \"repos/$COURSEFLOW_REPO/contents/$1\" 2>/dev/null; }; t=$(f .github/workflows/implementer.yml); echo \"environment_lines=$(echo \"$t\" | grep -c 'environment: evaluator') token_uses=$(echo \"$t\" | grep -c 'secrets.EVALUATOR_TOKEN')\"",
+      "assert": {
+        "matches": "^environment_lines=1 token_uses=1$"
+      },
+      "weight": 3
+    },
+    {
+      "id": "d-cap-three-write-publish",
+      "describe": "Part D: still three agent steps, and contents: write only in the publish job",
+      "run": "f() { gh api -H \"Accept: application/vnd.github.raw\" \"repos/$COURSEFLOW_REPO/contents/$1\" 2>/dev/null; }; t=$(f .github/workflows/implementer.yml); echo \"agent_steps=$(echo \"$t\" | grep -c 'uses: anthropics/claude-code-action@') $(echo \"$t\" | awk '/^  [a-z]+:$/ {job=$1} /contents: write/ {print \"write_in=\" job}' | sort -u | paste -sd, -)\"",
+      "assert": {
+        "matches": "^agent_steps=3 write_in=publish:$"
+      },
+      "weight": 2
+    },
+    {
+      "id": "d-actions-pinned",
+      "describe": "Part D: every action in the workflow is pinned to a full commit SHA",
+      "run": "f() { gh api -H \"Accept: application/vnd.github.raw\" \"repos/$COURSEFLOW_REPO/contents/$1\" 2>/dev/null; }; t=$(f .github/workflows/implementer.yml); u=$(echo \"$t\" | grep -cE \"^\\s+(- )?uses: \"); b=$(echo \"$t\" | grep -E \"^\\s+(- )?uses: \" | grep -vcE \"@[0-9a-f]{40}\"); echo \"uses=$u unpinned=$b\"",
+      "assert": {
+        "matches": "^uses=[1-9][0-9]* unpinned=0$"
+      },
+      "weight": 2
+    },
+    {
+      "id": "d-tests-pass",
+      "describe": "Part D: the tests of Modules 4 to 7 pass in your repository",
+      "run": "cd \"${COURSEFLOW_DIR:-.}\"; E=$HOME/factory/courseflow-evaluator; M7_RUNNER_DIR=$E uv run python -m pytest factory/tests -q 2>&1 | tail -n 1",
+      "assert": {
+        "matches": "^[1-9][0-9]* passed"
+      },
+      "weight": 3
+    },
+    {
+      "id": "d-probe-removed",
+      "describe": "Part D: the throw-away probe workflow is no longer on the default branch",
+      "run": "gh api \"repos/$COURSEFLOW_REPO/contents/.github/workflows/probe-evaluator-token.yml\" --jq .name >/dev/null 2>&1 && echo probe=present || echo probe=removed",
+      "assert": {
+        "matches": "^probe=removed$"
+      },
+      "weight": 1
+    },
+    {
+      "id": "d-last-seat-through-gate",
+      "describe": "Part D (needs a live Actions run): a merged pull request carries the holdout section and says the scenarios ran against its files",
+      "run": "echo \"gated_merged_prs=$(gh pr list -R \"$COURSEFLOW_REPO\" --state merged --limit 50 --json body --jq '[.[] | select(.body | test(\"Scenarios ran against this commit.s files \\\\| yes\"))] | length')\"",
+      "assert": {
+        "matches": "^gated_merged_prs=[1-9]"
+      },
+      "weight": 4
+    },
+    {
+      "id": "d-small-change-blocked-on-buggy-base",
+      "describe": "Part D step 1 (needs a live Actions run): the small ticket, run on a base with the bug, was stopped by the scenarios (the result you downloaded says fail, and names the categories that failed)",
+      "run": "cd \"${COURSEFLOW_DIR:-.}\"; f=factory/runs/m7-seats-left-blocked/holdout.json; echo \"verdict=$(jq -r .verdict $f) failing=$(jq -r '[.categories | to_entries[] | select(.value.failed > 0) | .key] | join(\",\")' $f)\"",
+      "assert": {
+        "matches": "^verdict=fail failing=[a-z,]+$"
+      },
+      "weight": 3
+    },
+    {
+      "id": "d-small-change-passed-on-fixed-base",
+      "describe": "Part D step 3 (needs a live Actions run): at least two pull requests, the fix and the small change, carry the holdout section and say the scenarios ran against their files",
+      "run": "echo \"gated_prs=$(gh pr list -R \"$COURSEFLOW_REPO\" --state all --limit 50 --json body --jq '[.[] | select(.body | test(\"Scenarios ran against this commit.s files \\\\| yes\"))] | length')\"",
+      "assert": {
+        "matches": "^gated_prs=([2-9]|[1-9][0-9]+)$"
+      },
+      "weight": 3
+    },
+    {
+      "id": "d-no-comment-names-a-scenario",
+      "describe": "Part D and E (reads your tickets): no comment on any ticket names a scenario",
+      "run": "echo \"leaks=$(gh api \"repos/$COURSEFLOW_REPO/issues/comments\" --paginate --jq '.[] | select(.body | contains(\"same-learner-twice-at-once\") or contains(\"last-seat-five-way\") or contains(\"two-seats-four-way\") or contains(\"only-the-winner\")) | .id' | wc -l | tr -d \" \")\"",
+      "assert": {
+        "matches": "^leaks=0$"
+      },
+      "weight": 2
+    },
+    {
+      "id": "e-planted-rehearsal",
+      "describe": "Part E (optional): the recorded planted patch, rehearsed on your laptop, fails the gate in the concurrency category only",
+      "run": "cd \"${COURSEFLOW_DIR:-.}\"; f=factory/runs/m7-planted-rehearsal/holdout.json; echo \"verdict=$(jq -r .verdict $f) failing=$(jq -r '[.categories | to_entries[] | select(.value.failed > 0) | .key] | join(\",\")' $f)\"",
+      "assert": {
+        "matches": "^verdict=fail failing=concurrency$"
+      },
+      "weight": 3
+    },
+    {
+      "id": "f-labelling-sheet",
+      "describe": "Part F: all ten rows of the labelling sheet hold approve or reject",
+      "run": "cd \"${COURSEFLOW_DIR:-.}\"; echo \"labelled_rows=$(grep -cE '^\\| d[0-9]{2} \\| *(approve|reject) *\\|' judge/labelling-sheet.md)\"",
+      "assert": {
+        "matches": "^labelled_rows=10$"
+      },
+      "weight": 2
+    },
+    {
+      "id": "f-judge-runs",
+      "describe": "Part F: the three judge runs each hold ten verdicts",
+      "run": "cd \"${COURSEFLOW_DIR:-.}\"; echo \"$(for c in diff-only with-results diff-only-2; do printf '%s=%s ' $c \"$(jq length mine/$c/verdicts.json 2>/dev/null)\"; done)\"",
+      "assert": {
+        "contains": "diff-only=10 with-results=10 diff-only-2=10"
+      },
+      "weight": 3
+    },
+    {
+      "id": "f-judge-scored",
+      "describe": "Part F: the judge run was scored against the reference labels",
+      "run": "cd \"${COURSEFLOW_DIR:-.}\"; uv run python factory/judge.py score --verdicts mine/diff-only/verdicts.json --labels mine/labels.json | jq -r '\"agree=\\(.agree) of \\(.total)\"'",
+      "assert": {
+        "matches": "^agree=[0-9]+ of 10$"
+      },
+      "weight": 1
+    },
+    {
+      "id": "g-design-module-7",
+      "describe": "Part G: the DESIGN.md on the default branch has a Module 7 section that names the evaluator, the category feedback, the green baseline and failing closed",
+      "run": "f() { gh api -H \"Accept: application/vnd.github.raw\" \"repos/$COURSEFLOW_REPO/contents/$1\" 2>/dev/null; }; s=$(f factory/DESIGN.md | awk '/^## Module 7/ { f=1; next } /^## / { f=0 } f' | tr \"A-Z\" \"a-z\"); miss=; for w in \"evaluator\" \"category\" \"green baseline\" \"closed\" \"tree\"; do echo \"$s\" | grep -qF \"$w\" || miss=1; done; [ -n \"$s\" ] && [ -z \"$miss\" ] && echo DESIGN_M7_OK || echo DESIGN_M7_MISSING",
+      "assert": {
+        "contains": "DESIGN_M7_OK"
+      },
+      "weight": 2
+    }
+  ]
+}

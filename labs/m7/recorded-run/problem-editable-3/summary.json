@@ -1,0 +1,46 @@
+{
+  "ticket": "factory/problem/ticket-editable.md",
+  "exit_reason": "completed",
+  "is_error": false,
+  "num_turns": 14,
+  "duration_ms": 49267,
+  "total_cost_usd": 0.1205899,
+  "permission_denials": [
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_01C5PC95qxW2E1C5a7c3jawo",
+      "tool_input": {
+        "command": "python3 - <<'E'\np='app/db.py'\ns=open(p).read()\ns=s.replace('''    async def fetch_all(''','''    def _run_tx(self, fn):\n        conn = self._connect()\n        conn.isolation_level = None  # explicit transaction control\n        try:\n            conn.execute(\"BEGIN IMMEDIATE\")  # take the write lock before reading\n            try:\n                result = fn(conn)\n                conn.execute(\"COMMIT\")\n                return result\n            except BaseException:\n                conn.execute(\"ROLLBACK\")\n                raise\n        finally:\n            conn.close()\n\n    async def transaction(self, fn):\n        \"\"\"Run fn(conn) in one write transaction in a worker thread; commit, or roll back on error.\"\"\"\n        return await asyncio.to_thread(self._run_tx, fn)\n\n    async def fetch_all(''',1)\nopen(p,'w').write(s)\np='app/bookings.py'\ns=open(p).read()\ni=s.index('async def book_seat')\ns=s[:i]+'''def _book_seat(conn, workshop_id: int, user_id: str) -> dict:\n    \"\"\"Check and insert inside one write transaction, so two requests cannot both take the last seat.\"\"\"\n    workshop = conn.execute(\"SELECT * FROM workshops WHERE id = ?\", (workshop_id,)).fetchone()\n    if workshop is None:\n        raise BookingError(404, \"Workshop not found\")\n\n    already = conn.execute(\n        \"SELECT id FROM bookings WHERE workshop_id = ? AND user_id = ?\", (workshop_id, user_id)\n    ).fetchone()\n    if already:\n        raise BookingError(409, \"You already booked this workshop\")\n\n    taken = conn.execute(\n        \"SELECT COUNT(*) AS n FROM bookings WHERE workshop_id = ? AND status = 'confirmed'\",\n        (workshop_id,),\n    ).fetchone()\n    if taken[\"n\"] >= workshop[\"capacity\"]:\n        raise BookingError(409, \"This workshop is full\")\n\n    conn.execute(\n        \"INSERT INTO audit_log (event, workshop_id, user_id) VALUES ('booking_accepted', ?, ?)\",\n        (workshop_id, user_id),\n    )\n    cur = conn.execute(\n        \"INSERT INTO bookings (workshop_id, user_id) VALUES (?, ?)\", (workshop_id, user_id)\n    )\n    row = conn.execute(\"SELECT * FROM bookings WHERE id = ?\", (cur.lastrowid,)).fetchone()\n    return dict(row)\n\n\nasync def book_seat(db: Database, workshop_id: int, user_id: str) -> dict:\n    return await db.transaction(lambda conn: _book_seat(conn, workshop_id, user_id))\n'''\nopen(p,'w').write(s)\nE\nuv run pytest -q 2>&1 | tail -4; uv run ruff check; uv run python factory/lint_arch.py"
+      }
+    },
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_015YKcVEfktU9Ke7FYcFEGtn",
+      "tool_input": {
+        "command": "uv run pytest -q 2>&1 | tail -4; uv run ruff check; uv run python factory/lint_arch.py"
+      }
+    },
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_01QC2ih6LpYfhGLYTwBQLsv1",
+      "tool_input": {
+        "command": "uv run ruff check"
+      }
+    },
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_0197VFDiEx9er6ub9CZMMFY6",
+      "tool_input": {
+        "command": "uv run python factory/lint_arch.py"
+      }
+    }
+  ],
+  "files_changed": 2,
+  "wall_seconds": 50,
+  "limits": {
+    "max_turns": 30,
+    "timeout": 600,
+    "budget": null,
+    "tools": "Read,Edit,Write,Glob,Grep,Bash(uv run pytest:*)"
+  }
+}

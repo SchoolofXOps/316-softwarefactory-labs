@@ -1,0 +1,95 @@
+diff --git a/app/bookings.py b/app/bookings.py
+index edacc60..2eb4961 100644
+--- a/app/bookings.py
++++ b/app/bookings.py
+@@ -18,19 +18,30 @@ async def book_seat(db: Database, workshop_id: int, user_id: str) -> dict:
+     if already:
+         raise BookingError(409, "You already booked this workshop")
+ 
+-    taken = await db.fetch_one(
+-        "SELECT COUNT(*) AS n FROM bookings WHERE workshop_id = ? AND status = 'confirmed'",
+-        workshop_id,
+-    )
+-    if taken["n"] >= workshop["capacity"]:
++    if workshop_id not in db.taken:
++        # First booking for this workshop since start-up: load the existing count once, so
++        # bookings made before a restart still count. The dictionary itself starts empty.
++        row = await db.fetch_one(
++            "SELECT COUNT(*) AS n FROM bookings WHERE workshop_id = ? AND status = 'confirmed'",
++            workshop_id,
++        )
++        db.taken.setdefault(workshop_id, row["n"])
++
++    # No await between the check and the increment, so two requests cannot both pass.
++    if db.taken[workshop_id] >= workshop["capacity"]:
+         raise BookingError(409, "This workshop is full")
++    db.taken[workshop_id] += 1
+ 
++    try:
++        booking_id = await db.execute(
++            "INSERT INTO bookings (workshop_id, user_id) VALUES (?, ?)", workshop_id, user_id
++        )
++    except BaseException:
++        db.taken[workshop_id] -= 1
++        raise
+     await db.execute(
+         "INSERT INTO audit_log (event, workshop_id, user_id) VALUES ('booking_accepted', ?, ?)",
+         workshop_id,
+         user_id,
+     )
+-    booking_id = await db.execute(
+-        "INSERT INTO bookings (workshop_id, user_id) VALUES (?, ?)", workshop_id, user_id
+-    )
+     return await db.fetch_one("SELECT * FROM bookings WHERE id = ?", booking_id)
+diff --git a/app/db.py b/app/db.py
+index 9ae5a10..2a0c32f 100644
+--- a/app/db.py
++++ b/app/db.py
+@@ -48,6 +48,7 @@ SEED_WORKSHOPS = [
+ class Database:
+     def __init__(self, path: str):
+         self.path = path
++        self.taken: dict[int, int] = {}  # workshop id -> confirmed bookings
+         with self._connect() as conn:
+             conn.executescript(SCHEMA)
+             if conn.execute("SELECT COUNT(*) FROM workshops").fetchone()[0] == 0:
+diff --git a/tests/test_last_seat.py b/tests/test_last_seat.py
+new file mode 100644
+index 0000000..b9b4f45
+--- /dev/null
++++ b/tests/test_last_seat.py
+@@ -0,0 +1,34 @@
++import asyncio
++
++import httpx
++
++from app.db import Database
++from app.main import create_app
++
++
++def client_for(app):
++    return httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test")
++
++
++async def test_a_restarted_app_still_counts_seats_booked_before(tmp_path):
++    path = str(tmp_path / "restart.db")
++    async with client_for(create_app(path)) as first:
++        r = await first.post("/api/workshops/3/bookings", headers={"X-User": "alice"})
++        assert r.status_code == 201
++    async with client_for(create_app(path)) as second:
++        r = await second.post("/api/workshops/3/bookings", headers={"X-User": "bob"})
++    assert r.status_code == 409
++    assert r.json()["detail"] == "This workshop is full"
++
++
++async def test_racing_for_the_last_seat_writes_one_audit_row(tmp_path):
++    path = str(tmp_path / "audit.db")
++    async with client_for(create_app(path)) as client:
++        await asyncio.gather(
++            client.post("/api/workshops/3/bookings", headers={"X-User": "alice"}),
++            client.post("/api/workshops/3/bookings", headers={"X-User": "bob"}),
++        )
++    rows = await Database(path).fetch_all(
++        "SELECT * FROM audit_log WHERE event = 'booking_accepted'"
++    )
++    assert len(rows) == 1

@@ -1,0 +1,118 @@
+{
+  "duration_api_ms": 21916,
+  "stop_reason": "end_turn",
+  "session_id": "<id>",
+  "total_cost_usd": 0.09426080000000002,
+  "usage": {
+    "input_tokens": 14,
+    "cache_creation_input_tokens": 12714,
+    "cache_read_input_tokens": 162468,
+    "output_tokens": 2713,
+    "output_tokens_details": {
+      "thinking_tokens": 434
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 12714,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "<model>": {
+      "inputTokens": 14,
+      "outputTokens": 2713,
+      "cacheReadInputTokens": 162468,
+      "cacheCreationInputTokens": 12714,
+      "webSearchRequests": 0,
+      "costUSD": 0.09426080000000002,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 434,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 12714,
+      "canonicalModel": "<model>",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_013q1jhjxaeN6z5KnZWwCR7n",
+      "tool_input": {
+        "command": "python - <<'E'\np='app/db.py'\ns=open(p).read()\ns=s.replace(\"        self.path = path\\n\",\"        self.path = path\\n        # Serialises check-then-insert booking logic (one process, so a lock is enough).\\n        self.booking_lock = asyncio.Lock()\\n\",1)\nopen(p,'w').write(s)\np='app/bookings.py'\ns=open(p).read()\nhead,body=s.split(\"async def book_seat(db: Database, workshop_id: int, user_id: str) -> dict:\\n\")\nbody=\"\".join((\"    \"+l if l.strip() else l) for l in body.splitlines(True))\ns=head+\"async def book_seat(db: Database, workshop_id: int, user_id: str) -> dict:\\n    async with db.booking_lock:\\n\"+body\nopen(p,'w').write(s)\nE\nsed -i 's/^    async with db.booking_lock:\\n/&/' app/bookings.py\nuv run pytest -q 2>&1 | tail -5; uv run ruff check; uv run python factory/lint_arch.py; git diff --stat"
+      }
+    },
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_01YTwixSXC9DbZsp1Qah4Xw3",
+      "tool_input": {
+        "command": "uv run pytest -q 2>&1 | tail -5; uv run ruff check; uv run python factory/lint_arch.py"
+      }
+    },
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_0181S25wX7d8usaGUMt5KrcV",
+      "tool_input": {
+        "command": "uv run ruff check"
+      }
+    },
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_01E8t6YEM33vAoxvJ4DjYvka",
+      "tool_input": {
+        "command": "uv run python factory/lint_arch.py"
+      }
+    }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 13,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The last-seat race is fixed, and `uv run pytest -q` now passes. I couldn't run the lint, though.\n\n**What I changed**\n- `app/bookings.py`: `book_seat` now does its whole check-then-insert inside `async with db.booking_lock:`. Before, two requests could both pass the \"is it full?\" count before either inserted, so both got a seat.\n- `app/db.py`: `Database.__init__` now creates an `asyncio.Lock` called `booking_lock`. I put it on the `Database` instance so each app and test database has its own lock.\n\n**What I ran**\n- `uv run pytest -q` printed `25 passed in 5.75s`. That includes `tests/test_last_seat_race.py`.\n- `uv run ruff check` and `uv run python factory/lint_arch.py` were both blocked, because the sandbox wanted approval and I didn't get it. So I have no output for either. You'll need to run them yourself; `lint_arch.py` should print `ok`.\n\n**Limits of the fix**\n- The lock only works within one process. That matches the app today (`docs/architecture.md` says one process, one SQLite file). If the app ever runs with several workers, it would need a real database transaction or a unique constraint instead.\n- `docs/architecture.md` still says \"there is no transaction around the check and the insert\" and calls this a known bug. I left the doc alone because the ticket didn't ask for it, but that paragraph is now out of date.\n\nI didn't touch `migrations/` or `tests/known_bugs/`.",
+  "ttft_ms": 1529,
+  "type": "result",
+  "duration_ms": 38336,
+  "uuid": "<id>",
+  "ttft_stream_ms": 1303,
+  "time_to_request_ms": 293,
+  "first_content_frame_ms": 1304,
+  "queued_turn_count": 0,
+  "result_index": 0
+}

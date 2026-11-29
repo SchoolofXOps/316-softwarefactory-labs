@@ -1,0 +1,35 @@
+$ uv run ruff check
+All checks passed!
+exit=0
+$ uv run python factory/lint_arch.py
+lint_arch: ok
+exit=0
+$ uv run pytest -q
+...............F............                                             [100%]
+=================================== FAILURES ===================================
+__________________ test_booking_sends_one_confirmation_email ___________________
+
+client = <httpx.AsyncClient object at 0x10ab74200>
+twin = <email_twin.EmailTwin object at 0x10ab74110>
+
+    async def test_booking_sends_one_confirmation_email(client, twin):
+        response = await book(client, 1, "alice")
+        assert response.status_code == 201
+        sent = twin.state()["sent"]
+        assert len(sent) == 1
+        assert sent[0]["to"] == "alice@courseflow.example"
+        assert "Booking confirmed: " in sent[0]["subject"]
+>       assert sent[0]["key"] == f"booking-{response.json()['id']}"
+E       AssertionError: assert 'booking-alice' == 'booking-1'
+E         
+E         - booking-1
+E         + booking-alice
+
+tests/test_notifications.py:41: AssertionError
+----------------------------- Captured stdout call -----------------------------
+{"ts": "2026-11-28T15:48:27.117608+00:00", "event": "booking_decision", "workshop_id": 1, "user": "alice", "outcome": "confirmed", "booking_id": 1}
+{"ts": "2026-11-28T15:48:27.138604+00:00", "event": "request", "method": "POST", "path": "/api/workshops/1/bookings", "status": 201, "duration_ms": 23.0}
+=========================== short test summary info ============================
+FAILED tests/test_notifications.py::test_booking_sends_one_confirmation_email
+1 failed, 27 passed in 4.62s
+exit=1

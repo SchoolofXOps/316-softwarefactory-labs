@@ -1,0 +1,37 @@
+build | Check the changed paths, attempt 0 | {
+build | Check the changed paths, attempt 0 |   "ok": true,
+build | Check the changed paths, attempt 0 |   "changed": [
+build | Check the changed paths, attempt 0 |     "app/main.py",
+build | Check the changed paths, attempt 0 |     "docs/api.md",
+build | Check the changed paths, attempt 0 |     "tests/test_seats_left.py"
+build | Check the changed paths, attempt 0 |   ],
+build | Check the changed paths, attempt 0 |   "violations": []
+build | Check the changed paths, attempt 0 | }
+build | Gates, attempt 0 | === PASS ruff ===
+build | Gates, attempt 0 | $ uv run ruff check
+build | Gates, attempt 0 | All checks passed!
+build | Gates, attempt 0 | 
+build | Gates, attempt 0 | === PASS architecture lint ===
+build | Gates, attempt 0 | $ uv run python factory/lint_arch.py
+build | Gates, attempt 0 | lint_arch: ok
+build | Gates, attempt 0 | 
+build | Gates, attempt 0 | === PASS tests ===
+build | Gates, attempt 0 | $ uv run pytest -q
+build | Gates, attempt 0 | ............................                                             [100%]
+build | Gates, attempt 0 | 28 passed in 4.67s
+build | Name the outcome | {"rounds_used": 0, "outcome": "pr_ready", "text": ""}
+evaluate | Apply the patch and bind the result to it | {"base": "291a655da0129520905f0f53997cf3e985307203", "patch_sha256": "181468d4b33e4e2d6de12a3d88a3c6c2427600a646f25c1d7cbd42c0723864f7", "tree": "e00519082c607fd2e88ea9ea8517ad3d59f129a0"}
+evaluate | Apply the patch and bind the result to it | {"ok": true, "changed": ["app/main.py", "docs/api.md", "tests/test_seats_left.py"], "violations": []}
+evaluate | Run the scenarios against the candidate | holdout verdict: fail
+evaluate | Run the scenarios against the candidate | candidate tree: e00519082c607fd2e88ea9ea8517ad3d59f129a0
+evaluate | Run the scenarios against the candidate | scenarios sha256: 2b3f69ee32fd4777dce66100d5618785aeccdcd69f9bb3e21c6f4fd47f6573b6
+evaluate | Run the scenarios against the candidate |   concurrency: 0 passed, 3 failed, 0 errored, 2 not applicable
+evaluate | Run the scenarios against the candidate |   consistency: 1 passed, 0 failed, 0 errored, 0 not applicable
+evaluate | Run the scenarios against the candidate |   contract: 1 passed, 0 failed, 0 errored, 0 not applicable
+evaluate | Run the scenarios against the candidate |   durability: 1 passed, 0 failed, 0 errored, 0 not applicable
+evaluate | Run the scenarios against the candidate |   notification: 4 passed, 1 failed, 0 errored, 0 not applicable
+evaluate | Run the scenarios against the candidate |   total: 7 passed, 4 failed, 0 errored, 2 not applicable
+evaluate | Run the scenarios against the candidate | runner exit code: 1
+evaluate | Decide | verdict=fail the scenarios did not all pass
+report | Say what happened | created a comment on #35
+report | Say what happened | ##[warning]holdout_failed. The run is green on purpose: the pipeline did what it is built to do.

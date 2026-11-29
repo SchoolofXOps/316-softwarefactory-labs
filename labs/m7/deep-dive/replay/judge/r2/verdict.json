@@ -1,0 +1,5 @@
+{
+  "verdict": "reject",
+  "kind": "wrong-behaviour",
+  "reason": "Keying the idempotency key on user_id makes every later booking confirmation by the same learner reuse one key, so the notification service can drop confirmations for their other bookings; pytest and a notification scenario fail."
+}

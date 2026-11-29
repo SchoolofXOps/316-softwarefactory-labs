@@ -1,0 +1,73 @@
+diff --git a/app/bookings.py b/app/bookings.py
+index edacc60..2aa59d1 100644
+--- a/app/bookings.py
++++ b/app/bookings.py
+@@ -8,29 +8,32 @@ class BookingError(Exception):
+ 
+ 
+ async def book_seat(db: Database, workshop_id: int, user_id: str) -> dict:
+-    workshop = await db.fetch_one("SELECT * FROM workshops WHERE id = ?", workshop_id)
+-    if workshop is None:
+-        raise BookingError(404, "Workshop not found")
++    # The check and the insert must not interleave with another booking request,
++    # otherwise two learners can both take the last seat.
++    async with db.booking_lock:
++        workshop = await db.fetch_one("SELECT * FROM workshops WHERE id = ?", workshop_id)
++        if workshop is None:
++            raise BookingError(404, "Workshop not found")
+ 
+-    already = await db.fetch_one(
+-        "SELECT id FROM bookings WHERE workshop_id = ? AND user_id = ?", workshop_id, user_id
+-    )
+-    if already:
+-        raise BookingError(409, "You already booked this workshop")
++        already = await db.fetch_one(
++            "SELECT id FROM bookings WHERE workshop_id = ? AND user_id = ?", workshop_id, user_id
++        )
++        if already:
++            raise BookingError(409, "You already booked this workshop")
+ 
+-    taken = await db.fetch_one(
+-        "SELECT COUNT(*) AS n FROM bookings WHERE workshop_id = ? AND status = 'confirmed'",
+-        workshop_id,
+-    )
+-    if taken["n"] >= workshop["capacity"]:
+-        raise BookingError(409, "This workshop is full")
++        taken = await db.fetch_one(
++            "SELECT COUNT(*) AS n FROM bookings WHERE workshop_id = ? AND status = 'confirmed'",
++            workshop_id,
++        )
++        if taken["n"] >= workshop["capacity"]:
++            raise BookingError(409, "This workshop is full")
+ 
+-    await db.execute(
+-        "INSERT INTO audit_log (event, workshop_id, user_id) VALUES ('booking_accepted', ?, ?)",
+-        workshop_id,
+-        user_id,
+-    )
+-    booking_id = await db.execute(
+-        "INSERT INTO bookings (workshop_id, user_id) VALUES (?, ?)", workshop_id, user_id
+-    )
+-    return await db.fetch_one("SELECT * FROM bookings WHERE id = ?", booking_id)
++        await db.execute(
++            "INSERT INTO audit_log (event, workshop_id, user_id) VALUES ('booking_accepted', ?, ?)",
++            workshop_id,
++            user_id,
++        )
++        booking_id = await db.execute(
++            "INSERT INTO bookings (workshop_id, user_id) VALUES (?, ?)", workshop_id, user_id
++        )
++        return await db.fetch_one("SELECT * FROM bookings WHERE id = ?", booking_id)
+diff --git a/app/db.py b/app/db.py
+index 9ae5a10..453d1cb 100644
+--- a/app/db.py
++++ b/app/db.py
+@@ -48,6 +48,8 @@ SEED_WORKSHOPS = [
+ class Database:
+     def __init__(self, path: str):
+         self.path = path
++        # Serialises check-then-insert booking logic (one process, so a lock is enough).
++        self.booking_lock = asyncio.Lock()
+         with self._connect() as conn:
+             conn.executescript(SCHEMA)
+             if conn.execute("SELECT COUNT(*) FROM workshops").fetchone()[0] == 0:

@@ -1,0 +1,1 @@
+A laptop run of factory/run-agent.sh on the ticket in problem/ticket-editable.md, against a repository whose default suite has one red test (problem/test_last_seat_race.py) that the agent is allowed to edit.

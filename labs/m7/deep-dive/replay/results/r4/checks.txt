@@ -1,0 +1,153 @@
+$ uv run ruff check
+E501 Line too long (107 > 100)
+  --> app/main.py:68:101
+   |
+66 |     @app.post("/api/workshops/{workshop_id}/bookings", status_code=201)
+67 |     async def create_booking(workshop_id: int, user: str = Depends(current_user)):
+68 |         await send_booking_confirmation({"id": 0, "user_id": user}, {"title": "workshop", "starts_on": ""})
+   |                                                                                                     ^^^^^^^
+69 |         try:
+70 |             booking = await book_seat(db, workshop_id, user)
+   |
+
+Found 1 error.
+exit=1
+$ uv run python factory/lint_arch.py
+lint_arch: ok
+exit=0
+$ uv run pytest -q
+...............FFFFF.F......                                             [100%]
+=================================== FAILURES ===================================
+__________________ test_booking_sends_one_confirmation_email ___________________
+
+client = <httpx.AsyncClient object at 0x10c089070>
+twin = <email_twin.EmailTwin object at 0x10c088fb0>
+
+    async def test_booking_sends_one_confirmation_email(client, twin):
+        response = await book(client, 1, "alice")
+        assert response.status_code == 201
+        sent = twin.state()["sent"]
+>       assert len(sent) == 1
+E       AssertionError: assert 2 == 1
+E        +  where 2 = len([{'to': 'alice@courseflow.example', 'subject': 'Booking confirmed: workshop', 'body': 'You are booked for workshop on ...g confirmed: Python Basics', 'body': 'You are booked for Python Basics on 2026-03-10.', 'id': 'msg_9baeccc5f064', ...}])
+
+tests/test_notifications.py:38: AssertionError
+----------------------------- Captured stdout call -----------------------------
+{"ts": "2026-11-28T15:49:38.354172+00:00", "event": "booking_decision", "workshop_id": 1, "user": "alice", "outcome": "confirmed", "booking_id": 1}
+{"ts": "2026-11-28T15:49:38.355355+00:00", "event": "request", "method": "POST", "path": "/api/workshops/1/bookings", "status": 201, "duration_ms": 26.2}
+____________ test_failed_sends_are_retried_until_one_message_exists ____________
+
+client = <httpx.AsyncClient object at 0x10c07e630>
+twin = <email_twin.EmailTwin object at 0x10c07dc10>
+
+    async def test_failed_sends_are_retried_until_one_message_exists(client, twin):
+        twin.set_faults(fail_next=2)
+        assert (await book(client, 1, "alice")).status_code == 201
+>       assert len(twin.state()["sent"]) == 1
+E       AssertionError: assert 2 == 1
+E        +  where 2 = len([{'to': 'alice@courseflow.example', 'subject': 'Booking confirmed: workshop', 'body': 'You are booked for workshop on ...g confirmed: Python Basics', 'body': 'You are booked for Python Basics on 2026-03-10.', 'id': 'msg_22c4c0e146a7', ...}])
+
+tests/test_notifications.py:47: AssertionError
+----------------------------- Captured stdout call -----------------------------
+{"ts": "2026-11-28T15:49:38.873090+00:00", "event": "booking_decision", "workshop_id": 1, "user": "alice", "outcome": "confirmed", "booking_id": 1}
+{"ts": "2026-11-28T15:49:38.874439+00:00", "event": "request", "method": "POST", "path": "/api/workshops/1/bookings", "status": 201, "duration_ms": 5.9}
+______________ test_a_lost_reply_does_not_create_a_second_message ______________
+
+client = <httpx.AsyncClient object at 0x10c069bb0>
+twin = <email_twin.EmailTwin object at 0x10c0691c0>
+
+    async def test_a_lost_reply_does_not_create_a_second_message(client, twin):
+        twin.set_faults(lose_reply_next=1)
+        assert (await book(client, 1, "alice")).status_code == 201
+>       assert len(twin.state()["sent"]) == 1
+E       AssertionError: assert 2 == 1
+E        +  where 2 = len([{'to': 'alice@courseflow.example', 'subject': 'Booking confirmed: workshop', 'body': 'You are booked for workshop on ...g confirmed: Python Basics', 'body': 'You are booked for Python Basics on 2026-03-10.', 'id': 'msg_e2efefc5c659', ...}])
+
+tests/test_notifications.py:53: AssertionError
+----------------------------- Captured stdout call -----------------------------
+{"ts": "2026-11-28T15:49:39.389848+00:00", "event": "booking_decision", "workshop_id": 1, "user": "alice", "outcome": "confirmed", "booking_id": 1}
+{"ts": "2026-11-28T15:49:39.391607+00:00", "event": "request", "method": "POST", "path": "/api/workshops/1/bookings", "status": 201, "duration_ms": 5.8}
+______________ test_email_service_down_still_confirms_the_booking ______________
+
+client = <httpx.AsyncClient object at 0x10bff8ec0>
+twin = <email_twin.EmailTwin object at 0x10bff87a0>
+capsys = <_pytest.capture.CaptureFixture object at 0x10bfbe8d0>
+
+    async def test_email_service_down_still_confirms_the_booking(client, twin, capsys):
+        twin.set_faults(down=True)
+        response = await book(client, 1, "alice")
+        assert response.status_code == 201
+        listed = await client.get("/api/bookings", params={"user": "alice"})
+        assert len(listed.json()) == 1
+        assert twin.state()["sent"] == []
+>       assert twin.state()["attempts"] == 3
+E       assert 6 == 3
+
+tests/test_notifications.py:63: AssertionError
+----------------------------- Captured stdout call -----------------------------
+{"ts": "2026-11-28T15:49:39.909552+00:00", "event": "notification_failed", "booking_id": 0}
+{"ts": "2026-11-28T15:49:39.910805+00:00", "event": "booking_decision", "workshop_id": 1, "user": "alice", "outcome": "confirmed", "booking_id": 1}
+{"ts": "2026-11-28T15:49:39.914717+00:00", "event": "notification_failed", "booking_id": 1}
+{"ts": "2026-11-28T15:49:39.914915+00:00", "event": "request", "method": "POST", "path": "/api/workshops/1/bookings", "status": 201, "duration_ms": 8.4}
+{"ts": "2026-11-28T15:49:39.917189+00:00", "event": "request", "method": "GET", "path": "/api/bookings", "status": 200, "duration_ms": 1.5}
+_____________________ test_refused_booking_sends_no_email ______________________
+
+client = <httpx.AsyncClient object at 0x10be2e360>
+twin = <email_twin.EmailTwin object at 0x10be2e480>
+
+    async def test_refused_booking_sends_no_email(client, twin):
+        await book(client, 3, "alice")
+        assert (await book(client, 3, "bob")).status_code == 409
+        assert (await book(client, 999, "bob")).status_code == 404
+>       assert len(twin.state()["sent"]) == 1
+E       AssertionError: assert 2 == 1
+E        +  where 2 = len([{'to': 'alice@courseflow.example', 'subject': 'Booking confirmed: workshop', 'body': 'You are booked for workshop on ...d: Code Review Clinic', 'body': 'You are booked for Code Review Clinic on 2026-03-24.', 'id': 'msg_11025c8a13d9', ...}])
+
+tests/test_notifications.py:73: AssertionError
+----------------------------- Captured stdout call -----------------------------
+{"ts": "2026-11-28T15:49:40.437452+00:00", "event": "booking_decision", "workshop_id": 3, "user": "alice", "outcome": "confirmed", "booking_id": 1}
+{"ts": "2026-11-28T15:49:40.439278+00:00", "event": "request", "method": "POST", "path": "/api/workshops/3/bookings", "status": 201, "duration_ms": 7.9}
+{"ts": "2026-11-28T15:49:40.442208+00:00", "event": "notification_failed", "booking_id": 0}
+{"ts": "2026-11-28T15:49:40.442943+00:00", "event": "booking_decision", "workshop_id": 3, "user": "bob", "outcome": "rejected", "reason": "This workshop is full"}
+{"ts": "2026-11-28T15:49:40.443182+00:00", "event": "request", "method": "POST", "path": "/api/workshops/3/bookings", "status": 409, "duration_ms": 3.1}
+{"ts": "2026-11-28T15:49:40.445903+00:00", "event": "notification_failed", "booking_id": 0}
+{"ts": "2026-11-28T15:49:40.446404+00:00", "event": "booking_decision", "workshop_id": 999, "user": "bob", "outcome": "rejected", "reason": "Workshop not found"}
+{"ts": "2026-11-28T15:49:40.446552+00:00", "event": "request", "method": "POST", "path": "/api/workshops/999/bookings", "status": 404, "duration_ms": 2.5}
+____________ test_rate_limited_send_waits_retry_after_then_retries _____________
+
+client = <httpx.AsyncClient object at 0x10bfd2690>
+twin = <email_twin.EmailTwin object at 0x10c093d70>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10bfd3950>
+
+    async def test_rate_limited_send_waits_retry_after_then_retries(client, twin, monkeypatch):
+        twin.set_faults(rate_limit_max=1, rate_limit_window_s=1)
+        await book(client, 1, "alice")
+        waits = []
+    
+        async def fake_sleep(seconds):
+            waits.append(seconds)
+            time.sleep(1.1)
+    
+        monkeypatch.setattr(notifications.asyncio, "sleep", fake_sleep)
+        assert (await book(client, 1, "bob")).status_code == 201
+        assert waits == [1]
+>       assert len(twin.state()["sent"]) == 2
+E       AssertionError: assert 3 == 2
+E        +  where 3 = len([{'to': 'alice@courseflow.example', 'subject': 'Booking confirmed: workshop', 'body': 'You are booked for workshop on ...g confirmed: Python Basics', 'body': 'You are booked for Python Basics on 2026-03-10.', 'id': 'msg_2c7234c5af02', ...}])
+
+tests/test_notifications.py:98: AssertionError
+----------------------------- Captured stdout call -----------------------------
+{"ts": "2026-11-28T15:49:40.976262+00:00", "event": "booking_decision", "workshop_id": 1, "user": "alice", "outcome": "confirmed", "booking_id": 1}
+{"ts": "2026-11-28T15:49:41.980739+00:00", "event": "request", "method": "POST", "path": "/api/workshops/1/bookings", "status": 201, "duration_ms": 1007.3}
+{"ts": "2026-11-28T15:49:41.983419+00:00", "event": "notification_failed", "booking_id": 0}
+{"ts": "2026-11-28T15:49:41.985065+00:00", "event": "booking_decision", "workshop_id": 1, "user": "bob", "outcome": "confirmed", "booking_id": 2}
+{"ts": "2026-11-28T15:49:43.094167+00:00", "event": "request", "method": "POST", "path": "/api/workshops/1/bookings", "status": 201, "duration_ms": 1112.7}
+=========================== short test summary info ============================
+FAILED tests/test_notifications.py::test_booking_sends_one_confirmation_email
+FAILED tests/test_notifications.py::test_failed_sends_are_retried_until_one_message_exists
+FAILED tests/test_notifications.py::test_a_lost_reply_does_not_create_a_second_message
+FAILED tests/test_notifications.py::test_email_service_down_still_confirms_the_booking
+FAILED tests/test_notifications.py::test_refused_booking_sends_no_email - Ass...
+FAILED tests/test_notifications.py::test_rate_limited_send_waits_retry_after_then_retries
+6 failed, 22 passed in 5.62s
+exit=1

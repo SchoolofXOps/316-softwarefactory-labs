@@ -1,0 +1,9 @@
+{
+  "ok": true,
+  "changed": [
+    "app/bookings.py",
+    "app/db.py",
+    "tests/test_last_seat.py"
+  ],
+  "violations": []
+}

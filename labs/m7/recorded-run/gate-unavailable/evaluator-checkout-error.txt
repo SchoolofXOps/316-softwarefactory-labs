@@ -1,0 +1,2 @@
+step "Fetch the evaluator repository", evaluate job, as printed by the Actions log:
+##[error]Input required and not supplied: token

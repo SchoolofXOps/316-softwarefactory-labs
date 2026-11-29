@@ -1,0 +1,13 @@
+diff --git a/app/bookings.py b/app/bookings.py
+index 7067c2b..32cb85a 100644
+--- a/app/bookings.py
++++ b/app/bookings.py
+@@ -24,7 +24,7 @@ def _book_seat(tx: Transaction, workshop_id: int, user_id: str) -> dict:
+         raise BookingError(409, "You already booked this workshop")
+ 
+     taken = tx.fetch_one(
+-        "SELECT COUNT(*) AS n FROM bookings WHERE workshop_id = ? AND status = 'confirmed'",
++        "SELECT COUNT(*) AS n FROM bookings WHERE workshop_id = ?",
+         workshop_id,
+     )
+     if taken["n"] >= workshop["capacity"]:

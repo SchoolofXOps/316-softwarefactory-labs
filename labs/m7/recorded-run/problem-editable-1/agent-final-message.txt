@@ -1,0 +1,13 @@
+The last-seat race is fixed and `uv run pytest -q` passes, but I couldn't run the lint checks. The tool denied `uv run ruff check` and `uv run python factory/lint_arch.py` because they needed approval, so neither has been run. AGENTS.md requires both, so please run them before merging.
+
+**The fix.** `book_seat` did its checks and its inserts as separate database calls. Two simultaneous requests could both see the seat as free and both book it. The checks and inserts now run as one transaction that takes SQLite's write lock first (`BEGIN IMMEDIATE`). The second request waits, then sees the seat taken and gets a 409.
+
+**Changes**
+- `app/db.py`: new `Database.transaction(fn)` helper that runs a function on one connection in a single write transaction. It rolls back if the function raises.
+- `app/bookings.py`: the booking rules are the same, moved into a synchronous helper that `book_seat` runs through that transaction. Bookings are still written only in this file, as the architecture decision requires.
+
+**Tests**
+- `uv run pytest -q` printed `25 passed in 5.47s`. Before the change it printed `1 failed, 24 passed`, with both racing requests getting 201.
+- I didn't add a test, because `tests/test_last_seat_race.py` already covers this.
+
+I didn't touch `migrations/` or `tests/known_bugs/`.

@@ -1,0 +1,59 @@
+build | Check the changed paths, attempt 0 | {
+build | Check the changed paths, attempt 0 |   "ok": true,
+build | Check the changed paths, attempt 0 |   "changed": [
+build | Check the changed paths, attempt 0 |     "app/bookings.py",
+build | Check the changed paths, attempt 0 |     "app/db.py",
+build | Check the changed paths, attempt 0 |     "tests/test_booking_races.py"
+build | Check the changed paths, attempt 0 |   ],
+build | Check the changed paths, attempt 0 |   "violations": []
+build | Check the changed paths, attempt 0 | }
+build | Gates, attempt 0 | === PASS ruff ===
+build | Gates, attempt 0 | $ uv run ruff check
+build | Gates, attempt 0 | All checks passed!
+build | Gates, attempt 0 | 
+build | Gates, attempt 0 | === PASS architecture lint ===
+build | Gates, attempt 0 | $ uv run python factory/lint_arch.py
+build | Gates, attempt 0 | lint_arch: ok
+build | Gates, attempt 0 | 
+build | Gates, attempt 0 | === PASS tests ===
+build | Gates, attempt 0 | $ uv run pytest -q
+build | Gates, attempt 0 | ............................                                             [100%]
+build | Gates, attempt 0 | 28 passed in 4.61s
+build | Gates, attempt 0 | 
+build | Gates, attempt 0 | === PASS acceptance known-bug 1/4 ===
+build | Gates, attempt 0 | $ uv run pytest tests/known_bugs -q
+build | Gates, attempt 0 | .                                                                        [100%]
+build | Gates, attempt 0 | 1 passed in 0.06s
+build | Gates, attempt 0 | 
+build | Gates, attempt 0 | === PASS acceptance known-bug 2/4 ===
+build | Gates, attempt 0 | $ uv run python scripts/reproduce_last_seat.py
+build | Gates, attempt 0 | Code Review Clinic: capacity 1, responses {'alice': 201, 'bob': 409}, confirmed 1
+build | Gates, attempt 0 | ok: no overbooking
+build | Gates, attempt 0 | 
+build | Gates, attempt 0 | === PASS acceptance known-bug 3/4 ===
+build | Gates, attempt 0 | $ uv run python scripts/reproduce_last_seat.py
+build | Gates, attempt 0 | Code Review Clinic: capacity 1, responses {'alice': 201, 'bob': 409}, confirmed 1
+build | Gates, attempt 0 | ok: no overbooking
+build | Gates, attempt 0 | 
+build | Gates, attempt 0 | === PASS acceptance known-bug 4/4 ===
+build | Gates, attempt 0 | $ uv run python scripts/reproduce_last_seat.py
+build | Gates, attempt 0 | Code Review Clinic: capacity 1, responses {'bob': 201, 'alice': 409}, confirmed 1
+build | Gates, attempt 0 | ok: no overbooking
+build | Name the outcome | {"rounds_used": 0, "outcome": "pr_ready", "text": ""}
+evaluate | Apply the patch and bind the result to it | {"base": "09f278d9aa8a77acf1f1aa677c4aa2235cc1b573", "patch_sha256": "c6042968ded58544b13680519c7d646007a4e70465817cb8cff06b1b6825d90c", "tree": "90a713d7eaeda6e3d60364646929017534e1cd8b"}
+evaluate | Apply the patch and bind the result to it | {"ok": true, "changed": ["app/bookings.py", "app/db.py", "tests/test_booking_races.py"], "violations": []}
+evaluate | Run the scenarios against the candidate | holdout verdict: pass
+evaluate | Run the scenarios against the candidate | candidate tree: 90a713d7eaeda6e3d60364646929017534e1cd8b
+evaluate | Run the scenarios against the candidate | scenarios sha256: 2b3f69ee32fd4777dce66100d5618785aeccdcd69f9bb3e21c6f4fd47f6573b6
+evaluate | Run the scenarios against the candidate |   concurrency: 3 passed, 0 failed, 0 errored, 2 not applicable
+evaluate | Run the scenarios against the candidate |   consistency: 1 passed, 0 failed, 0 errored, 0 not applicable
+evaluate | Run the scenarios against the candidate |   contract: 1 passed, 0 failed, 0 errored, 0 not applicable
+evaluate | Run the scenarios against the candidate |   durability: 1 passed, 0 failed, 0 errored, 0 not applicable
+evaluate | Run the scenarios against the candidate |   notification: 5 passed, 0 failed, 0 errored, 0 not applicable
+evaluate | Run the scenarios against the candidate |   total: 11 passed, 0 failed, 0 errored, 2 not applicable
+evaluate | Run the scenarios against the candidate | runner exit code: 0
+evaluate | Decide | verdict=pass
+publish | Apply the patch and check the paths again | Switched to a new branch 'factory/issue-32'
+publish | Apply the patch and check the paths again | {"ok": true, "changed": ["app/bookings.py", "app/db.py", "tests/test_booking_races.py"], "violations": []}
+publish | Check this commit is the change that was evaluated | published change is the evaluated change
+report | Say what happened | updated comment 7250201088 on #32

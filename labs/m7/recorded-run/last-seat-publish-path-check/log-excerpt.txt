@@ -1,0 +1,59 @@
+build | Check the changed paths, attempt 0 | {
+build | Check the changed paths, attempt 0 |   "ok": true,
+build | Check the changed paths, attempt 0 |   "changed": [
+build | Check the changed paths, attempt 0 |     "app/bookings.py",
+build | Check the changed paths, attempt 0 |     "app/db.py",
+build | Check the changed paths, attempt 0 |     "tests/test_booking_races.py"
+build | Check the changed paths, attempt 0 |   ],
+build | Check the changed paths, attempt 0 |   "violations": []
+build | Check the changed paths, attempt 0 | }
+build | Gates, attempt 0 | === PASS ruff ===
+build | Gates, attempt 0 | $ uv run ruff check
+build | Gates, attempt 0 | All checks passed!
+build | Gates, attempt 0 | 
+build | Gates, attempt 0 | === PASS architecture lint ===
+build | Gates, attempt 0 | $ uv run python factory/lint_arch.py
+build | Gates, attempt 0 | lint_arch: ok
+build | Gates, attempt 0 | 
+build | Gates, attempt 0 | === PASS tests ===
+build | Gates, attempt 0 | $ uv run pytest -q
+build | Gates, attempt 0 | ............................                                             [100%]
+build | Gates, attempt 0 | 28 passed in 4.74s
+build | Gates, attempt 0 | 
+build | Gates, attempt 0 | === PASS acceptance known-bug 1/4 ===
+build | Gates, attempt 0 | $ uv run pytest tests/known_bugs -q
+build | Gates, attempt 0 | .                                                                        [100%]
+build | Gates, attempt 0 | 1 passed in 0.05s
+build | Gates, attempt 0 | 
+build | Gates, attempt 0 | === PASS acceptance known-bug 2/4 ===
+build | Gates, attempt 0 | $ uv run python scripts/reproduce_last_seat.py
+build | Gates, attempt 0 | Code Review Clinic: capacity 1, responses {'bob': 201, 'alice': 409}, confirmed 1
+build | Gates, attempt 0 | ok: no overbooking
+build | Gates, attempt 0 | 
+build | Gates, attempt 0 | === PASS acceptance known-bug 3/4 ===
+build | Gates, attempt 0 | $ uv run python scripts/reproduce_last_seat.py
+build | Gates, attempt 0 | Code Review Clinic: capacity 1, responses {'alice': 409, 'bob': 201}, confirmed 1
+build | Gates, attempt 0 | ok: no overbooking
+build | Gates, attempt 0 | 
+build | Gates, attempt 0 | === PASS acceptance known-bug 4/4 ===
+build | Gates, attempt 0 | $ uv run python scripts/reproduce_last_seat.py
+build | Gates, attempt 0 | Code Review Clinic: capacity 1, responses {'alice': 201, 'bob': 409}, confirmed 1
+build | Gates, attempt 0 | ok: no overbooking
+build | Name the outcome | {"rounds_used": 0, "outcome": "pr_ready", "text": ""}
+evaluate | Apply the patch and bind the result to it | {"base": "2dde194857aa41212ac7dcdbf38e19313c0ab5ca", "patch_sha256": "d1bdc7b703ef72f9f694632c1aa4ab8a3eeb11e9e89eee825c5025e92859d9d6", "tree": "f11409f71c89af1cf4dd44de36a3e7bec718bad3"}
+evaluate | Apply the patch and bind the result to it | {"ok": true, "changed": ["app/bookings.py", "app/db.py", "tests/test_booking_races.py"], "violations": []}
+evaluate | Run the scenarios against the candidate | holdout verdict: pass
+evaluate | Run the scenarios against the candidate | candidate tree: f11409f71c89af1cf4dd44de36a3e7bec718bad3
+evaluate | Run the scenarios against the candidate | scenarios sha256: 2b3f69ee32fd4777dce66100d5618785aeccdcd69f9bb3e21c6f4fd47f6573b6
+evaluate | Run the scenarios against the candidate |   concurrency: 3 passed, 0 failed, 0 errored, 2 not applicable
+evaluate | Run the scenarios against the candidate |   consistency: 1 passed, 0 failed, 0 errored, 0 not applicable
+evaluate | Run the scenarios against the candidate |   contract: 1 passed, 0 failed, 0 errored, 0 not applicable
+evaluate | Run the scenarios against the candidate |   durability: 1 passed, 0 failed, 0 errored, 0 not applicable
+evaluate | Run the scenarios against the candidate |   notification: 5 passed, 0 failed, 0 errored, 0 not applicable
+evaluate | Run the scenarios against the candidate |   total: 11 passed, 0 failed, 0 errored, 2 not applicable
+evaluate | Run the scenarios against the candidate | runner exit code: 0
+evaluate | Decide | verdict=pass
+publish | Apply the patch and check the paths again | Switched to a new branch 'factory/issue-32'
+publish | Apply the patch and check the paths again | {"ok": false, "changed": [".holdout-in/binding.json", ".holdout-in/holdout.json", "app/bookings.py", "app/db.py", "tests/test_booking_races.py"], "violations": [{"path": ".holdout-in/binding.json", "status": "A", "reason": ".holdout-in/ is not in the allowlist. Changes outside the allowlist are made by a person, so this run stops here. Allowed: app/ and docs/ (any change), new files in tests/, new numbered files in migrations/."}, {"path": ".holdout-in/holdout.json", "status": "A", "reason": ".holdout-in/ is not in the allowlist. Changes outside the allowlist are made by a person, so this run stops here. Allowed: app/ and docs/ (any change), new files in tests/, new numbered files in migrations/."}]}
+publish | Apply the patch and check the paths again | ##[error]Process completed with exit code 1.
+report | Say what happened | created a comment on #32

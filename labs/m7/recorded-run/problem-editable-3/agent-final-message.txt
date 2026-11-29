@@ -1,0 +1,15 @@
+The last-seat race is fixed and `uv run pytest -q` is green, but I couldn't run the two lints. Both `uv run ruff check` and `uv run python factory/lint_arch.py` were blocked on a permission approval that never came, so AGENTS.md's requirement to finish with them is not met.
+
+**Tests:** `uv run pytest -q` printed `25 passed in 4.81s`. That includes `tests/test_last_seat_race.py`.
+
+**Cause:** `book_seat` ran the "is it full?" count and the insert as separate database calls. Two simultaneous requests could both see a free seat, and both were told they had it.
+
+**Fix:**
+- **`app/db.py`:** I added `Database.transaction(fn)`. It opens a connection, starts the transaction with `BEGIN IMMEDIATE` so the write lock is taken before any read, and commits. If `fn` raises, it rolls back.
+- **`app/bookings.py`:** `book_seat` now runs the whole check-and-insert inside one such transaction. The booking rules and the audit row are unchanged. A refused booking raises `BookingError` and rolls back as before.
+
+All SQL stays in `bookings.py` and `sqlite3` is still imported only in `db.py`. That is what the architecture lint checks, but I haven't confirmed it passes.
+
+I didn't touch `tests/known_bugs/` or `migrations/`, and I added no dependencies. I also didn't update `docs/architecture.md`, which still says there is no transaction around the booking check.
+
+If you approve those two commands, I can run them.

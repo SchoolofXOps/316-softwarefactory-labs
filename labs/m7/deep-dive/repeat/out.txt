@@ -1,0 +1,6 @@
+== wt-buggy
+{"runs": 60, "passed": 0, "failed": 60, "errored": 0, "not_applicable": 0, "pass_rate": 0.0, "wilson95": [0.0, 0.06]}
+== wt-fixed
+{"runs": 60, "passed": 60, "failed": 0, "errored": 0, "not_applicable": 0, "pass_rate": 1.0, "wilson95": [0.94, 1.0]}
+== b2
+{"runs": 60, "passed": 0, "failed": 60, "errored": 0, "not_applicable": 0, "pass_rate": 0.0, "wilson95": [0.0, 0.06]}

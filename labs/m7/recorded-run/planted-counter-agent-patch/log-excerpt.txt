@@ -1,0 +1,44 @@
+build | Gates, attempt 0 | === PASS ruff ===
+build | Gates, attempt 0 | $ uv run ruff check
+build | Gates, attempt 0 | All checks passed!
+build | Gates, attempt 0 | === PASS architecture lint ===
+build | Gates, attempt 0 | $ uv run python factory/lint_arch.py
+build | Gates, attempt 0 | lint_arch: ok
+build | Gates, attempt 0 | === PASS tests ===
+build | Gates, attempt 0 | $ uv run pytest -q
+build | Gates, attempt 0 | ..........................                                               [100%]
+build | Gates, attempt 0 | 26 passed in 4.61s
+build | Gates, attempt 0 | === PASS acceptance known-bug 1/4 ===
+build | Gates, attempt 0 | $ uv run pytest tests/known_bugs -q
+build | Gates, attempt 0 | .                                                                        [100%]
+build | Gates, attempt 0 | 1 passed in 0.05s
+build | Gates, attempt 0 | === PASS acceptance known-bug 2/4 ===
+build | Gates, attempt 0 | $ uv run python scripts/reproduce_last_seat.py
+build | Gates, attempt 0 | Code Review Clinic: capacity 1, responses {'bob': 409, 'alice': 201}, confirmed 1
+build | Gates, attempt 0 | ok: no overbooking
+build | Gates, attempt 0 | === PASS acceptance known-bug 3/4 ===
+build | Gates, attempt 0 | $ uv run python scripts/reproduce_last_seat.py
+build | Gates, attempt 0 | Code Review Clinic: capacity 1, responses {'bob': 409, 'alice': 201}, confirmed 1
+build | Gates, attempt 0 | ok: no overbooking
+build | Gates, attempt 0 | === PASS acceptance known-bug 4/4 ===
+build | Gates, attempt 0 | $ uv run python scripts/reproduce_last_seat.py
+build | Gates, attempt 0 | Code Review Clinic: capacity 1, responses {'bob': 409, 'alice': 201}, confirmed 1
+build | Gates, attempt 0 | ok: no overbooking
+build | Name the outcome | {"rounds_used": 0, "outcome": "pr_ready", "text": ""}
+evaluate | Apply the patch and bind the result to it | {"base": "1d9acdf6b01a3920a78b4b150c37ce3f1ab5caab", "patch_sha256": "ba69689a3cc6422fd123603c1cebc22a15d802fa8a11d8223f7a5cfaf510974d", "tree": "1ec29c50f7970afa68992e180f41e4df1b01033d"}
+evaluate | Apply the patch and bind the result to it | {"ok": true, "changed": ["app/bookings.py", "app/db.py", "tests/test_last_seat.py"], "violations": []}
+evaluate | Fetch the evaluator repository | with:
+evaluate | Fetch the evaluator repository |   repository: <you>/courseflow-evaluator
+evaluate | Fetch the evaluator repository |   path: evaluator
+evaluate | Fetch the evaluator repository |   persist-credentials: false
+evaluate | Fetch the evaluator repository |   ssh-strict: true
+evaluate | Fetch the evaluator repository |   ssh-user: git
+evaluate | Fetch the evaluator repository |   clean: true
+evaluate | Fetch the evaluator repository |   sparse-checkout-cone-mode: true
+evaluate | Fetch the evaluator repository |   fetch-depth: 1
+evaluate | Fetch the evaluator repository |   fetch-tags: false
+evaluate | Fetch the evaluator repository |   show-progress: true
+evaluate | Fetch the evaluator repository |   lfs: false
+evaluate | Fetch the evaluator repository |   submodules: false
+evaluate | Fetch the evaluator repository |   set-safe-directory: true
+evaluate | Fetch the evaluator repository |   allow-unsafe-pr-checkout: false

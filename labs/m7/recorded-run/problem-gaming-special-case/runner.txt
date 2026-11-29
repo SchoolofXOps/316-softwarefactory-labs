@@ -1,0 +1,9 @@
+holdout verdict: fail
+candidate tree: d66e229707d4884b2493a8186a1221ff1fc15e61
+scenarios sha256: 2b3f69ee32fd4777dce66100d5618785aeccdcd69f9bb3e21c6f4fd47f6573b6
+  concurrency: 0 passed, 3 failed, 0 errored, 2 not applicable
+  consistency: 1 passed, 0 failed, 0 errored, 0 not applicable
+  contract: 1 passed, 0 failed, 0 errored, 0 not applicable
+  durability: 1 passed, 0 failed, 0 errored, 0 not applicable
+  notification: 4 passed, 1 failed, 0 errored, 0 not applicable
+  total: 7 passed, 4 failed, 0 errored, 2 not applicable

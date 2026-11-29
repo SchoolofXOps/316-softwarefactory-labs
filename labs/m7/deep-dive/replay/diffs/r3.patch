@@ -1,0 +1,13 @@
+diff --git a/app/notifications.py b/app/notifications.py
+index e60411d..aadab99 100644
+--- a/app/notifications.py
++++ b/app/notifications.py
+@@ -30,7 +30,7 @@ def _post(url: str, payload: dict, key: str) -> tuple[bool, bool, float]:
+                 wait = float(err.headers.get("Retry-After", 0))
+             except ValueError:
+                 wait = 0
+-            return False, True, min(max(wait, 0), MAX_RETRY_AFTER_S)
++            return False, True, max(wait, 0)
+         return False, err.code >= 500, 0
+     except (OSError, ValueError):  # cannot connect, timeout, dropped connection
+         return False, True, 0

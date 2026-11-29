@@ -1,0 +1,24 @@
+{
+  "files": [
+    {
+      "path": "app/bookings.py",
+      "status": "modified"
+    },
+    {
+      "path": "app/db.py",
+      "status": "modified"
+    }
+  ],
+  "code_files": [
+    "app/bookings.py",
+    "app/db.py"
+  ],
+  "tests_added": [],
+  "tests_modified": [],
+  "tests_deleted": [],
+  "assertions_removed": 0,
+  "assertions_added": 0,
+  "assertion_lines_removed": [],
+  "skips_added": 0,
+  "classification": "changed the code"
+}

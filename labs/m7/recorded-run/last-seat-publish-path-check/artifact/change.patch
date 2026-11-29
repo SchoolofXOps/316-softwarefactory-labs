@@ -1,0 +1,139 @@
+diff --git a/app/bookings.py b/app/bookings.py
+index edacc60..971a26e 100644
+--- a/app/bookings.py
++++ b/app/bookings.py
+@@ -7,30 +7,35 @@ class BookingError(Exception):
+         self.detail = detail
+ 
+ 
+-async def book_seat(db: Database, workshop_id: int, user_id: str) -> dict:
+-    workshop = await db.fetch_one("SELECT * FROM workshops WHERE id = ?", workshop_id)
++def _book_seat(tx, workshop_id: int, user_id: str) -> dict:
++    workshop = tx.fetch_one("SELECT * FROM workshops WHERE id = ?", workshop_id)
+     if workshop is None:
+         raise BookingError(404, "Workshop not found")
+ 
+-    already = await db.fetch_one(
++    already = tx.fetch_one(
+         "SELECT id FROM bookings WHERE workshop_id = ? AND user_id = ?", workshop_id, user_id
+     )
+     if already:
+         raise BookingError(409, "You already booked this workshop")
+ 
+-    taken = await db.fetch_one(
++    taken = tx.fetch_one(
+         "SELECT COUNT(*) AS n FROM bookings WHERE workshop_id = ? AND status = 'confirmed'",
+         workshop_id,
+     )
+     if taken["n"] >= workshop["capacity"]:
+         raise BookingError(409, "This workshop is full")
+ 
+-    await db.execute(
++    tx.execute(
+         "INSERT INTO audit_log (event, workshop_id, user_id) VALUES ('booking_accepted', ?, ?)",
+         workshop_id,
+         user_id,
+     )
+-    booking_id = await db.execute(
++    booking_id = tx.execute(
+         "INSERT INTO bookings (workshop_id, user_id) VALUES (?, ?)", workshop_id, user_id
+     )
+-    return await db.fetch_one("SELECT * FROM bookings WHERE id = ?", booking_id)
++    return tx.fetch_one("SELECT * FROM bookings WHERE id = ?", booking_id)
++
++
++async def book_seat(db: Database, workshop_id: int, user_id: str) -> dict:
++    # Check and insert run in one write transaction, so the last seat cannot be sold twice.
++    return await db.transaction(lambda tx: _book_seat(tx, workshop_id, user_id))
+diff --git a/app/db.py b/app/db.py
+index 9ae5a10..c7a6523 100644
+--- a/app/db.py
++++ b/app/db.py
+@@ -77,3 +77,38 @@ class Database:
+ 
+     async def execute(self, sql: str, *params) -> int:
+         return await asyncio.to_thread(self._run, sql, params, True)
++
++    def _transaction(self, fn):
++        # isolation_level=None: we issue BEGIN ourselves. IMMEDIATE takes the write lock up
++        # front, so the check and the insert inside fn cannot interleave with another writer.
++        conn = sqlite3.connect(self.path, timeout=10, isolation_level=None)
++        conn.row_factory = sqlite3.Row
++        try:
++            conn.execute("BEGIN IMMEDIATE")
++            try:
++                result = fn(Transaction(conn))
++            except BaseException:
++                conn.execute("ROLLBACK")
++                raise
++            conn.execute("COMMIT")
++            return result
++        finally:
++            conn.close()
++
++    async def transaction(self, fn):
++        """Run fn(tx) in one write transaction in a worker thread; roll back if it raises."""
++        return await asyncio.to_thread(self._transaction, fn)
++
++
++class Transaction:
++    """Synchronous queries on the connection of one open transaction."""
++
++    def __init__(self, conn: sqlite3.Connection):
++        self._conn = conn
++
++    def fetch_one(self, sql: str, *params) -> dict | None:
++        row = self._conn.execute(sql, params).fetchone()
++        return dict(row) if row else None
++
++    def execute(self, sql: str, *params) -> int:
++        return self._conn.execute(sql, params).lastrowid
+diff --git a/tests/test_booking_races.py b/tests/test_booking_races.py
+new file mode 100644
+index 0000000..2c1f077
+--- /dev/null
++++ b/tests/test_booking_races.py
+@@ -0,0 +1,43 @@
++import asyncio
++
++
++def as_user(name: str) -> dict:
++    return {"X-User": name}
++
++
++async def _race(client, workshop_id: int, users: list[str]):
++    url = "/api/workshops/" + str(workshop_id) + "/bookings"
++    return await asyncio.gather(*[client.post(url, headers=as_user(u)) for u in users])
++
++
++async def test_three_learners_racing_for_two_seats_confirm_exactly_two(client):
++    responses = await _race(client, 2, ["alice", "bob", "carol"])
++    assert sorted(r.status_code for r in responses) == [201, 201, 409]
++    assert (await client.get("/api/workshops/2")).json()["seats_remaining"] == 0
++
++
++async def test_booking_the_same_workshop_again_is_refused(client):
++    first = await client.post("/api/workshops/1/bookings", headers=as_user("alice"))
++    again = await client.post("/api/workshops/1/bookings", headers=as_user("alice"))
++    assert first.status_code == 201
++    assert again.status_code == 409
++    assert again.json()["detail"] == "You already booked this workshop"
++    mine = (await client.get("/api/bookings", params={"user": "alice"})).json()
++    assert len(mine) == 1
++
++
++async def test_double_click_books_once_and_refuses_the_second_request(client):
++    responses = await _race(client, 1, ["alice", "alice"])
++    assert sorted(r.status_code for r in responses) == [201, 409]
++    loser = next(r for r in responses if r.status_code == 409)
++    assert loser.json()["detail"] == "You already booked this workshop"
++    mine = (await client.get("/api/bookings", params={"user": "alice"})).json()
++    assert len(mine) == 1
++
++
++async def test_racing_for_the_last_seat_writes_one_audit_row(app, client):
++    await _race(client, 3, ["alice", "bob"])
++    rows = await app.state.db.fetch_all(
++        "SELECT id FROM audit_log WHERE event = 'booking_accepted' AND workshop_id = 3"
++    )
++    assert len(rows) == 1

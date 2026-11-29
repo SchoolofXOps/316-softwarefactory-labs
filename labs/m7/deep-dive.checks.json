@@ -1,0 +1,58 @@
+{
+  "checks": [
+    {
+      "id": "dd-fixed-build-passes",
+      "describe": "Deep Dive: the 60-round run on your fixed build is saved, and most rounds passed",
+      "run": "DD=$HOME/factory/dd-m7; LABS=$HOME/factory/316-softwarefactory-labs/labs/m7; jq -r 'if .runs >= 30 and (.passed / .runs) >= 0.9 then \"fixed_ok\" else \"fixed_not_ok\" end' $DD/fixed.json 2>/dev/null || echo fixed_missing",
+      "assert": {
+        "contains": "fixed_ok"
+      },
+      "weight": 3
+    },
+    {
+      "id": "dd-buggy-build-fails",
+      "describe": "Deep Dive: the run on the build before the fix is saved, and most rounds failed",
+      "run": "DD=$HOME/factory/dd-m7; LABS=$HOME/factory/316-softwarefactory-labs/labs/m7; jq -r 'if .runs >= 30 and (.passed / .runs) <= 0.5 then \"buggy_ok\" else \"buggy_not_ok\" end' $DD/buggy.json 2>/dev/null || echo buggy_missing",
+      "assert": {
+        "contains": "buggy_ok"
+      },
+      "weight": 3
+    },
+    {
+      "id": "dd-interval-saved",
+      "describe": "Deep Dive: both saved results carry a two-number interval",
+      "run": "DD=$HOME/factory/dd-m7; LABS=$HOME/factory/316-softwarefactory-labs/labs/m7; echo \"intervals=$(jq -r '.wilson95 | length' $DD/fixed.json $DD/buggy.json 2>/dev/null | paste -sd, -)\"",
+      "assert": {
+        "matches": "^intervals=2,2$"
+      },
+      "weight": 2
+    },
+    {
+      "id": "dd-structure-flags-scratch",
+      "describe": "Deep Dive: the structural check flags the in-memory counter in your scratch folder and exits 1",
+      "run": "DD=$HOME/factory/dd-m7; LABS=$HOME/factory/316-softwarefactory-labs/labs/m7; cd $DD && uv run python $LABS/deep-dive/lint_structure.py scratch; echo \"exit=$?\"",
+      "assert": {
+        "matches": "process-memory-state[^\\n]*\\nexit=1$"
+      },
+      "weight": 3
+    },
+    {
+      "id": "dd-structure-runs-on-app",
+      "describe": "Deep Dive: the structural check ran on your own application and printed its result",
+      "run": "cd \"${COURSEFLOW_DIR:-.}\"; uv run python $HOME/factory/316-softwarefactory-labs/labs/m7/deep-dive/lint_structure.py app 2>&1 | head -n 1",
+      "assert": {
+        "matches": "lint_structure: ok|process-memory-state"
+      },
+      "weight": 2
+    },
+    {
+      "id": "dd-replay-saved",
+      "describe": "Deep Dive: the replay table is saved with the gates failing on 2 of 4 and the judge rejecting 4 of 4",
+      "run": "DD=$HOME/factory/dd-m7; LABS=$HOME/factory/316-softwarefactory-labs/labs/m7; echo \"gates_failed=$(grep -c 'scenarios=fail' $DD/replay.txt 2>/dev/null) judge_rejected=$(grep -c 'judge=reject' $DD/replay.txt 2>/dev/null)\"",
+      "assert": {
+        "matches": "^gates_failed=2 judge_rejected=4$"
+      },
+      "weight": 3
+    }
+  ]
+}

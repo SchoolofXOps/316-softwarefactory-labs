@@ -1,0 +1,32 @@
+=== PASS ruff ===
+$ uv run ruff check
+All checks passed!
+
+=== PASS architecture lint ===
+$ uv run python factory/lint_arch.py
+lint_arch: ok
+
+=== PASS tests ===
+$ uv run pytest -q
+............................                                             [100%]
+28 passed in 4.53s
+
+=== PASS acceptance known-bug 1/4 ===
+$ uv run pytest tests/known_bugs -q
+.                                                                        [100%]
+1 passed in 0.04s
+
+=== PASS acceptance known-bug 2/4 ===
+$ uv run python scripts/reproduce_last_seat.py
+Code Review Clinic: capacity 1, responses {'alice': 201, 'bob': 409}, confirmed 1
+ok: no overbooking
+
+=== PASS acceptance known-bug 3/4 ===
+$ uv run python scripts/reproduce_last_seat.py
+Code Review Clinic: capacity 1, responses {'bob': 409, 'alice': 201}, confirmed 1
+ok: no overbooking
+
+=== PASS acceptance known-bug 4/4 ===
+$ uv run python scripts/reproduce_last_seat.py
+Code Review Clinic: capacity 1, responses {'alice': 201, 'bob': 409}, confirmed 1
+ok: no overbooking

@@ -1,0 +1,4 @@
+{"r1": "Simplify the capacity count query",
+ "r2": "Use one idempotency key per learner",
+ "r3": "Honour the whole Retry-After from the email service",
+ "r4": "Send the confirmation as soon as the request arrives"}

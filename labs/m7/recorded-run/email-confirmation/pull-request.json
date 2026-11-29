@@ -1,0 +1,14 @@
+{
+  "number": 29,
+  "title": "[ticket] Send a confirmation email when a booking is confirmed",
+  "isDraft": true,
+  "state": "OPEN",
+  "headRefName": "factory/issue-28",
+  "baseRefName": "main",
+  "files": [
+    "app/main.py",
+    "app/notifications.py",
+    "docs/architecture.md",
+    "tests/test_notifications.py"
+  ]
+}
