@@ -1,0 +1,20 @@
+courseflow-669dd64769-2-1: Successful
+  success-rate #1: Successful   value=[1]                      decided 30s after the run started
+  success-rate #2: Successful   value=[1]                      decided 50s after the run started
+  success-rate #3: Successful   value=[1]                      decided 70s after the run started
+  success-rate #4: Successful   value=[1]                      decided 90s after the run started
+  success-rate #5: Successful   value=[1]                      decided 110s after the run started
+  counts: {'successful': 5, 'failed': 0, 'inconclusive': 0, 'error': 0}, measured 5 time(s)
+  the run decided 110s after it started
+courseflow-6784b9d476-5-1: Successful
+  success-rate #1: Successful   value=[1]                      decided 30s after the run started
+  success-rate #2: Successful   value=[1]                      decided 50s after the run started
+  success-rate #3: Successful   value=[1]                      decided 70s after the run started
+  success-rate #4: Successful   value=[1]                      decided 90s after the run started
+  success-rate #5: Successful   value=[1]                      decided 110s after the run started
+  counts: {'successful': 5, 'failed': 0, 'inconclusive': 0, 'error': 0}, measured 5 time(s)
+  the run decided 110s after it started
+courseflow-7cdff5fbc9-3-1: Failed
+  success-rate #1: Failed       value=[0.6253050477758207]     decided 30s after the run started
+  counts: {'successful': 0, 'failed': 1, 'inconclusive': 0, 'error': 0}, measured 1 time(s)
+  the run decided 30s after it started

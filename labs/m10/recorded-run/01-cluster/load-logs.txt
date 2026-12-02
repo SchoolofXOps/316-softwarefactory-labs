@@ -1,0 +1,5 @@
+load: about 20 requests a second to http://courseflow.courseflow.svc
+load: last 10s sent=200 errors=0 200=200
+load: last 10s sent=200 errors=0 200=200
+load: last 10s sent=200 errors=0 200=200
+load: last 10s sent=200 errors=0 200=200

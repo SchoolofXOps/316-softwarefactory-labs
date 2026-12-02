@@ -1,0 +1,41 @@
+{
+  "describe": "Checks of the Module 10 deep dive. Run them after applying deep-dive/m10/analysis-experiments.yaml in the lab cluster and waiting about half a minute, before Teardown. They read with the watcher's read-only identity. M10_SCRATCH is the lab's scratch folder if you moved it (default ~/factory/m10-scratch).",
+  "checks": [
+    {
+      "id": "dd-four-runs-decided",
+      "describe": "The four experiment runs ended: pass Successful, fail Failed, no data Inconclusive, lenient no data Successful",
+      "run": "S=${M10_SCRATCH:-$HOME/factory/m10-scratch}; kubectl --kubeconfig \"$S/watcher.kubeconfig\" --context factory-m10-watcher -n courseflow get analysisruns dd-pass dd-fail dd-no-data dd-no-data-lenient -o jsonpath='{range .items[*]}{.metadata.name}={.status.phase} {end}'",
+      "assert": {
+        "matches": "^dd-pass=Successful dd-fail=Failed dd-no-data=Inconclusive dd-no-data-lenient=Successful ?$"
+      },
+      "weight": 3
+    },
+    {
+      "id": "dd-fail-stopped-at-one",
+      "describe": "With failureLimit 0, the failing run took one measurement and no more",
+      "run": "S=${M10_SCRATCH:-$HOME/factory/m10-scratch}; kubectl --kubeconfig \"$S/watcher.kubeconfig\" --context factory-m10-watcher -n courseflow get analysisrun dd-fail -o json | jq -r '\"measurements=\\(.status.metricResults[0].measurements | length)\"'",
+      "assert": {
+        "matches": "^measurements=1$"
+      },
+      "weight": 2
+    },
+    {
+      "id": "dd-lenient-passed-on-nothing",
+      "describe": "The lenient condition passed every measurement while every result was empty",
+      "run": "S=${M10_SCRATCH:-$HOME/factory/m10-scratch}; kubectl --kubeconfig \"$S/watcher.kubeconfig\" --context factory-m10-watcher -n courseflow get analysisrun dd-no-data-lenient -o json | jq -r '[.status.metricResults[0].measurements[] | \"\\(.phase):\\(.value)\"] | unique | join(\",\")'",
+      "assert": {
+        "matches": "^Successful:\\[\\]$"
+      },
+      "weight": 2
+    },
+    {
+      "id": "dd-report-runs",
+      "describe": "analysis_report.py reads your cluster's runs and prints when each decided",
+      "run": "S=${M10_SCRATCH:-$HOME/factory/m10-scratch}; cd \"${COURSEFLOW_DIR:-.}\"; kubectl --kubeconfig \"$S/watcher.kubeconfig\" --context factory-m10-watcher -n courseflow get analysisruns -o json | uv run python deep-dive/m10/analysis_report.py | grep -c 'decided'",
+      "assert": {
+        "matches": "^[4-9]$|^[1-9][0-9]+$"
+      },
+      "weight": 1
+    }
+  ]
+}

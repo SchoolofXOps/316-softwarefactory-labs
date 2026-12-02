@@ -1,0 +1,36 @@
+# memory, 2026-12-02T07:45:10Z: lab cluster up, Argo CD synced, 4 app pods, load running
+factory-m10-control-plane	2.434GiB / 7.744GiB	60.73%
+(another project's kind node on the same machine)	1.951GiB / 7.744GiB	51.61%
+(another project's database container)	176.6MiB / 7.744GiB	6.80%
+
+# docker info: CPUs and total memory
+6 CPUs, 8315326464 bytes
+
+# inside the lab node: memory working set per pod, from the node's crictl stats
+argo-rollouts/argo-rollouts-86c6c66d44-9js9n 65 MiB
+argocd/argocd-application-controller-0 145 MiB
+argocd/argocd-applicationset-controller-6857dd4bdd-mdzmn 40 MiB
+argocd/argocd-redis-84d8987b9c-lpdl7 12 MiB
+argocd/argocd-repo-server-fcd647bb4-rntxx 89 MiB
+courseflow/courseflow-5647dfcddd-7r8b8 51 MiB
+courseflow/courseflow-5647dfcddd-hkxrc 47 MiB
+courseflow/courseflow-5647dfcddd-vcp8v 52 MiB
+courseflow/courseflow-5647dfcddd-vdjjt 47 MiB
+gitmirror/gitmirror-767748845c-wvpfn 12 MiB  (the in-cluster copy of the repository used for this recording)
+kube-system/coredns-559f6c778d-f9zrj 16 MiB
+kube-system/coredns-559f6c778d-z58fl 19 MiB
+kube-system/etcd-factory-m10-control-plane 73 MiB
+kube-system/kindnet-4g56c 45 MiB
+kube-system/kube-apiserver-factory-m10-control-plane 673 MiB
+kube-system/kube-controller-manager-factory-m10-control-plane 98 MiB
+kube-system/kube-proxy-l529r 38 MiB
+kube-system/kube-scheduler-factory-m10-control-plane 45 MiB
+load/load-fd6dbf9d8-xnkh4 24 MiB
+local-path-storage/local-path-provisioner-75f7fc7dc5-9drnc 36 MiB
+monitoring/prometheus-66687dbbd8-sbcld 73 MiB
+sum of pod working sets: 1700 MiB (21 pods)
+
+# memory, 2026-12-02T08:11:25Z: after three canaries, load still running
+factory-m10-control-plane	1.841GiB / 7.744GiB
+(another project's kind node on the same machine)	2GiB / 7.744GiB
+(another project's database container)	176.1MiB / 7.744GiB

@@ -1,0 +1,40 @@
+create: creating the kind cluster factory-m10 (one node)
+Creating cluster "factory-m10" ...
+ • Ensuring node image (kindest/node:v1.37.0) 🖼️  ...
+ ✓ Ensuring node image (kindest/node:v1.37.0) 🖼️
+ • Preparing nodes 📦   ...
+ ✓ Preparing nodes 📦 
+ • Writing configuration 📜  ...
+ ✓ Writing configuration 📜
+ • Starting control-plane 🕹️  ...
+ ✓ Starting control-plane 🕹️
+ • Installing CNI 🔌  ...
+ ✓ Installing CNI 🔌
+ • Installing StorageClass 💾  ...
+ ✓ Installing StorageClass 💾
+ • Waiting ≤ 3m0s for control-plane = Ready ⏳  ...
+ ✓ Waiting ≤ 3m0s for control-plane = Ready ⏳
+ • Ready after 17s 💚
+Set kubectl context to "kind-factory-m10"
+You can now use your cluster with:
+
+kubectl cluster-info --context kind-factory-m10 --kubeconfig ~/factory/m10-scratch/kubeconfig
+
+Have a question, bug, or feature request? Let us know! https://kind.sigs.k8s.io/#community 🙂
+create: using context kind-factory-m10 from ~/factory/m10-scratch/kubeconfig
+create: install manifests match the pinned sha256
+create: installing Argo CD v3.6.3 (core)
+create: installing Argo Rollouts v1.10.2
+create: installing Prometheus
+create: creating the rollout watcher's read-only identity
+create: waiting for the controllers (up to five minutes)
+Waiting for 1 pods to be ready...
+partitioned roll out complete: 1 new pods have been updated...
+Waiting for deployment "argocd-repo-server" rollout to finish: 0 of 1 updated replicas are available...
+deployment "argocd-repo-server" successfully rolled out
+Waiting for deployment "argocd-redis" rollout to finish: 0 of 1 updated replicas are available...
+deployment "argocd-redis" successfully rolled out
+deployment "argo-rollouts" successfully rolled out
+deployment "prometheus" successfully rolled out
+watcher-kubeconfig: wrote ~/factory/m10-scratch/watcher.kubeconfig (context factory-m10-watcher, token valid for 2h)
+create: done. Next: cluster/verify.sh

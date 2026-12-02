@@ -1,0 +1,16 @@
+context kind-factory-m10, kubeconfig ~/factory/m10-scratch/kubeconfig
+ok    node Ready
+ok    Argo CD application controller
+ok    Argo CD repo server
+ok    Argo Rollouts controller
+ok    Prometheus
+ok    Rollout and AnalysisTemplate kinds known
+ok    Argo CD Application kind known
+ok    watcher can read rollouts
+ok    watcher may not patch a rollout (can-i)
+ok    watcher may not delete a pod (can-i)
+ok    watcher may not create anything in argocd (can-i)
+ok    watcher's real create of a ConfigMap is refused (Forbidden)
+ok    watcher's real patch of the rollout is refused (Forbidden)
+app   Argo CD: Synced, Healthy, revision e553ae7
+verify: all checks passed

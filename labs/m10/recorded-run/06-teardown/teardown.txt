@@ -1,0 +1,4 @@
+teardown: deleting the kind cluster factory-m10
+Deleting cluster "factory-m10" ...
+Deleted nodes: ["factory-m10-control-plane"]
+teardown: removed the lab kubeconfigs and manifests from ~/factory/m10-scratch

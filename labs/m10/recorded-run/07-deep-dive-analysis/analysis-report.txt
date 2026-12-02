@@ -1,0 +1,20 @@
+dd-fail: Failed
+  success-rate #1: Failed       value=[0.62]                   decided 0s after the run started
+  counts: {'successful': 0, 'failed': 1, 'inconclusive': 0, 'error': 0}, measured 1 time(s)
+  the run decided 0s after it started
+dd-no-data: Inconclusive
+  success-rate #1: Inconclusive value=[]                       decided 0s after the run started
+  counts: {'successful': 0, 'failed': 0, 'inconclusive': 1, 'error': 0}, measured 1 time(s)
+  the run decided 0s after it started
+dd-no-data-lenient: Successful
+  success-rate #1: Successful   value=[]                       decided 0s after the run started
+  success-rate #2: Successful   value=[]                       decided 10s after the run started
+  success-rate #3: Successful   value=[]                       decided 20s after the run started
+  counts: {'successful': 3, 'failed': 0, 'inconclusive': 0, 'error': 0}, measured 3 time(s)
+  the run decided 20s after it started
+dd-pass: Successful
+  success-rate #1: Successful   value=[0.99]                   decided 0s after the run started
+  success-rate #2: Successful   value=[0.99]                   decided 10s after the run started
+  success-rate #3: Successful   value=[0.99]                   decided 20s after the run started
+  counts: {'successful': 3, 'failed': 0, 'inconclusive': 0, 'error': 0}, measured 3 time(s)
+  the run decided 20s after it started

@@ -1,0 +1,2 @@
+Synced Degraded 961d6562d6292d45f9fc80135b5373800585ce52
+RolloutAborted: Rollout aborted update to revision 3: Step-based analysis phase error/failed: Metric "success-rate" assessed Failed due to failed (1) > failureLimit (0)

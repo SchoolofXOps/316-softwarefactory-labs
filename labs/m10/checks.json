@@ -1,0 +1,131 @@
+{
+  "describe": "Checks of Module 10. Run them before Teardown, with the lab cluster up. COURSEFLOW_DIR is your clone (default: the current folder), COURSEFLOW_REPO is OWNER/REPO, and M10_SCRATCH is the lab's scratch folder if you moved it (default ~/factory/m10-scratch). Checks marked 'needs your own runs' read your pull requests and workflow runs; on the recorded path they fail. Every cluster command names the lab's own kubeconfig and the context kind-factory-m10.",
+  "checks": [
+    {
+      "id": "a-cluster-tools",
+      "describe": "Before you start: kind and kubectl are installed",
+      "run": "command -v kind >/dev/null && command -v kubectl >/dev/null && echo tools_ok || echo tools_missing",
+      "assert": {
+        "contains": "tools_ok"
+      },
+      "weight": 1
+    },
+    {
+      "id": "a-your-kubeconfig-untouched",
+      "describe": "Your own kubeconfig holds no context of the lab cluster: the lab used its own file",
+      "run": "echo \"lab_contexts_in_yours=$(kubectl config get-contexts -o name 2>/dev/null | grep -c '^kind-factory-m10$')\"",
+      "assert": {
+        "matches": "^lab_contexts_in_yours=0$"
+      },
+      "weight": 2
+    },
+    {
+      "id": "b-files-on-main",
+      "describe": "The deliver workflow, the GitOps folder, the cluster scripts and the watcher are on the default branch (needs your own runs)",
+      "run": "f() { gh api -H \"Accept: application/vnd.github.raw\" \"repos/$COURSEFLOW_REPO/contents/$1\" >/dev/null 2>&1; }; n=0; for p in .github/workflows/deliver.yml deploy/courseflow/kustomization.yaml deploy/courseflow/rollout.yaml deploy/courseflow/service.yaml deploy/courseflow/analysis-template.yaml deploy/argocd/application.yaml deploy/argocd/project.yaml cluster/lib.sh cluster/create.sh cluster/verify.sh cluster/teardown.sh cluster/versions.env cluster/watcher-rbac.yaml factory/set_image.py factory/rollout_watcher.py app/metrics.py; do f $p && n=$((n+1)); done; echo files=$n",
+      "assert": {
+        "matches": "^files=16$"
+      },
+      "weight": 2
+    },
+    {
+      "id": "b-tests-pass",
+      "describe": "The tests of Modules 4 to 10 pass in your clone",
+      "run": "cd \"${COURSEFLOW_DIR:-.}\"; uv run python -m pytest tests factory/tests cluster/tests -q 2>&1 | tail -n 1",
+      "assert": {
+        "matches": "^[0-9]+ passed(, [0-9]+ skipped)?( in .*)?$"
+      },
+      "weight": 2
+    },
+    {
+      "id": "b-permissions-check",
+      "describe": "Every job is within its review, including the two deliver jobs",
+      "run": "cd \"${COURSEFLOW_DIR:-.}\"; uv run python factory/permissions_check.py | tail -n 1",
+      "assert": {
+        "matches": "^permissions_check: ok$"
+      },
+      "weight": 2
+    },
+    {
+      "id": "c-deliver-runs",
+      "describe": "At least three deliver runs succeeded: the first image, the good change and the bad change (needs your own runs)",
+      "run": "echo \"successful=$(gh run list --repo \"$COURSEFLOW_REPO\" --workflow deliver.yml --limit 50 --json conclusion -q '[.[] | select(.conclusion == \"success\")] | length')\"",
+      "assert": {
+        "matches": "^successful=([3-9]|[1-9][0-9])$"
+      },
+      "weight": 2
+    },
+    {
+      "id": "c-image-by-digest-two-platforms",
+      "describe": "The GitOps folder on main names a ghcr.io image by digest, and that image holds linux/amd64 and linux/arm64 (needs your own runs and a public package)",
+      "run": "k=$(gh api -H \"Accept: application/vnd.github.raw\" \"repos/$COURSEFLOW_REPO/contents/deploy/courseflow/kustomization.yaml\"); n=$(echo \"$k\" | awk '$1==\"newName:\"{print $2}'); d=$(echo \"$k\" | awk '$1==\"digest:\"{print $2}'); docker buildx imagetools inspect \"$n@$d\" --format '{{json .Manifest}}' 2>/dev/null | jq -r '[.manifests[].platform | \"\\(.os)/\\(.architecture)\"] | sort | join(\",\")'",
+      "assert": {
+        "matches": "^linux/amd64,linux/arm64$"
+      },
+      "weight": 3
+    },
+    {
+      "id": "d-verify-passes",
+      "describe": "cluster/verify.sh passes: controllers ready, and the watcher's identity is refused a real write",
+      "run": "cd \"${COURSEFLOW_DIR:-.}\"; bash cluster/verify.sh 2>&1 | tail -n 1",
+      "assert": {
+        "matches": "^verify: all checks passed$"
+      },
+      "weight": 3
+    },
+    {
+      "id": "d-argocd-synced-healthy",
+      "describe": "Argo CD reports the application Synced and Healthy",
+      "run": "S=${M10_SCRATCH:-$HOME/factory/m10-scratch}; kubectl --kubeconfig \"$S/kubeconfig\" --context kind-factory-m10 -n argocd get application courseflow -o jsonpath='{.status.sync.status} {.status.health.status}'",
+      "assert": {
+        "matches": "^Synced Healthy$"
+      },
+      "weight": 2
+    },
+    {
+      "id": "d-git-equals-cluster",
+      "describe": "The image the rollout runs is the digest on main: Git and the cluster agree (needs your own runs)",
+      "run": "S=${M10_SCRATCH:-$HOME/factory/m10-scratch}; want=$(gh api -H \"Accept: application/vnd.github.raw\" \"repos/$COURSEFLOW_REPO/contents/deploy/courseflow/kustomization.yaml\" | awk '$1==\"digest:\"{print $2}'); have=$(kubectl --kubeconfig \"$S/kubeconfig\" --context kind-factory-m10 -n courseflow get rollout courseflow -o jsonpath='{.spec.template.spec.containers[0].image}'); [ -n \"$want\" ] && [ \"${have##*@}\" = \"$want\" ] && echo agree || echo differ",
+      "assert": {
+        "contains": "agree"
+      },
+      "weight": 2
+    },
+    {
+      "id": "e-one-analysis-passed-one-failed",
+      "describe": "Read with the watcher's identity: of the analysis runs a canary started (owned by the Rollout), at least one Successful (the good change) and one Failed (the bad change)",
+      "run": "S=${M10_SCRATCH:-$HOME/factory/m10-scratch}; kubectl --kubeconfig \"$S/watcher.kubeconfig\" --context factory-m10-watcher -n courseflow get analysisruns -o json | jq -r '[.items[] | select(any(.metadata.ownerReferences[]?; .kind == \"Rollout\"))] as $r | \"successful=\\([$r[] | select(.status.phase == \"Successful\")] | length) failed=\\([$r[] | select(.status.phase == \"Failed\")] | length)\"'",
+      "assert": {
+        "matches": "^successful=[1-9][0-9]* failed=[1-9][0-9]*$"
+      },
+      "weight": 3
+    },
+    {
+      "id": "e-watcher-cannot-write",
+      "describe": "The watcher's identity is refused a patch of the rollout, and the API server says so",
+      "run": "S=${M10_SCRATCH:-$HOME/factory/m10-scratch}; kubectl --kubeconfig \"$S/watcher.kubeconfig\" --context factory-m10-watcher -n courseflow patch rollout courseflow --type merge -p '{\"spec\":{\"paused\":true}}' 2>&1 | grep -qi forbidden && echo refused || echo not_refused",
+      "assert": {
+        "contains": "refused"
+      },
+      "weight": 3
+    },
+    {
+      "id": "f-watcher-comments",
+      "describe": "The watcher posted a GO and a NO-GO comment on your pull requests (needs your own runs)",
+      "run": "gh api \"repos/$COURSEFLOW_REPO/issues/comments?per_page=100&sort=created&direction=desc\" -q '[.[] | select(.body | startswith(\"<!-- rollout-watcher -->\")) | (.body | capture(\"\\\\*\\\\*(?<v>GO|NO-GO|HOLD)\\\\*\\\\*\").v)] | unique | join(\",\")'",
+      "assert": {
+        "matches": "^GO,(HOLD,)?NO-GO$"
+      },
+      "weight": 2
+    },
+    {
+      "id": "f-watcher-no-go-comment",
+      "describe": "One of those comments is a NO-GO with a success rate below 0.95 in it (needs your own runs)",
+      "run": "gh api \"repos/$COURSEFLOW_REPO/issues/comments?per_page=100&sort=created&direction=desc\" -q '[.[] | select(.body | startswith(\"<!-- rollout-watcher -->\")) | select(.body | contains(\"**NO-GO**\")) | select(.body | test(\"success rate 0\\\\.[0-8][0-9]* is below 0.95\"))] | length'",
+      "assert": {
+        "matches": "^[1-9][0-9]*$"
+      },
+      "weight": 2
+    }
+  ]
+}

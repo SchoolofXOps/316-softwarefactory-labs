@@ -1,0 +1,15 @@
+2026-12-02T07:50:04Z   courseflow                    RolloutStepCompleted     Rollout step 1/5 completed (setWeight: 25)
+2026-12-02T07:50:04Z   courseflow                    AnalysisRunRunning       Step Analysis Run 'courseflow-669dd64769-2-1' Status New: 'Running' Previous: ''
+2026-12-02T07:51:54Z   courseflow                    RolloutStepCompleted     Rollout step 2/5 completed (analysis)
+2026-12-02T07:51:54Z   courseflow-669dd64769-2-1     AnalysisRunSuccessful    Analysis Completed. Result: Successful
+2026-12-02T07:51:54Z   courseflow                    AnalysisRunSuccessful    Step Analysis Run 'courseflow-669dd64769-2-1' Status New: 'Successful' Previous: 'Running'
+2026-12-02T07:52:00Z   courseflow                    RolloutPaused            Rollout is paused (CanaryPauseStep)
+2026-12-02T07:52:00Z   courseflow                    RolloutStepCompleted     Rollout step 3/5 completed (setWeight: 50)
+2026-12-02T07:52:30Z   courseflow                    RolloutResumed           Rollout is resumed
+2026-12-02T07:52:30Z   courseflow                    RolloutStepCompleted     Rollout step 4/5 completed (pause: 30s)
+2026-12-02T07:52:37Z   courseflow                    RolloutCompleted         Rollout completed update to revision 2 (669dd64769): Completed all 5 canary steps
+2026-12-02T07:52:37Z   courseflow                    RolloutStepCompleted     Rollout step 5/5 completed (setWeight: 100)
+2026-12-02T07:57:30Z   courseflow                    RolloutUpdated           Rollout updated to revision 3
+2026-12-02T07:58:08Z   courseflow-7cdff5fbc9-3-1     AnalysisRunFailed        Analysis Completed. Result: Failed
+2026-12-02T07:58:08Z   courseflow                    AnalysisRunFailed        Step Analysis Run 'courseflow-7cdff5fbc9-3-1' Status New: 'Failed' Previous: 'Running'
+2026-12-02T07:58:08Z   courseflow                    RolloutAborted           Rollout aborted update to revision 3: Step-based analysis phase error/failed: Metric "success-rate" assessed Failed due to failed (1) > failur

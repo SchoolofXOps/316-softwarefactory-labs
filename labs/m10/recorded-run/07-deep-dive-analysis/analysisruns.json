@@ -1,0 +1,284 @@
+{
+    "apiVersion": "v1",
+    "items": [
+        {
+            "apiVersion": "argoproj.io/v1alpha1",
+            "kind": "AnalysisRun",
+            "metadata": {
+                "annotations": {
+                    "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"argoproj.io/v1alpha1\",\"kind\":\"AnalysisRun\",\"metadata\":{\"annotations\":{},\"name\":\"dd-fail\",\"namespace\":\"courseflow\"},\"spec\":{\"metrics\":[{\"count\":3,\"failureCondition\":\"len(result) \\u003e 0 \\u0026\\u0026 result[0] \\u003c 0.95\",\"failureLimit\":0,\"interval\":\"10s\",\"name\":\"success-rate\",\"provider\":{\"prometheus\":{\"address\":\"http://prometheus.monitoring.svc:9090\",\"query\":\"vector(0.62)\"}},\"successCondition\":\"len(result) \\u003e 0 \\u0026\\u0026 result[0] \\u003e= 0.95\"}]}}\n"
+                },
+                "creationTimestamp": "2026-12-02T08:24:35Z",
+                "generation": 2,
+                "name": "dd-fail",
+                "namespace": "courseflow",
+                "resourceVersion": "1363",
+                "uid": "c76af5d2-cdb1-4ef8-b6a7-10fbab70f2ee"
+            },
+            "spec": {
+                "metrics": [
+                    {
+                        "count": 3,
+                        "failureCondition": "len(result) \u003e 0 \u0026\u0026 result[0] \u003c 0.95",
+                        "failureLimit": 0,
+                        "interval": "10s",
+                        "name": "success-rate",
+                        "provider": {
+                            "prometheus": {
+                                "address": "http://prometheus.monitoring.svc:9090",
+                                "query": "vector(0.62)"
+                            }
+                        },
+                        "successCondition": "len(result) \u003e 0 \u0026\u0026 result[0] \u003e= 0.95"
+                    }
+                ]
+            },
+            "status": {
+                "completedAt": "2026-12-02T08:24:35Z",
+                "dryRunSummary": {},
+                "message": "Metric \"success-rate\" assessed Failed due to failed (1) \u003e failureLimit (0)",
+                "metricResults": [
+                    {
+                        "count": 1,
+                        "failed": 1,
+                        "measurements": [
+                            {
+                                "finishedAt": "2026-12-02T08:24:35Z",
+                                "phase": "Failed",
+                                "startedAt": "2026-12-02T08:24:35Z",
+                                "value": "[0.62]"
+                            }
+                        ],
+                        "metadata": {
+                            "ResolvedPrometheusQuery": "vector(0.62)"
+                        },
+                        "name": "success-rate",
+                        "phase": "Failed"
+                    }
+                ],
+                "phase": "Failed",
+                "runSummary": {
+                    "count": 1,
+                    "failed": 1
+                },
+                "startedAt": "2026-12-02T08:24:35Z"
+            }
+        },
+        {
+            "apiVersion": "argoproj.io/v1alpha1",
+            "kind": "AnalysisRun",
+            "metadata": {
+                "annotations": {
+                    "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"argoproj.io/v1alpha1\",\"kind\":\"AnalysisRun\",\"metadata\":{\"annotations\":{},\"name\":\"dd-no-data\",\"namespace\":\"courseflow\"},\"spec\":{\"metrics\":[{\"count\":3,\"failureCondition\":\"len(result) \\u003e 0 \\u0026\\u0026 result[0] \\u003c 0.95\",\"failureLimit\":0,\"interval\":\"10s\",\"name\":\"success-rate\",\"provider\":{\"prometheus\":{\"address\":\"http://prometheus.monitoring.svc:9090\",\"query\":\"sum(rate(courseflow_http_requests_total{rollouts_pod_template_hash=\\\"no-such-release\\\"}[1m]))\"}},\"successCondition\":\"len(result) \\u003e 0 \\u0026\\u0026 result[0] \\u003e= 0.95\"}]}}\n"
+                },
+                "creationTimestamp": "2026-12-02T08:24:35Z",
+                "generation": 2,
+                "name": "dd-no-data",
+                "namespace": "courseflow",
+                "resourceVersion": "1362",
+                "uid": "283867a6-6360-4dc8-8aa0-47be01d23bea"
+            },
+            "spec": {
+                "metrics": [
+                    {
+                        "count": 3,
+                        "failureCondition": "len(result) \u003e 0 \u0026\u0026 result[0] \u003c 0.95",
+                        "failureLimit": 0,
+                        "interval": "10s",
+                        "name": "success-rate",
+                        "provider": {
+                            "prometheus": {
+                                "address": "http://prometheus.monitoring.svc:9090",
+                                "query": "sum(rate(courseflow_http_requests_total{rollouts_pod_template_hash=\"no-such-release\"}[1m]))"
+                            }
+                        },
+                        "successCondition": "len(result) \u003e 0 \u0026\u0026 result[0] \u003e= 0.95"
+                    }
+                ]
+            },
+            "status": {
+                "completedAt": "2026-12-02T08:24:35Z",
+                "dryRunSummary": {},
+                "message": "Metric \"success-rate\" assessed Inconclusive due to inconclusive (1) \u003e inconclusiveLimit (0)",
+                "metricResults": [
+                    {
+                        "count": 1,
+                        "inconclusive": 1,
+                        "measurements": [
+                            {
+                                "finishedAt": "2026-12-02T08:24:35Z",
+                                "phase": "Inconclusive",
+                                "startedAt": "2026-12-02T08:24:35Z",
+                                "value": "[]"
+                            }
+                        ],
+                        "metadata": {
+                            "ResolvedPrometheusQuery": "sum(rate(courseflow_http_requests_total{rollouts_pod_template_hash=\"no-such-release\"}[1m]))"
+                        },
+                        "name": "success-rate",
+                        "phase": "Inconclusive"
+                    }
+                ],
+                "phase": "Inconclusive",
+                "runSummary": {
+                    "count": 1,
+                    "inconclusive": 1
+                },
+                "startedAt": "2026-12-02T08:24:35Z"
+            }
+        },
+        {
+            "apiVersion": "argoproj.io/v1alpha1",
+            "kind": "AnalysisRun",
+            "metadata": {
+                "annotations": {
+                    "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"argoproj.io/v1alpha1\",\"kind\":\"AnalysisRun\",\"metadata\":{\"annotations\":{},\"name\":\"dd-no-data-lenient\",\"namespace\":\"courseflow\"},\"spec\":{\"metrics\":[{\"count\":3,\"failureLimit\":0,\"interval\":\"10s\",\"name\":\"success-rate\",\"provider\":{\"prometheus\":{\"address\":\"http://prometheus.monitoring.svc:9090\",\"query\":\"sum(rate(courseflow_http_requests_total{rollouts_pod_template_hash=\\\"no-such-release\\\"}[1m]))\"}},\"successCondition\":\"len(result) == 0 || result[0] \\u003e= 0.95\"}]}}\n"
+                },
+                "creationTimestamp": "2026-12-02T08:24:35Z",
+                "generation": 4,
+                "name": "dd-no-data-lenient",
+                "namespace": "courseflow",
+                "resourceVersion": "1410",
+                "uid": "2f346e20-4571-4382-aade-c88b2fc59ad5"
+            },
+            "spec": {
+                "metrics": [
+                    {
+                        "count": 3,
+                        "failureLimit": 0,
+                        "interval": "10s",
+                        "name": "success-rate",
+                        "provider": {
+                            "prometheus": {
+                                "address": "http://prometheus.monitoring.svc:9090",
+                                "query": "sum(rate(courseflow_http_requests_total{rollouts_pod_template_hash=\"no-such-release\"}[1m]))"
+                            }
+                        },
+                        "successCondition": "len(result) == 0 || result[0] \u003e= 0.95"
+                    }
+                ]
+            },
+            "status": {
+                "completedAt": "2026-12-02T08:24:55Z",
+                "dryRunSummary": {},
+                "metricResults": [
+                    {
+                        "consecutiveSuccess": 3,
+                        "count": 3,
+                        "measurements": [
+                            {
+                                "finishedAt": "2026-12-02T08:24:35Z",
+                                "phase": "Successful",
+                                "startedAt": "2026-12-02T08:24:35Z",
+                                "value": "[]"
+                            },
+                            {
+                                "finishedAt": "2026-12-02T08:24:45Z",
+                                "phase": "Successful",
+                                "startedAt": "2026-12-02T08:24:45Z",
+                                "value": "[]"
+                            },
+                            {
+                                "finishedAt": "2026-12-02T08:24:55Z",
+                                "phase": "Successful",
+                                "startedAt": "2026-12-02T08:24:55Z",
+                                "value": "[]"
+                            }
+                        ],
+                        "metadata": {
+                            "ResolvedPrometheusQuery": "sum(rate(courseflow_http_requests_total{rollouts_pod_template_hash=\"no-such-release\"}[1m]))"
+                        },
+                        "name": "success-rate",
+                        "phase": "Successful",
+                        "successful": 3
+                    }
+                ],
+                "phase": "Successful",
+                "runSummary": {
+                    "count": 1,
+                    "successful": 1
+                },
+                "startedAt": "2026-12-02T08:24:35Z"
+            }
+        },
+        {
+            "apiVersion": "argoproj.io/v1alpha1",
+            "kind": "AnalysisRun",
+            "metadata": {
+                "annotations": {
+                    "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"argoproj.io/v1alpha1\",\"kind\":\"AnalysisRun\",\"metadata\":{\"annotations\":{},\"name\":\"dd-pass\",\"namespace\":\"courseflow\"},\"spec\":{\"metrics\":[{\"count\":3,\"failureCondition\":\"len(result) \\u003e 0 \\u0026\\u0026 result[0] \\u003c 0.95\",\"failureLimit\":0,\"interval\":\"10s\",\"name\":\"success-rate\",\"provider\":{\"prometheus\":{\"address\":\"http://prometheus.monitoring.svc:9090\",\"query\":\"vector(0.99)\"}},\"successCondition\":\"len(result) \\u003e 0 \\u0026\\u0026 result[0] \\u003e= 0.95\"}]}}\n"
+                },
+                "creationTimestamp": "2026-12-02T08:24:35Z",
+                "generation": 4,
+                "name": "dd-pass",
+                "namespace": "courseflow",
+                "resourceVersion": "1409",
+                "uid": "e7d1da5f-4b31-48d7-9e3e-15947e3491e1"
+            },
+            "spec": {
+                "metrics": [
+                    {
+                        "count": 3,
+                        "failureCondition": "len(result) \u003e 0 \u0026\u0026 result[0] \u003c 0.95",
+                        "failureLimit": 0,
+                        "interval": "10s",
+                        "name": "success-rate",
+                        "provider": {
+                            "prometheus": {
+                                "address": "http://prometheus.monitoring.svc:9090",
+                                "query": "vector(0.99)"
+                            }
+                        },
+                        "successCondition": "len(result) \u003e 0 \u0026\u0026 result[0] \u003e= 0.95"
+                    }
+                ]
+            },
+            "status": {
+                "completedAt": "2026-12-02T08:24:55Z",
+                "dryRunSummary": {},
+                "metricResults": [
+                    {
+                        "consecutiveSuccess": 3,
+                        "count": 3,
+                        "measurements": [
+                            {
+                                "finishedAt": "2026-12-02T08:24:35Z",
+                                "phase": "Successful",
+                                "startedAt": "2026-12-02T08:24:35Z",
+                                "value": "[0.99]"
+                            },
+                            {
+                                "finishedAt": "2026-12-02T08:24:45Z",
+                                "phase": "Successful",
+                                "startedAt": "2026-12-02T08:24:45Z",
+                                "value": "[0.99]"
+                            },
+                            {
+                                "finishedAt": "2026-12-02T08:24:55Z",
+                                "phase": "Successful",
+                                "startedAt": "2026-12-02T08:24:55Z",
+                                "value": "[0.99]"
+                            }
+                        ],
+                        "metadata": {
+                            "ResolvedPrometheusQuery": "vector(0.99)"
+                        },
+                        "name": "success-rate",
+                        "phase": "Successful",
+                        "successful": 3
+                    }
+                ],
+                "phase": "Successful",
+                "runSummary": {
+                    "count": 1,
+                    "successful": 1
+                },
+                "startedAt": "2026-12-02T08:24:35Z"
+            }
+        }
+    ],
+    "kind": "List",
+    "metadata": {
+        "resourceVersion": ""
+    }
+}

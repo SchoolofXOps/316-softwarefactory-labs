@@ -1,0 +1,30 @@
+Run docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1	2026-12-02T08:01:48.6435661Z   platforms: all
+Run docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1	2026-12-02T08:01:57.2228940Z ##[group]Extracting available platforms
+Run docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069	2026-12-02T08:02:06.9394458Z       "platforms": "linux/amd64,linux/amd64/v2,linux/amd64/v3,linux/amd64/v4,linux/arm64,linux/riscv64,linux/ppc64le,linux/s390x,linux/386,linux/mips64le,linux/mips64,linux/loong64,linux/arm/v7,linux/arm/v6",
+Build and push	2026-12-02T08:02:07.6099746Z   platforms: linux/amd64,linux/arm64
+Build and push	2026-12-02T08:02:08.3127081Z       "platforms": "linux/amd64,linux/amd64/v2,linux/amd64/v3,linux/amd64/v4,linux/arm64,linux/riscv64,linux/ppc64le,linux/s390x,linux/386,linux/mips64le,linux/mips64,linux/loong64,linux/arm/v7,linux/arm/v6",
+Check both platforms are in the pushed image	2026-12-02T08:02:35.6978477Z ##[group]Run platforms=$(docker buildx imagetools inspect "$NAME@$DIGEST" --format '{{json .Manifest}}' \
+Check both platforms are in the pushed image	2026-12-02T08:02:35.6979370Z platforms=$(docker buildx imagetools inspect "$NAME@$DIGEST" --format '{{json .Manifest}}' \
+Check both platforms are in the pushed image	2026-12-02T08:02:35.6980132Z   | jq -r '[.manifests[].platform | "\(.os)/\(.architecture)"] | sort | join(",")')
+Check both platforms are in the pushed image	2026-12-02T08:02:35.6980668Z echo "pushed $NAME@$DIGEST for $platforms"
+Check both platforms are in the pushed image	2026-12-02T08:02:35.6981118Z test "$platforms" = "linux/amd64,linux/arm64"
+Check both platforms are in the pushed image	2026-12-02T08:02:35.6981555Z {
+Check both platforms are in the pushed image	2026-12-02T08:02:35.6981842Z   echo "### Image"
+Check both platforms are in the pushed image	2026-12-02T08:02:35.6982238Z   echo
+Check both platforms are in the pushed image	2026-12-02T08:02:35.6982644Z   echo "\`$NAME@$DIGEST\`, built from \`$GITHUB_SHA\` for $platforms."
+Check both platforms are in the pushed image	2026-12-02T08:02:35.6983170Z } >> "$GITHUB_STEP_SUMMARY"
+Check both platforms are in the pushed image	2026-12-02T08:02:35.7004858Z shell: /usr/bin/bash -e {0}
+Check both platforms are in the pushed image	2026-12-02T08:02:35.7005268Z env:
+Check both platforms are in the pushed image	2026-12-02T08:02:35.7005700Z   NAME: ghcr.io/owner/repo
+Check both platforms are in the pushed image	2026-12-02T08:02:35.7006747Z   DIGEST: sha256:ae8166e159a69043cbc4f02f7bb7785b4c31308bffac9ed4ed7a1d6fdda8bff0
+Check both platforms are in the pushed image	2026-12-02T08:02:35.7007456Z ##[endgroup]
+Check both platforms are in the pushed image	2026-12-02T08:02:37.8010755Z pushed ghcr.io/owner/repo@sha256:ae8166e159a69043cbc4f02f7bb7785b4c31308bffac9ed4ed7a1d6fdda8bff0 for linux/amd64,linux/arm64
+Write the digest into the GitOps folder	2026-12-02T08:02:52.3479370Z ##[group]Run python3 -I factory/set_image.py --file deploy/courseflow/kustomization.yaml --name "$NAME" --digest "$DIGEST"
+Write the digest into the GitOps folder	2026-12-02T08:02:52.3920269Z set_image: deploy/courseflow/kustomization.yaml now names ghcr.io/owner/repo@sha256:ae8166e159a69043cbc4f02f7bb7785b4c31308bffac9ed4ed7a1d6fdda8bff0
+Push a branch and open the pull request	2026-12-02T08:02:52.4470889Z branch="deliver/$short"
+Push a branch and open the pull request	2026-12-02T08:02:52.4482517Z git push origin "HEAD:refs/heads/deliver/$short"
+Push a branch and open the pull request	2026-12-02T08:02:54.8213690Z remote: Create a pull request for 'deliver/aa578d5d808b' on GitHub by visiting:        
+Push a branch and open the pull request	2026-12-02T08:02:54.8214847Z remote:      https://github.com/OWNER/REPO/pull/new/deliver/aa578d5d808b        
+Push a branch and open the pull request	2026-12-02T08:02:54.8216410Z To https://github.com/OWNER/REPO
+Push a branch and open the pull request	2026-12-02T08:02:54.8224500Z  * [new branch]      HEAD -> deliver/aa578d5d808b
+Push a branch and open the pull request	2026-12-02T08:02:56.9767848Z https://github.com/OWNER/REPO/pull/79

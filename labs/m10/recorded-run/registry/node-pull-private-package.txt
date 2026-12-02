@@ -1,0 +1,7 @@
+REASON      MSG
+Scheduled   Successfully assigned default/pull-probe to factory-m10-control-plane
+Pulling     Pulling image "ghcr.io/owner/repo:sha-aa578d5d808b4ffe0a182fd0d422cd2cbf49e28b"
+Failed      Failed to pull image "ghcr.io/owner/repo:sha-aa578d5d808b4ffe0a182fd0d422cd2cbf49e28b": failed to pull and unpack image "ghcr.io/owner/repo:sha-aa578d5d808b4ffe0a182fd0d422cd2c
+Failed      Error: ErrImagePull
+BackOff     Back-off pulling image "ghcr.io/owner/repo:sha-aa578d5d808b4ffe0a182fd0d422cd2cbf49e28b"
+Failed      Error: ImagePullBackOff

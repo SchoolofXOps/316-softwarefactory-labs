@@ -1,0 +1,3 @@
+appproject.argoproj.io/courseflow created
+application.argoproj.io/courseflow configured
+connect: Argo CD now follows deploy/courseflow on main of http://gitmirror.gitmirror.svc.cluster.local/cgi-bin/git/courseflow.git

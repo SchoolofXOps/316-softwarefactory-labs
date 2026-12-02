@@ -1,0 +1,13 @@
+NAME         DESIRED   CURRENT   UP-TO-DATE   AVAILABLE   AGE
+courseflow   4         4         4            4           26m
+NAME                                    DESIRED   CURRENT   READY   AGE
+replicaset.apps/courseflow-5647dfcddd   0         0         0       26m
+replicaset.apps/courseflow-669dd64769   0         0         0       20m
+replicaset.apps/courseflow-6784b9d476   4         4         4       5m5s
+replicaset.apps/courseflow-7cdff5fbc9   0         0         0       13m
+
+NAME                              READY   STATUS    RESTARTS   AGE
+pod/courseflow-6784b9d476-8c6qc   1/1     Running   0          2m35s
+pod/courseflow-6784b9d476-9xd5p   1/1     Running   0          3m8s
+pod/courseflow-6784b9d476-kfvf9   1/1     Running   0          5m4s
+pod/courseflow-6784b9d476-kpdrn   1/1     Running   0          2m35s
