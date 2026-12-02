@@ -207,7 +207,7 @@ def test_no_step_that_runs_a_command_in_the_evaluate_job_has_a_secret_in_its_env
 
 def test_every_checkout_in_the_evaluate_job_discards_its_credentials():
     checkouts = [s for s in steps_of("evaluate") if "actions/checkout@" in s]
-    assert len(checkouts) == 2
+    assert len(checkouts) == 3  # the base's scripts, the candidate, the evaluator repository
     for step in checkouts:
         assert "persist-credentials: false" in step
 
@@ -262,7 +262,7 @@ def test_publish_needs_the_gate_and_only_starts_when_it_passed():
 def test_publish_checks_that_the_commit_is_the_change_that_was_evaluated_before_it_pushes():
     body = job_block("publish")
     assert "bind.py verify-published" in body
-    assert body.index("bind.py verify-published") < body.index("git push")
+    assert body.index("bind.py verify-published") < body.index("push origin")
     assert "head_tree" in body  # the commit's tree is written to the evidence
 
 
