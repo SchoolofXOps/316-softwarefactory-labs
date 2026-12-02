@@ -1,0 +1,16 @@
+FINDING gitleaks factory-canary docs/m9-scan-proof.md:1 (value not shown)
+FINDING semgrep shell-true tests/vendor/proof.py:5 (value not shown)
+FINDING semgrep eval-exec tests/vendor/proof.py:6 (value not shown)
+scan_gate: FAILED: 3 files, 3 findings, 0 scanner errors
+--- permissions_check.py: exit 1
+FAIL m9-proof.yml / t: step-0: the checkout needs persist-credentials: false
+FAIL m9-proof.yml / t: step-1: an expression inside a command or script (use env)
+FAIL m9-proof.yml / t: has write permission that no review allows: contents
+permissions_check: FAILED
+--- supply_chain_check.py pins: exit 1
+UNPINNED m9-proof.yml t/0: actions/checkout@v4
+pins: FAILED
+--- supply_chain_check.py images: exit 0
+images: ok
+--- supply_chain_check.py lock: exit 0
+policy_check: FAILED: permissions_check.py, supply_chain_check.py pins

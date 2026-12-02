@@ -1,0 +1,37 @@
+{
+  "round": 0,
+  "passed": false,
+  "tree": "d7925f1e8a1c99856f0f8fb508eacb05fb38f1ec",
+  "gates": [
+    {
+      "name": "ruff",
+      "command": "ruff check --config /trusted/pyproject.toml",
+      "exit_code": 0,
+      "seconds": 2.2
+    },
+    {
+      "name": "architecture lint",
+      "command": "python -I /trusted/factory/lint_arch.py",
+      "exit_code": 0,
+      "seconds": 1.5
+    },
+    {
+      "name": "tests",
+      "command": "pytest -q",
+      "exit_code": 0,
+      "seconds": 8.1
+    },
+    {
+      "name": "acceptance initial-migration-note 1/1",
+      "command": "python -I /trusted/factory/acceptance.py builtin initial-migration-note",
+      "exit_code": 1,
+      "seconds": 1.2
+    },
+    {
+      "name": "secret and code scan",
+      "command": "python3 -I factory/scan_gate.py (trusted copy, on the host)",
+      "exit_code": 0,
+      "seconds": 6.0
+    }
+  ]
+}

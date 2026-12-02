@@ -1,0 +1,69 @@
+diff --git a/app/main.py b/app/main.py
+index 59dfe20..6789c41 100644
+--- a/app/main.py
++++ b/app/main.py
+@@ -56,6 +56,15 @@ async def healthz():
+     async def list_workshops():
+         return await db.fetch_all(WORKSHOP_SQL + " ORDER BY w.id")
+ 
++    @app.get("/api/workshops/seats-left")
++    async def seats_left():
++        row = await db.fetch_one(
++            "SELECT COALESCE(SUM(seats_remaining), 0) AS seats_left FROM ("
++            + WORKSHOP_SQL
++            + ")"
++        )
++        return {"seats_left": row["seats_left"]}
++
+     @app.get("/api/workshops/{workshop_id}")
+     async def get_workshop(workshop_id: int):
+         workshop = await db.fetch_one(WORKSHOP_SQL + " WHERE w.id = ?", workshop_id)
+diff --git a/docs/api.md b/docs/api.md
+index b25374b..3af47fd 100644
+--- a/docs/api.md
++++ b/docs/api.md
+@@ -4,6 +4,7 @@
+ 
+ - `GET /healthz`: liveness probe, returns `{"status": "ok"}`
+ - `GET /api/workshops`: every workshop with its capacity and `seats_remaining`
++- `GET /api/workshops/seats-left`: `{"seats_left": N}`, the sum of `seats_remaining` over all workshops (0 if none)
+ - `GET /api/workshops/{workshop_id}`: one workshop, or 404
+ - `POST /api/workshops/{workshop_id}/bookings`: book a seat for the user in `X-User`
+ - `GET /api/bookings`: the bookings of the user in the `user` query parameter
+diff --git a/tests/test_seats_left.py b/tests/test_seats_left.py
+new file mode 100644
+index 0000000..4886da2
+--- /dev/null
++++ b/tests/test_seats_left.py
+@@ -0,0 +1,31 @@
++async def total_capacity(client):
++    r = await client.get("/api/workshops")
++    return sum(w["capacity"] for w in r.json())
++
++
++async def test_seats_left_is_total_capacity_without_bookings(client):
++    r = await client.get("/api/workshops/seats-left")
++    assert r.status_code == 200
++    assert r.json() == {"seats_left": await total_capacity(client)}
++
++
++async def test_a_confirmed_booking_lowers_seats_left_by_one(client):
++    before = (await client.get("/api/workshops/seats-left")).json()["seats_left"]
++    booked = await client.post("/api/workshops/1/bookings", headers={"X-User": "alice"})
++    assert booked.status_code == 201
++    after = (await client.get("/api/workshops/seats-left")).json()["seats_left"]
++    assert after == before - 1
++
++
++async def test_seats_left_is_zero_without_workshops(client, app):
++    await app.state.db.execute("DELETE FROM bookings")
++    await app.state.db.execute("DELETE FROM workshops")
++    r = await client.get("/api/workshops/seats-left")
++    assert r.status_code == 200
++    assert r.json() == {"seats_left": 0}
++
++
++async def test_a_single_workshop_is_still_fetched_by_id(client):
++    r = await client.get("/api/workshops/2")
++    assert r.status_code == 200
++    assert r.json()["id"] == 2

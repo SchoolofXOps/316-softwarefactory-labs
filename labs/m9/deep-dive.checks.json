@@ -1,0 +1,77 @@
+{
+  "describe": "Checks of the Module 9 Deep Dive. The first checks recreate their own scratch workflow and need no agent and no Actions run. The benchmark needs Docker. The last needs the optional hosted-runner run of section 2 and is expected to fail without it. Set M9_DD if you moved the scratch folder.",
+  "checks": [
+    {
+      "id": "dd-bad-workflow-refused",
+      "describe": "Deep Dive section 4: the permissions check refuses a workflow that does everything it forbids (exit 1)",
+      "run": "cd \"${COURSEFLOW_DIR:-.}\"; DD=${M9_DD:-$HOME/factory/dd-m9}; mkdir -p $DD/bad; printf '{\"jobs\": []}\\n' > $DD/empty.json; printf 'name: bad\\non: pull_request_target\\npermissions: write-all\\njobs:\\n  build:\\n    runs-on: ubuntu-latest\\n    steps:\\n      - uses: actions/checkout@v4\\n      - run: echo \"${{ github.event.pull_request.title }}\"\\n' > $DD/bad/bad.yml; uv run python factory/permissions_check.py --workflows $DD/bad --allowlist $DD/empty.json > /dev/null 2>&1; echo exit=$?",
+      "assert": {
+        "contains": "exit=1"
+      },
+      "weight": 3
+    },
+    {
+      "id": "dd-bad-workflow-findings",
+      "describe": "Deep Dive section 4: the permissions check reports at least three findings on that workflow",
+      "run": "cd \"${COURSEFLOW_DIR:-.}\"; DD=${M9_DD:-$HOME/factory/dd-m9}; mkdir -p $DD/bad; printf '{\"jobs\": []}\\n' > $DD/empty.json; printf 'name: bad\\non: pull_request_target\\npermissions: write-all\\njobs:\\n  build:\\n    runs-on: ubuntu-latest\\n    steps:\\n      - uses: actions/checkout@v4\\n      - run: echo \"${{ github.event.pull_request.title }}\"\\n' > $DD/bad/bad.yml; uv run python factory/permissions_check.py --workflows $DD/bad --allowlist $DD/empty.json --json 2>/dev/null | jq -r '\"findings=\\(.findings | length)\"'",
+      "assert": {
+        "matches": "^findings=([3-9]|[1-9][0-9])$"
+      },
+      "weight": 3
+    },
+    {
+      "id": "dd-pins-flags-tag",
+      "describe": "Deep Dive section 4: the pin check fails on an action referenced by tag",
+      "run": "cd \"${COURSEFLOW_DIR:-.}\"; DD=${M9_DD:-$HOME/factory/dd-m9}; mkdir -p $DD/bad; printf '{\"jobs\": []}\\n' > $DD/empty.json; printf 'name: bad\\non: pull_request_target\\npermissions: write-all\\njobs:\\n  build:\\n    runs-on: ubuntu-latest\\n    steps:\\n      - uses: actions/checkout@v4\\n      - run: echo \"${{ github.event.pull_request.title }}\"\\n' > $DD/bad/bad.yml; uv run python factory/supply_chain_check.py pins --workflows $DD/bad | tail -n 1",
+      "assert": {
+        "matches": "^pins: FAILED$"
+      },
+      "weight": 2
+    },
+    {
+      "id": "dd-credential-inventory",
+      "describe": "Deep Dive section 3: at least one job in your workflows names the model credential",
+      "run": "cd \"${COURSEFLOW_DIR:-.}\"; uv run python factory/permissions_check.py --json | jq -r '\"jobs_with_model_secret=\\([.jobs[] | select(.secrets | index(\"CLAUDE_CODE_OAUTH_TOKEN\"))] | length)\"'",
+      "assert": {
+        "matches": "^jobs_with_model_secret=[1-9]$"
+      },
+      "weight": 3
+    },
+    {
+      "id": "dd-lock-needs-person",
+      "describe": "Deep Dive section 5: the lock policy, run on your last lock-file change, says a person has to look at it",
+      "run": "DD=${M9_DD:-$HOME/factory/dd-m9}; jq -r '\"needs_person=\\(.needs_person)\"' $DD/lock-verdict.json 2>/dev/null || echo missing",
+      "assert": {
+        "matches": "^needs_person=true$"
+      },
+      "weight": 2
+    },
+    {
+      "id": "dd-dns-tests-pass",
+      "describe": "Deep Dive section 7: the DNS boundary tests pass",
+      "run": "cd \"${COURSEFLOW_DIR:-.}\"; uv run python -m pytest sandbox/tests/test_sandbox_boundaries.py -q -k \"lookup or reverse or without_dns or private_answer\" 2>&1 | tail -n 1",
+      "assert": {
+        "matches": "^[1-9][0-9]* passed"
+      },
+      "weight": 3
+    },
+    {
+      "id": "dd-startup-bench",
+      "describe": "Deep Dive section 1: the benchmark prints a median for a process, a default container and a hardened container",
+      "run": "cd \"${COURSEFLOW_DIR:-.}\"; deep-dive/m9/startup-bench.sh 3 2>/dev/null | grep -cE '^(process|default container|hardened container) +median'",
+      "assert": {
+        "matches": "^3$"
+      },
+      "weight": 2
+    },
+    {
+      "id": "dd-hosted-probes-optional",
+      "describe": "Deep Dive section 2 (optional, needs a run of sandbox-probes.yml on Actions): the latest run concluded success",
+      "run": "gh run list -R \"$COURSEFLOW_REPO\" --workflow sandbox-probes.yml --limit 1 --json conclusion --jq '.[0].conclusion'",
+      "assert": {
+        "matches": "^success$"
+      },
+      "weight": 1
+    }
+  ]
+}

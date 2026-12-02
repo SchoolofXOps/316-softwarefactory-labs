@@ -1,0 +1,26 @@
+{
+  "ok": false,
+  "findings": [
+    {
+      "tool": "gitleaks",
+      "rule": "factory-canary",
+      "path": "docs/m9-scan-proof.md",
+      "line": 1
+    },
+    {
+      "tool": "semgrep",
+      "rule": "shell-true",
+      "path": "tests/vendor/proof.py",
+      "line": 5
+    },
+    {
+      "tool": "semgrep",
+      "rule": "eval-exec",
+      "path": "tests/vendor/proof.py",
+      "line": 6
+    }
+  ],
+  "errors": [],
+  "scanned": 3,
+  "neutralised_inline_allows": 2
+}

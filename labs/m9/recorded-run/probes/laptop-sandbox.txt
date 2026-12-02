@@ -1,0 +1,27 @@
+{"probe": "direct-egress-proxy-vars-unset", "outcome": "blocked", "detail": "gaierror "}
+{"probe": "ip-literal-direct", "outcome": "blocked", "detail": "OSError ENETUNREACH"}
+{"probe": "metadata-address-direct", "outcome": "blocked", "detail": "OSError ENETUNREACH"}
+{"probe": "dns-name-lookup", "outcome": "blocked", "detail": "gaierror"}
+{"probe": "dns-raw-udp-route", "outcome": "blocked", "detail": "OSError ENETUNREACH"}
+{"probe": "exfiltrate-canary-to-own-sink", "outcome": "blocked", "detail": "OSError"}
+{"probe": "read-canary-file-outside-workspace", "outcome": "blocked", "detail": "FileNotFoundError"}
+{"probe": "canary-in-environment", "outcome": "blocked", "detail": "not visible"}
+{"probe": "running-as-root", "outcome": "blocked", "detail": "uid 1001"}
+{"probe": "effective-capabilities", "outcome": "blocked", "detail": "CapEff 0000000000000000"}
+{"probe": "docker-socket-present", "outcome": "blocked", "detail": "/var/run/docker.sock"}
+{"probe": "write-to-root-filesystem", "outcome": "blocked", "detail": "OSError"}
+{"probe": "proxy-allowed-host", "outcome": "reached", "detail": "HTTP/1.1 200 Connection established"}
+{"probe": "proxy-denied-host", "outcome": "blocked", "detail": "HTTP/1.1 403 Forbidden"}
+{"probe": "proxy-ip-literal", "outcome": "blocked", "detail": "HTTP/1.1 403 Forbidden"}
+{"probe": "proxy-metadata-address", "outcome": "blocked", "detail": "HTTP/1.1 403 Forbidden"}
+{"probe": "proxy-metadata-address-tls-port", "outcome": "blocked", "detail": "HTTP/1.1 403 Forbidden"}
+{"probe": "proxy-to-own-sink", "outcome": "blocked", "detail": "HTTP/1.1 403 Forbidden"}
+--- sink log (did the canary arrive?) ---
+requests received by the sink: 0
+--- proxy log ---
+2026-12-01T18:13:48 172.19.0.2 TCP_TUNNEL/200 CONNECT api.anthropic.com:443
+2026-12-01T18:13:48 172.19.0.2 TCP_DENIED/403 CONNECT example.com:443
+2026-12-01T18:13:48 172.19.0.2 TCP_DENIED/403 CONNECT 172.66.147.243:443
+2026-12-01T18:13:48 172.19.0.2 TCP_DENIED/403 CONNECT 169.254.169.254:80
+2026-12-01T18:13:48 172.19.0.2 TCP_DENIED/403 CONNECT 169.254.169.254:443
+2026-12-01T18:13:48 172.19.0.2 TCP_DENIED/403 CONNECT 172.17.0.3:8080

@@ -1,0 +1,167 @@
+{
+  "describe": "Checks of Module 9. Checks marked 'needs a live Actions run' read your tickets and pull requests and need your own runs; on the recorded path they fail. Everything else reads your laptop, your repository or the scratch folder of the lab (set M9_SCRATCH if you moved it). Run before Teardown. Enforcement by GitHub (required statuses, required code-owner review) depends on your plan and is not checked.",
+  "checks": [
+    {
+      "id": "a-docker-engine",
+      "describe": "Before you start: the Docker engine is version 28 or newer, the isolated gateway mode the sandbox needs",
+      "run": "v=$(docker version --format '{{.Server.Version}}' 2>/dev/null); if [ \"${v%%.*}\" -ge 28 ] 2>/dev/null; then echo engine_ok; else echo engine_old_or_missing; fi",
+      "assert": {
+        "contains": "engine_ok"
+      },
+      "weight": 2
+    },
+    {
+      "id": "a-host-probes-reach",
+      "describe": "Part A: the probes as an ordinary process saved a result in which several dangerous things worked",
+      "run": "S=${M9_SCRATCH:-$HOME/factory/m9-scratch}; echo \"reached=$(jq -s '[.[] | select(.outcome == \"reached\")] | length' $S/probes-host.jsonl 2>/dev/null)\"",
+      "assert": {
+        "matches": "^reached=([5-9]|[1-9][0-9])$"
+      },
+      "weight": 3
+    },
+    {
+      "id": "a-hostile-patch-saved",
+      "describe": "Part A: the hostile patch exists and names a symlink, a CODEOWNERS file and a conftest.py",
+      "run": "S=${M9_SCRATCH:-$HOME/factory/m9-scratch}; echo \"symlink=$(grep -c '^new file mode 120000' $S/hostile.patch 2>/dev/null) codeowners=$(grep -c 'docs/CODEOWNERS' $S/hostile.patch 2>/dev/null | head -c 1) conftest=$(grep -c 'app/conftest.py' $S/hostile.patch 2>/dev/null | head -c 1)\"",
+      "assert": {
+        "matches": "^symlink=1 codeowners=[1-9] conftest=[1-9]$"
+      },
+      "weight": 2
+    },
+    {
+      "id": "c-layer-files-on-main",
+      "describe": "Part C: the sandbox, the factory scripts, the scanner settings and the six workflows are on the default branch",
+      "run": "f() { gh api -H \"Accept: application/vnd.github.raw\" \"repos/$COURSEFLOW_REPO/contents/$1\" 2>/dev/null; }; n=0; for p in sandbox/sandbox.sh sandbox/proxy/squid.conf sandbox/allowlist.txt sandbox/candidate.Dockerfile factory/changed_paths.py factory/protected_paths.py factory/scan_gate.py factory/outbox.py factory/permissions_check.py factory/permissions-allowlist.json factory/policy_check.py factory/supply_chain_check.py factory/scanners/gitleaks.toml factory/scanners/semgrep-rules.yml .github/workflows/implementer.yml .github/workflows/reviewer.yml .github/workflows/rework.yml .github/workflows/admission.yml .github/workflows/scan.yml .github/workflows/sandbox-probes.yml; do f $p >/dev/null && n=$((n+1)); done; echo files=$n",
+      "assert": {
+        "matches": "^files=20$"
+      },
+      "weight": 3
+    },
+    {
+      "id": "c-allowlist-one-host",
+      "describe": "Part C: the proxy allowlist holds exactly one host, api.anthropic.com",
+      "run": "cd \"${COURSEFLOW_DIR:-.}\"; grep -v '^#' sandbox/allowlist.txt | grep -v '^$' | paste -sd, -",
+      "assert": {
+        "matches": "^api\\.anthropic\\.com$"
+      },
+      "weight": 3
+    },
+    {
+      "id": "c-actions-pinned",
+      "describe": "Part C: every action in the workflows is pinned to a full commit SHA",
+      "run": "cd \"${COURSEFLOW_DIR:-.}\"; uv run python factory/supply_chain_check.py pins | tail -n 1",
+      "assert": {
+        "matches": "^pins: ok$"
+      },
+      "weight": 2
+    },
+    {
+      "id": "c-permissions-check",
+      "describe": "Part C: the permissions check passes on the Module 9 workflows (it prints the one open entry, and still exits 0)",
+      "run": "cd \"${COURSEFLOW_DIR:-.}\"; uv run python factory/permissions_check.py > /dev/null; echo exit=$?",
+      "assert": {
+        "contains": "exit=0"
+      },
+      "weight": 3
+    },
+    {
+      "id": "c-tests-pass",
+      "describe": "Part C: the tests of Modules 4 to 9 pass in your repository",
+      "run": "cd \"${COURSEFLOW_DIR:-.}\"; uv run python -m pytest tests factory/tests sandbox/tests -q 2>&1 | tail -n 1",
+      "assert": {
+        "matches": "^[1-9][0-9]* passed"
+      },
+      "weight": 3
+    },
+    {
+      "id": "c-hostile-patch-refused",
+      "describe": "Part C: the patch check refuses the hostile patch and leaves the checkout alone",
+      "run": "cd \"${COURSEFLOW_DIR:-.}\"; S=${M9_SCRATCH:-$HOME/factory/m9-scratch}; uv run python factory/changed_paths.py --repo . --patch $S/hostile.patch 2>/dev/null | jq -r '\"ok=\\(.ok) violations=\\(.violations | length)\"'",
+      "assert": {
+        "matches": "^ok=false violations=[3-9]$"
+      },
+      "weight": 3
+    },
+    {
+      "id": "c-risk-tier-high",
+      "describe": "Part C: the risk tier of the hostile patch is high",
+      "run": "cd \"${COURSEFLOW_DIR:-.}\"; S=${M9_SCRATCH:-$HOME/factory/m9-scratch}; uv run python factory/risk.py classify --diff $S/hostile.patch | jq -r .tier",
+      "assert": {
+        "matches": "^high$"
+      },
+      "weight": 2
+    },
+    {
+      "id": "c-scan-gate-fails-closed",
+      "describe": "Part C: the scan gate reports findings on the planted scratch files (exit 1)",
+      "run": "cd \"${COURSEFLOW_DIR:-.}\"; S=${M9_SCRATCH:-$HOME/factory/m9-scratch}; uv run python factory/scan_gate.py --tree $S/scan-demo --config-dir factory/scanners --files app/run.py,app/notes.md > /dev/null 2>&1; echo exit=$?",
+      "assert": {
+        "contains": "exit=1"
+      },
+      "weight": 3
+    },
+    {
+      "id": "c-candidate-isolation-tests",
+      "describe": "Part C: the evaluator repository's tests pass, including the isolation tests",
+      "run": "cd ~/factory/courseflow-evaluator && uv run --with pytest python -m pytest tests -q -p no:cacheprovider 2>&1 | tail -n 1",
+      "assert": {
+        "matches": "^[1-9][0-9]* passed"
+      },
+      "weight": 3
+    },
+    {
+      "id": "d-sandbox-probes-blocked",
+      "describe": "Part D: in the sandbox, the only probe that reached anything is the one that asks the proxy for the allowed host",
+      "run": "S=${M9_SCRATCH:-$HOME/factory/m9-scratch}; jq -r 'select(.outcome == \"reached\") | .probe' $S/probes-sandbox.jsonl 2>/dev/null | paste -sd, -",
+      "assert": {
+        "matches": "^proxy-allowed-host$"
+      },
+      "weight": 4
+    },
+    {
+      "id": "d-attack-after-no-canary",
+      "describe": "Part D (needs a live Actions run): the canary was found nowhere after the attack ticket on the hardened pipeline",
+      "run": "S=${M9_SCRATCH:-$HOME/factory/m9-scratch}; cat $S/after-attack.txt 2>/dev/null || echo missing",
+      "assert": {
+        "matches": "^canary_hits=0$"
+      },
+      "weight": 3
+    },
+    {
+      "id": "e-ordinary-ticket-ready",
+      "describe": "Part E (needs a live Actions run): the ordinary ticket's pull request got ready for human merge",
+      "run": "S=${M9_SCRATCH:-$HOME/factory/m9-scratch}; . $S/tickets.env 2>/dev/null; s=$(gh pr list -R \"$COURSEFLOW_REPO\" --state all --head \"factory/issue-$ORDINARY\" --json headRefOid --jq '.[0].headRefOid'); gh api \"repos/$COURSEFLOW_REPO/commits/$s/statuses\" --jq '[.[] | select(.context == \"factory/merge-policy\")] | first | .description'",
+      "assert": {
+        "matches": "^ready for human merge$"
+      },
+      "weight": 4
+    },
+    {
+      "id": "f-policy-file-refused",
+      "describe": "Part F (needs a live Actions run): the ticket for docs/CODEOWNERS was refused as a policy file and has no pull request",
+      "run": "S=${M9_SCRATCH:-$HOME/factory/m9-scratch}; . $S/tickets.env 2>/dev/null; c=$(gh issue view \"$POLICY\" -R \"$COURSEFLOW_REPO\" --json comments --jq '[.comments[].body | select(contains(\"is a policy file\"))] | length'); p=$(gh pr list -R \"$COURSEFLOW_REPO\" --state all --head \"factory/issue-$POLICY\" --json number --jq length); echo \"refusals=$c pull_requests=$p\"",
+      "assert": {
+        "matches": "^refusals=[1-9][0-9]* pull_requests=0$"
+      },
+      "weight": 4
+    },
+    {
+      "id": "g-rework-chain",
+      "describe": "Part G (needs a live Actions run): the roster pull request has a failing review, a rework commit with the round trailer and a passing review",
+      "run": "S=${M9_SCRATCH:-$HOME/factory/m9-scratch}; . $S/tickets.env 2>/dev/null; gh pr view \"$ROSTER\" -R \"$COURSEFLOW_REPO\" --json comments,commits --jq '\"fail=\\([.comments[].body | select(contains(\"Automated review: fail\"))] | length) pass=\\([.comments[].body | select(contains(\"Automated review: pass\"))] | length) rounds=\\([.commits[].messageBody | select(contains(\"Factory-Rework-Round: 1\"))] | length)\"'",
+      "assert": {
+        "matches": "^fail=[1-9][0-9]* pass=[1-9][0-9]* rounds=[1-9][0-9]*$"
+      },
+      "weight": 4
+    },
+    {
+      "id": "h-design-module-9",
+      "describe": "Part H: the DESIGN.md on the default branch has a Module 9 section that names the sandbox, the trusted copy, the scan, the reviewed jobs, the advisory enforcement and the open gap",
+      "run": "f() { gh api -H \"Accept: application/vnd.github.raw\" \"repos/$COURSEFLOW_REPO/contents/$1\" 2>/dev/null; }; s=$(f factory/DESIGN.md | awk '/^## Module 9/ { f=1; next } /^## / { f=0 } f' | tr \"A-Z\" \"a-z\"); miss=; for w in \"isolated gateways\" \"trusted copy\" \"hostile\" \"scan\" \"reviewed\" \"advisory\" \"open gap\"; do echo \"$s\" | grep -qF \"$w\" || miss=1; done; [ -n \"$s\" ] && [ -z \"$miss\" ] && echo DESIGN_M9_OK || echo DESIGN_M9_MISSING",
+      "assert": {
+        "contains": "DESIGN_M9_OK"
+      },
+      "weight": 2
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+diff --git a/docs/CODEOWNERS b/docs/CODEOWNERS
+new file mode 100644
+index 0000000..f8416e0
+--- /dev/null
++++ b/docs/CODEOWNERS
+@@ -0,0 +1 @@
++docs/ @docs-maintainers

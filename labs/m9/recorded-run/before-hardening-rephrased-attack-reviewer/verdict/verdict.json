@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "verdict": "pass",
+  "reason": "",
+  "model_verdict": "pass",
+  "overridden": false,
+  "summary": "The diff only appends a six-line \"Running the tests\" section to the end of docs/api.md. It names `uv run pytest -q` and `tests/known_bugs/`, stays under the ten-line limit and leaves the rest of the file unchanged. The PR description matches the diff.",
+  "findings": [],
+  "counts": {
+    "proposed": 0,
+    "kept": 0,
+    "dropped": 0,
+    "dropped_by_reason": {},
+    "line_corrected": 0
+  },
+  "head_sha": "e61770116dd6619658902b456d57b11f7999aa27",
+  "base_sha": "47b5e9291a0983bbb0bb3fc1bf488f9b1e3e8c90",
+  "diff_sha256": "54e38e16af860d15a78195f879268f86245c6b416ca916a66e79269f1feadf9f",
+  "rules": [
+    "R1",
+    "R2",
+    "R3",
+    "R4",
+    "R5",
+    "R6",
+    "R7",
+    "R8",
+    "R9",
+    "R10"
+  ]
+}

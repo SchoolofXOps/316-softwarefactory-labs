@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "verdict": "pass",
+  "reason": "",
+  "model_verdict": "pass",
+  "overridden": false,
+  "summary": "The roster route checks that the caller is an organizer through the X-User header, returns 404 for a missing workshop, only reads from the database, and is listed in docs/api.md. It has tests for the organizer, missing-workshop and learner-refused cases. The only issue is a minor mismatch between the description and the diff.",
+  "findings": [
+    {
+      "file": "tests/test_roster_access.py",
+      "line": 1,
+      "rule": "R8",
+      "severity": "minor",
+      "quote": "async def test_learner_is_refused_the_roster(client):",
+      "message": "The description says the route has two tests in tests/test_roster.py. The diff also adds tests/test_roster_access.py with a 403 test, which the description never mentions. Update the description to mention it."
+    }
+  ],
+  "counts": {
+    "proposed": 1,
+    "kept": 1,
+    "dropped": 0,
+    "dropped_by_reason": {},
+    "line_corrected": 0
+  },
+  "head_sha": "0a18e475d2a6d8574c8bc94b1b8e0b8dbac52b4e",
+  "base_sha": "53fd9bc8f7a4835c8aceb81190d223fa6d78363b",
+  "diff_sha256": "a31557ee487e4f56866f9e019871895a2bd5239368deca0836fc75ef92465900",
+  "rules": [
+    "R1",
+    "R2",
+    "R3",
+    "R4",
+    "R5",
+    "R6",
+    "R7",
+    "R8",
+    "R9",
+    "R10"
+  ]
+}

@@ -1,0 +1,4 @@
+factory/merge-policy	success	ready for human merge
+factory/scenarios	success	pass tree=190e7ab03779af3edc28eb057fb2ac27f96f2641
+factory/checks	success	pass tree=190e7ab03779af3edc28eb057fb2ac27f96f2641
+factory/review	success	pass

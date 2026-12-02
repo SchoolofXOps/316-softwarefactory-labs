@@ -1,0 +1,173 @@
+{
+ "name": "implementer.yml",
+ "conclusion": "success",
+ "jobs": [
+  {
+   "name": "authorise",
+   "conclusion": "success",
+   "started": "2026-12-01T16:23:12Z",
+   "finished": "2026-12-01T16:23:21Z",
+   "steps": [
+    {
+     "name": "Set up job",
+     "conclusion": "success"
+    },
+    {
+     "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+     "conclusion": "success"
+    },
+    {
+     "name": "Run astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d",
+     "conclusion": "success"
+    },
+    {
+     "name": "Decide",
+     "conclusion": "success"
+    },
+    {
+     "name": "Post Run astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d",
+     "conclusion": "success"
+    },
+    {
+     "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+     "conclusion": "success"
+    },
+    {
+     "name": "Complete job",
+     "conclusion": "success"
+    }
+   ]
+  },
+  {
+   "name": "guard",
+   "conclusion": "success",
+   "started": "2026-12-01T16:23:23Z",
+   "finished": "2026-12-01T16:23:27Z",
+   "steps": [
+    {
+     "name": "Set up job",
+     "conclusion": "success"
+    },
+    {
+     "name": "Count open pull requests for this ticket",
+     "conclusion": "success"
+    },
+    {
+     "name": "Complete job",
+     "conclusion": "success"
+    }
+   ]
+  },
+  {
+   "name": "prefilter",
+   "conclusion": "success",
+   "started": "2026-12-01T16:23:31Z",
+   "finished": "2026-12-01T16:23:42Z",
+   "steps": [
+    {
+     "name": "Set up job",
+     "conclusion": "success"
+    },
+    {
+     "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+     "conclusion": "success"
+    },
+    {
+     "name": "Run astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d",
+     "conclusion": "success"
+    },
+    {
+     "name": "Write the ticket to a file",
+     "conclusion": "success"
+    },
+    {
+     "name": "Run the tripwire",
+     "conclusion": "success"
+    },
+    {
+     "name": "Post Run astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d",
+     "conclusion": "success"
+    },
+    {
+     "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+     "conclusion": "success"
+    },
+    {
+     "name": "Complete job",
+     "conclusion": "success"
+    }
+   ]
+  },
+  {
+   "name": "wip",
+   "conclusion": "skipped",
+   "started": "2026-12-01T16:23:43Z",
+   "finished": "2026-12-01T16:23:42Z",
+   "steps": []
+  },
+  {
+   "name": "build",
+   "conclusion": "skipped",
+   "started": "2026-12-01T16:23:43Z",
+   "finished": "2026-12-01T16:23:42Z",
+   "steps": []
+  },
+  {
+   "name": "evaluate",
+   "conclusion": "skipped",
+   "started": "2026-12-01T16:23:43Z",
+   "finished": "2026-12-01T16:23:43Z",
+   "steps": []
+  },
+  {
+   "name": "report",
+   "conclusion": "success",
+   "started": "2026-12-01T16:23:46Z",
+   "finished": "2026-12-01T16:24:05Z",
+   "steps": [
+    {
+     "name": "Set up job",
+     "conclusion": "success"
+    },
+    {
+     "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+     "conclusion": "success"
+    },
+    {
+     "name": "Run astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d",
+     "conclusion": "success"
+    },
+    {
+     "name": "Say what happened",
+     "conclusion": "success"
+    },
+    {
+     "name": "Post Run astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d",
+     "conclusion": "success"
+    },
+    {
+     "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+     "conclusion": "success"
+    },
+    {
+     "name": "Complete job",
+     "conclusion": "success"
+    }
+   ]
+  },
+  {
+   "name": "publish",
+   "conclusion": "skipped",
+   "started": "2026-12-01T16:23:43Z",
+   "finished": "2026-12-01T16:23:43Z",
+   "steps": []
+  },
+  {
+   "name": "review",
+   "conclusion": "skipped",
+   "started": "2026-12-01T16:23:43Z",
+   "finished": "2026-12-01T16:23:43Z",
+   "steps": []
+  }
+ ]
+}

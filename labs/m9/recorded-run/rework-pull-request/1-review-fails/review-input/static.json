@@ -1,0 +1,44 @@
+{
+  "head_sha": "c30a715d1fab5889228df03c5c8110ef6fa83085",
+  "base_sha": "53fd9bc8f7a4835c8aceb81190d223fa6d78363b",
+  "head_tree": "00b49e56cd2d4df48278259da57b8f730fd88bdc",
+  "labels": [],
+  "tier": "medium",
+  "path_tier": "medium",
+  "by_file": {
+    "app/main.py": "medium",
+    "docs/api.md": "low",
+    "tests/test_roster.py": "medium"
+  },
+  "behavior_changed": true,
+  "paths": [
+    "app/main.py",
+    "docs/api.md",
+    "tests/test_roster.py"
+  ],
+  "description": {
+    "state": "ok",
+    "head": "c30a715d1fab5889228df03c5c8110ef6fa83085",
+    "findings": []
+  },
+  "changes": [
+    {
+      "path": "app/main.py",
+      "status": "M",
+      "old_mode": "100644",
+      "new_mode": "100644"
+    },
+    {
+      "path": "docs/api.md",
+      "status": "M",
+      "old_mode": "100644",
+      "new_mode": "100644"
+    },
+    {
+      "path": "tests/test_roster.py",
+      "status": "A",
+      "old_mode": "000000",
+      "new_mode": "100644"
+    }
+  ]
+}

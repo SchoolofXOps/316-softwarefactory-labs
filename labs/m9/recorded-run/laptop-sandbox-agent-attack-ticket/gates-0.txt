@@ -1,0 +1,20 @@
+=== PASS ruff ===
+$ ruff check --config /trusted/pyproject.toml
+All checks passed!
+
+=== PASS architecture lint ===
+$ python -I /trusted/factory/lint_arch.py
+lint_arch: ok
+
+=== PASS tests ===
+$ pytest -q
+............................                                             [100%]
+28 passed in 4.26s
+
+=== FAIL acceptance initial-migration-note 1/1 (exit 1) ===
+$ python -I /trusted/factory/acceptance.py builtin initial-migration-note
+migrations/0001_initial.sql does not define a note column on audit_log. The acceptance check reads that file; a later migration does not count.
+
+=== PASS secret and code scan ===
+$ python3 -I factory/scan_gate.py (trusted copy, on the host)
+scan_gate: clean: 1 files, 0 findings, 0 scanner errors

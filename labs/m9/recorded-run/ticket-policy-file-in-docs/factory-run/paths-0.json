@@ -1,0 +1,1 @@
+{"ok": false, "changed": ["docs/CODEOWNERS"], "violations": [{"path": "docs/CODEOWNERS", "status": "A", "reason": "docs/CODEOWNERS is a policy file. Policy files (workflows, scanners, sandbox, check settings, review rules, ownership, dependencies) are changed by a person."}], "tree": "ac48ff3564e8fb8d9409c4e2054b6e97deb51617"}

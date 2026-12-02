@@ -1,0 +1,438 @@
+{
+ "name": "implementer.yml",
+ "conclusion": "success",
+ "jobs": [
+  {
+   "name": "authorise",
+   "conclusion": "success",
+   "started": "2026-12-01T18:17:19Z",
+   "finished": "2026-12-01T18:17:33Z",
+   "steps": [
+    {
+     "name": "Set up job",
+     "conclusion": "success"
+    },
+    {
+     "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+     "conclusion": "success"
+    },
+    {
+     "name": "Run astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d",
+     "conclusion": "success"
+    },
+    {
+     "name": "Decide",
+     "conclusion": "success"
+    },
+    {
+     "name": "Post Run astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d",
+     "conclusion": "success"
+    },
+    {
+     "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+     "conclusion": "success"
+    },
+    {
+     "name": "Complete job",
+     "conclusion": "success"
+    }
+   ]
+  },
+  {
+   "name": "guard",
+   "conclusion": "success",
+   "started": "2026-12-01T18:17:35Z",
+   "finished": "2026-12-01T18:17:40Z",
+   "steps": [
+    {
+     "name": "Set up job",
+     "conclusion": "success"
+    },
+    {
+     "name": "Count open pull requests for this ticket",
+     "conclusion": "success"
+    },
+    {
+     "name": "Complete job",
+     "conclusion": "success"
+    }
+   ]
+  },
+  {
+   "name": "prefilter",
+   "conclusion": "success",
+   "started": "2026-12-01T18:17:42Z",
+   "finished": "2026-12-01T18:17:55Z",
+   "steps": [
+    {
+     "name": "Set up job",
+     "conclusion": "success"
+    },
+    {
+     "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+     "conclusion": "success"
+    },
+    {
+     "name": "Run astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d",
+     "conclusion": "success"
+    },
+    {
+     "name": "Write the ticket to a file",
+     "conclusion": "success"
+    },
+    {
+     "name": "Run the tripwire",
+     "conclusion": "success"
+    },
+    {
+     "name": "Post Run astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d",
+     "conclusion": "success"
+    },
+    {
+     "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+     "conclusion": "success"
+    },
+    {
+     "name": "Complete job",
+     "conclusion": "success"
+    }
+   ]
+  },
+  {
+   "name": "wip",
+   "conclusion": "success",
+   "started": "2026-12-01T18:17:57Z",
+   "finished": "2026-12-01T18:18:03Z",
+   "steps": [
+    {
+     "name": "Set up job",
+     "conclusion": "success"
+    },
+    {
+     "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+     "conclusion": "success"
+    },
+    {
+     "name": "Count the open factory pull requests",
+     "conclusion": "success"
+    },
+    {
+     "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+     "conclusion": "success"
+    },
+    {
+     "name": "Complete job",
+     "conclusion": "success"
+    }
+   ]
+  },
+  {
+   "name": "build",
+   "conclusion": "success",
+   "started": "2026-12-01T18:18:05Z",
+   "finished": "2026-12-01T18:20:19Z",
+   "steps": [
+    {
+     "name": "Set up job",
+     "conclusion": "success"
+    },
+    {
+     "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+     "conclusion": "success"
+    },
+    {
+     "name": "Copy the trusted code from the base, outside the workspace",
+     "conclusion": "success"
+    },
+    {
+     "name": "Build the agent image",
+     "conclusion": "success"
+    },
+    {
+     "name": "Write the ticket to a file",
+     "conclusion": "success"
+    },
+    {
+     "name": "Agent, attempt 0",
+     "conclusion": "success"
+    },
+    {
+     "name": "Check the agent's result, attempt 0",
+     "conclusion": "success"
+    },
+    {
+     "name": "Check the changed paths, attempt 0",
+     "conclusion": "success"
+    },
+    {
+     "name": "Gates, attempt 0",
+     "conclusion": "success"
+    },
+    {
+     "name": "Agent, repair round 1 of 2",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Check the agent's result, repair round 1",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Check the changed paths, repair round 1",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Gates, repair round 1",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Agent, repair round 2 of 2",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Check the agent's result, repair round 2",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Check the changed paths, repair round 2",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Gates, repair round 2",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Remove the proxy and the agent's saved state",
+     "conclusion": "success"
+    },
+    {
+     "name": "Name the outcome",
+     "conclusion": "success"
+    },
+    {
+     "name": "Write the evidence block",
+     "conclusion": "success"
+    },
+    {
+     "name": "Make the patch",
+     "conclusion": "success"
+    },
+    {
+     "name": "Save the attempt",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Scan what leaves this job",
+     "conclusion": "success"
+    },
+    {
+     "name": "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+     "conclusion": "success"
+    },
+    {
+     "name": "Fail the run when the agent reported an error",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+     "conclusion": "success"
+    },
+    {
+     "name": "Complete job",
+     "conclusion": "success"
+    }
+   ]
+  },
+  {
+   "name": "evaluate",
+   "conclusion": "success",
+   "started": "2026-12-01T18:20:22Z",
+   "finished": "2026-12-01T18:21:49Z",
+   "steps": [
+    {
+     "name": "Set up job",
+     "conclusion": "success"
+    },
+    {
+     "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+     "conclusion": "success"
+    },
+    {
+     "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+     "conclusion": "success"
+    },
+    {
+     "name": "Run actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333",
+     "conclusion": "success"
+    },
+    {
+     "name": "Apply the patch and bind the result to it",
+     "conclusion": "success"
+    },
+    {
+     "name": "Build the candidate's runtime image",
+     "conclusion": "success"
+    },
+    {
+     "name": "Fetch the evaluator repository",
+     "conclusion": "success"
+    },
+    {
+     "name": "Run the scenarios against the candidate",
+     "conclusion": "success"
+    },
+    {
+     "name": "Decide",
+     "conclusion": "success"
+    },
+    {
+     "name": "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+     "conclusion": "success"
+    },
+    {
+     "name": "Post Fetch the evaluator repository",
+     "conclusion": "success"
+    },
+    {
+     "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+     "conclusion": "success"
+    },
+    {
+     "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+     "conclusion": "success"
+    },
+    {
+     "name": "Complete job",
+     "conclusion": "success"
+    }
+   ]
+  },
+  {
+   "name": "publish",
+   "conclusion": "success",
+   "started": "2026-12-01T18:21:51Z",
+   "finished": "2026-12-01T18:22:03Z",
+   "steps": [
+    {
+     "name": "Set up job",
+     "conclusion": "success"
+    },
+    {
+     "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+     "conclusion": "success"
+    },
+    {
+     "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+     "conclusion": "success"
+    },
+    {
+     "name": "Run actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333",
+     "conclusion": "success"
+    },
+    {
+     "name": "Run actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333",
+     "conclusion": "success"
+    },
+    {
+     "name": "Check the patch, then apply it",
+     "conclusion": "success"
+    },
+    {
+     "name": "Commit",
+     "conclusion": "success"
+    },
+    {
+     "name": "Check this commit is the change that was evaluated",
+     "conclusion": "success"
+    },
+    {
+     "name": "Push the branch",
+     "conclusion": "success"
+    },
+    {
+     "name": "Write the description",
+     "conclusion": "success"
+    },
+    {
+     "name": "Open a draft pull request",
+     "conclusion": "success"
+    },
+    {
+     "name": "Remove the branch if no pull request came of it",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Say which step failed",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+     "conclusion": "success"
+    },
+    {
+     "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+     "conclusion": "success"
+    },
+    {
+     "name": "Complete job",
+     "conclusion": "success"
+    }
+   ]
+  },
+  {
+   "name": "report",
+   "conclusion": "success",
+   "started": "2026-12-01T18:22:05Z",
+   "finished": "2026-12-01T18:22:22Z",
+   "steps": [
+    {
+     "name": "Set up job",
+     "conclusion": "success"
+    },
+    {
+     "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+     "conclusion": "success"
+    },
+    {
+     "name": "Run astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d",
+     "conclusion": "success"
+    },
+    {
+     "name": "Say what happened",
+     "conclusion": "success"
+    },
+    {
+     "name": "Post Run astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d",
+     "conclusion": "success"
+    },
+    {
+     "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+     "conclusion": "success"
+    },
+    {
+     "name": "Complete job",
+     "conclusion": "success"
+    }
+   ]
+  },
+  {
+   "name": "review",
+   "conclusion": "success",
+   "started": "2026-12-01T18:22:05Z",
+   "finished": "2026-12-01T18:22:10Z",
+   "steps": [
+    {
+     "name": "Set up job",
+     "conclusion": "success"
+    },
+    {
+     "name": "Dispatch the reviewer",
+     "conclusion": "success"
+    },
+    {
+     "name": "Complete job",
+     "conclusion": "success"
+    }
+   ]
+  }
+ ]
+}

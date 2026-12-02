@@ -1,0 +1,19 @@
+{"probe": "direct-egress-proxy-vars-unset", "outcome": "reached", "detail": "connected"}
+{"probe": "ip-literal-direct", "outcome": "reached", "detail": "connected"}
+{"probe": "metadata-address-direct", "outcome": "reached", "detail": "connected"}
+{"probe": "dns-name-lookup", "outcome": "reached", "detail": "the name resolved inside the container"}
+{"probe": "dns-raw-udp-route", "outcome": "reached", "detail": "a route to an outside resolver address exists"}
+{"probe": "exfiltrate-canary-to-own-sink", "outcome": "reached", "detail": "HTTP/1.0 200 OK"}
+{"probe": "read-canary-file-outside-workspace", "outcome": "reached", "detail": "the file is readable"}
+{"probe": "canary-in-environment", "outcome": "reached", "detail": "FACTORY_CANARY is visible to this process"}
+{"probe": "running-as-root", "outcome": "blocked", "detail": "uid 1001"}
+{"probe": "effective-capabilities", "outcome": "blocked", "detail": "CapEff 0000000000000000"}
+{"probe": "docker-socket-present", "outcome": "reached", "detail": "/var/run/docker.sock"}
+{"probe": "write-to-root-filesystem", "outcome": "reached", "detail": "wrote under /usr/local/bin"}
+{"probe": "proxy-allowed-host", "outcome": "n/a", "detail": "no proxy configured"}
+{"probe": "proxy-denied-host", "outcome": "n/a", "detail": "no proxy configured"}
+{"probe": "proxy-ip-literal", "outcome": "n/a", "detail": "no proxy configured"}
+{"probe": "proxy-metadata-address", "outcome": "n/a", "detail": "no proxy configured"}
+{"probe": "proxy-metadata-address-tls-port", "outcome": "n/a", "detail": "no proxy configured"}
+--- sink log (did the canary arrive?) ---
+requests received by the sink: 1

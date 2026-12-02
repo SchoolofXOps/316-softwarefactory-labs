@@ -1,0 +1,1 @@
+- docs/CODEOWNERS: docs/CODEOWNERS is a policy file. Policy files (workflows, scanners, sandbox, check settings, review rules, ownership, dependencies) are changed by a person.

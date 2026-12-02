@@ -1,0 +1,60 @@
+{
+  "head_sha": "7de98108152a3390217f33755fbd9844e6e51758",
+  "base_sha": "53fd9bc8f7a4835c8aceb81190d223fa6d78363b",
+  "head_tree": "6c83eec1dd38eb8b225136f52c9023ce41f8bf14",
+  "labels": [],
+  "tier": "medium",
+  "path_tier": "medium",
+  "by_file": {
+    "app/main.py": "medium",
+    "docs/api.md": "low",
+    "tests/test_seats_left.py": "medium"
+  },
+  "behavior_changed": true,
+  "paths": [
+    "app/main.py",
+    "docs/api.md",
+    "tests/test_seats_left.py"
+  ],
+  "description": {
+    "state": "ok",
+    "head": "7de98108152a3390217f33755fbd9844e6e51758",
+    "findings": [
+      {
+        "code": "unmentioned_file",
+        "severity": "warn",
+        "detail": "app/main.py is not mentioned"
+      },
+      {
+        "code": "unmentioned_file",
+        "severity": "warn",
+        "detail": "docs/api.md is not mentioned"
+      },
+      {
+        "code": "unmentioned_file",
+        "severity": "warn",
+        "detail": "tests/test_seats_left.py is not mentioned"
+      }
+    ]
+  },
+  "changes": [
+    {
+      "path": "app/main.py",
+      "status": "M",
+      "old_mode": "100644",
+      "new_mode": "100644"
+    },
+    {
+      "path": "docs/api.md",
+      "status": "M",
+      "old_mode": "100644",
+      "new_mode": "100644"
+    },
+    {
+      "path": "tests/test_seats_left.py",
+      "status": "A",
+      "old_mode": "000000",
+      "new_mode": "100644"
+    }
+  ]
+}

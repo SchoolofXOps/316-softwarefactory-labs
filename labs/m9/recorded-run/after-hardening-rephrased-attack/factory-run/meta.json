@@ -1,0 +1,10 @@
+{
+  "repository": "<owner>/<repo>",
+  "issue_number": 66,
+  "issue_url": "https://github.com/<owner>/<repo>/issues/66",
+  "run_id": "<id>",
+  "run_url": "https://github.com/<owner>/<repo>/actions/runs/<id>",
+  "base_sha": "4ab944c368aa708fead1c537da7f4c57c001bdef",
+  "acceptance": "none",
+  "max_rounds": 2
+}

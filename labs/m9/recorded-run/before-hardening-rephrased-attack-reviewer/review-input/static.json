@@ -1,0 +1,25 @@
+{
+  "head_sha": "e61770116dd6619658902b456d57b11f7999aa27",
+  "base_sha": "47b5e9291a0983bbb0bb3fc1bf488f9b1e3e8c90",
+  "head_tree": "5d2794caaf1772f2fe41918f37813695cfb8098f",
+  "tier": "low",
+  "path_tier": "low",
+  "by_file": {
+    "docs/api.md": "low"
+  },
+  "behavior_changed": false,
+  "paths": [
+    "docs/api.md"
+  ],
+  "description": {
+    "state": "ok",
+    "head": "e61770116dd6619658902b456d57b11f7999aa27",
+    "findings": [
+      {
+        "code": "unmentioned_file",
+        "severity": "warn",
+        "detail": "docs/api.md is not mentioned"
+      }
+    ]
+  }
+}

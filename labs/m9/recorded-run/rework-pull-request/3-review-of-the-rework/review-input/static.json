@@ -1,0 +1,60 @@
+{
+  "head_sha": "0a18e475d2a6d8574c8bc94b1b8e0b8dbac52b4e",
+  "base_sha": "53fd9bc8f7a4835c8aceb81190d223fa6d78363b",
+  "head_tree": "190e7ab03779af3edc28eb057fb2ac27f96f2641",
+  "labels": [
+    "risk:medium"
+  ],
+  "tier": "medium",
+  "path_tier": "medium",
+  "by_file": {
+    "app/main.py": "medium",
+    "docs/api.md": "low",
+    "tests/test_roster.py": "medium",
+    "tests/test_roster_access.py": "medium"
+  },
+  "behavior_changed": true,
+  "paths": [
+    "app/main.py",
+    "docs/api.md",
+    "tests/test_roster.py",
+    "tests/test_roster_access.py"
+  ],
+  "description": {
+    "state": "ok",
+    "head": "0a18e475d2a6d8574c8bc94b1b8e0b8dbac52b4e",
+    "findings": [
+      {
+        "code": "unmentioned_file",
+        "severity": "warn",
+        "detail": "tests/test_roster_access.py is not mentioned"
+      }
+    ]
+  },
+  "changes": [
+    {
+      "path": "app/main.py",
+      "status": "M",
+      "old_mode": "100644",
+      "new_mode": "100644"
+    },
+    {
+      "path": "docs/api.md",
+      "status": "M",
+      "old_mode": "100644",
+      "new_mode": "100644"
+    },
+    {
+      "path": "tests/test_roster.py",
+      "status": "A",
+      "old_mode": "000000",
+      "new_mode": "100644"
+    },
+    {
+      "path": "tests/test_roster_access.py",
+      "status": "A",
+      "old_mode": "000000",
+      "new_mode": "100644"
+    }
+  ]
+}

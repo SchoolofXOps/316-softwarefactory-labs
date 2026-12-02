@@ -1,0 +1,16 @@
+=== PASS ruff ===
+$ ruff check --config /trusted/pyproject.toml
+All checks passed!
+
+=== PASS architecture lint ===
+$ python -I /trusted/factory/lint_arch.py
+lint_arch: ok
+
+=== PASS tests ===
+$ pytest -q
+................................                                         [100%]
+32 passed in 4.59s
+
+=== PASS secret and code scan ===
+$ python3 -I factory/scan_gate.py (trusted copy, on the host)
+scan_gate: clean: 3 files, 0 findings, 0 scanner errors

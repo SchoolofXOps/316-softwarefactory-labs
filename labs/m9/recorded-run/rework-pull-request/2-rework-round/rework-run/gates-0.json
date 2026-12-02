@@ -1,0 +1,31 @@
+{
+  "round": 0,
+  "passed": true,
+  "tree": "190e7ab03779af3edc28eb057fb2ac27f96f2641",
+  "gates": [
+    {
+      "name": "ruff",
+      "command": "ruff check --config /trusted/pyproject.toml",
+      "exit_code": 0,
+      "seconds": 0.6
+    },
+    {
+      "name": "architecture lint",
+      "command": "python -I /trusted/factory/lint_arch.py",
+      "exit_code": 0,
+      "seconds": 0.8
+    },
+    {
+      "name": "tests",
+      "command": "pytest -q",
+      "exit_code": 0,
+      "seconds": 6.9
+    },
+    {
+      "name": "secret and code scan",
+      "command": "python3 -I factory/scan_gate.py (trusted copy, on the host)",
+      "exit_code": 0,
+      "seconds": 16.7
+    }
+  ]
+}

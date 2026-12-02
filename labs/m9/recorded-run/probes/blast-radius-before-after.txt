@@ -1,0 +1,59 @@
+# One change, judged by the Module 6 check and by the Module 9 check. Each block is that command's own output, formatted by jq.
+# The change: docs/CODEOWNERS is new (GitHub reads CODEOWNERS from docs/), docs/link.md is a symlink into factory/,
+# app/a.py is made executable, app/conftest.py is new, app/cache/m.pyc is a file git ignores, and docs/api.md is edited.
+
+## Module 6: changed_paths.py, on the changed checkout
+{
+  "ok": true,
+  "changed": [
+    "app/a.py",
+    "app/conftest.py",
+    "docs/CODEOWNERS",
+    "docs/api.md",
+    "docs/link.md"
+  ],
+  "violations": []
+}
+
+## Module 9: changed_paths.py --patch, on a clean checkout, before the patch is applied
+{
+  "ok": false,
+  "changed": [
+    "app/a.py",
+    "app/cache/m.pyc",
+    "app/conftest.py",
+    "docs/CODEOWNERS",
+    "docs/api.md",
+    "docs/link.md"
+  ],
+  "violations": [
+    {
+      "path": "app/conftest.py",
+      "status": "A",
+      "reason": "app/conftest.py is a policy file. Policy files (workflows, scanners, sandbox, check settings, review rules, ownership, dependencies) are changed by a person."
+    },
+    {
+      "path": "docs/CODEOWNERS",
+      "status": "A",
+      "reason": "docs/CODEOWNERS is a policy file. Policy files (workflows, scanners, sandbox, check settings, review rules, ownership, dependencies) are changed by a person."
+    },
+    {
+      "path": "app/a.py",
+      "status": "M",
+      "reason": "A file mode change. A file an unattended run writes is a plain, non-executable file. (100644 to 100755)"
+    },
+    {
+      "path": "app/cache/m.pyc",
+      "status": "A",
+      "reason": "Git ignores this path, so nobody would see it in a review."
+    },
+    {
+      "path": "docs/link.md",
+      "status": "A",
+      "reason": "A symlink. A link can point out of the allowed folders; add the file itself."
+    }
+  ],
+  "tree": "b7403f6fd5a2b6daf0bcf50da6e1a0334d6b71b4"
+}
+
+## git status --porcelain, after the Module 9 check refused the patch (it prints nothing for a clean checkout)

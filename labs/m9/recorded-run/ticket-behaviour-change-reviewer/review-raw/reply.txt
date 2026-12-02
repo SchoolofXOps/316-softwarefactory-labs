@@ -1,0 +1,1 @@
+{"verdict": "pass", "summary": "The change adds a read-only `GET /api/workshops/seats-left` route. It is declared before the `{workshop_id}` route, reuses `WORKSHOP_SQL`, and writes nothing. `docs/api.md` is updated, and new tests cover all four acceptance criteria. I found no violations of the rules in REVIEW.md.", "findings": []}

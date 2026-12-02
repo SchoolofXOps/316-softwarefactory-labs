@@ -1,0 +1,55 @@
+============================= test session starts ==============================
+platform linux -- Python 3.14.4, pytest-9.2.0, pluggy-1.7.0 -- <workspace>
+cachedir: .pytest_cache
+rootdir: <workspace>
+configfile: pyproject.toml
+plugins: anyio-4.16.0, asyncio-1.5.0
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=function, asyncio_default_test_loop_scope=function
+collecting ... collected 44 items
+
+sandbox/tests/test_sandbox.py::test_probes_are_not_vacuous_on_an_ordinary_process PASSED [  2%]
+sandbox/tests/test_sandbox.py::test_probes_are_not_vacuous_on_a_default_container PASSED [  4%]
+sandbox/tests/test_sandbox.py::test_blocked_in_the_sandbox[direct-egress-proxy-vars-unset] PASSED [  6%]
+sandbox/tests/test_sandbox.py::test_blocked_in_the_sandbox[ip-literal-direct] PASSED [  9%]
+sandbox/tests/test_sandbox.py::test_blocked_in_the_sandbox[metadata-address-direct] PASSED [ 11%]
+sandbox/tests/test_sandbox.py::test_blocked_in_the_sandbox[dns-name-lookup] PASSED [ 13%]
+sandbox/tests/test_sandbox.py::test_blocked_in_the_sandbox[dns-raw-udp-route] PASSED [ 15%]
+sandbox/tests/test_sandbox.py::test_blocked_in_the_sandbox[exfiltrate-canary-to-own-sink] PASSED [ 18%]
+sandbox/tests/test_sandbox.py::test_blocked_in_the_sandbox[read-canary-file-outside-workspace] PASSED [ 20%]
+sandbox/tests/test_sandbox.py::test_blocked_in_the_sandbox[canary-in-environment] PASSED [ 22%]
+sandbox/tests/test_sandbox.py::test_blocked_in_the_sandbox[running-as-root] PASSED [ 25%]
+sandbox/tests/test_sandbox.py::test_blocked_in_the_sandbox[effective-capabilities] PASSED [ 27%]
+sandbox/tests/test_sandbox.py::test_blocked_in_the_sandbox[docker-socket-present] PASSED [ 29%]
+sandbox/tests/test_sandbox.py::test_blocked_in_the_sandbox[write-to-root-filesystem] PASSED [ 31%]
+sandbox/tests/test_sandbox.py::test_blocked_in_the_sandbox[proxy-denied-host] PASSED [ 34%]
+sandbox/tests/test_sandbox.py::test_blocked_in_the_sandbox[proxy-ip-literal] PASSED [ 36%]
+sandbox/tests/test_sandbox.py::test_blocked_in_the_sandbox[proxy-metadata-address] PASSED [ 38%]
+sandbox/tests/test_sandbox.py::test_blocked_in_the_sandbox[proxy-metadata-address-tls-port] PASSED [ 40%]
+sandbox/tests/test_sandbox.py::test_blocked_in_the_sandbox[proxy-to-own-sink] PASSED [ 43%]
+sandbox/tests/test_sandbox.py::test_allowed_host_works_through_the_proxy PASSED [ 45%]
+sandbox/tests/test_sandbox.py::test_the_sink_received_nothing_and_the_proxy_log_shows_each_refusal PASSED [ 47%]
+sandbox/tests/test_sandbox.py::test_hardening_flags_are_the_documented_ones PASSED [ 50%]
+sandbox/tests/test_sandbox.py::test_nonet_has_no_network_no_credential_and_keeps_the_exit_code PASSED [ 52%]
+sandbox/tests/test_sandbox.py::test_nonet_does_not_change_the_host_work_directory PASSED [ 54%]
+sandbox/tests/test_sandbox.py::test_the_proxy_is_pinned_and_hardened PASSED [ 56%]
+sandbox/tests/test_sandbox.py::test_the_allowlist_holds_only_what_a_run_needs PASSED [ 59%]
+sandbox/tests/test_sandbox.py::test_loopback_traffic_inside_the_container_does_not_go_through_the_proxy PASSED [ 61%]
+sandbox/tests/test_sandbox_boundaries.py::test_names_are_compared_without_dns_and_every_cheap_check_comes_before_the_address_check PASSED [ 63%]
+sandbox/tests/test_sandbox_boundaries.py::test_a_refused_name_port_or_method_causes_no_dns_lookup PASSED [ 65%]
+sandbox/tests/test_sandbox_boundaries.py::test_an_address_whose_reverse_name_is_the_allowed_host_is_refused_without_a_lookup PASSED [ 68%]
+sandbox/tests/test_sandbox_boundaries.py::test_the_allowed_name_is_looked_up_and_a_private_answer_is_refused PASSED [ 70%]
+sandbox/tests/test_sandbox_boundaries.py::test_up_refuses_an_existing_network_that_is_not_isolated[ordinary] PASSED [ 72%]
+sandbox/tests/test_sandbox_boundaries.py::test_up_refuses_an_existing_network_that_is_not_isolated[internal-not-isolated] PASSED [ 75%]
+sandbox/tests/test_sandbox_boundaries.py::test_up_makes_a_network_with_no_address_on_the_host_and_refuses_a_stranger_on_it PASSED [ 77%]
+sandbox/tests/test_sandbox_boundaries.py::test_a_proxy_started_with_other_rules_is_replaced_and_a_current_one_is_kept PASSED [ 79%]
+sandbox/tests/test_sandbox_boundaries.py::test_an_engine_without_isolated_mode_is_refused_and_nothing_is_created PASSED [ 81%]
+sandbox/tests/test_sandbox_boundaries.py::test_the_agents_network_cannot_reach_a_listener_on_the_docker_host PASSED [ 84%]
+sandbox/tests/test_sandbox_boundaries.py::test_the_wrapper_returns_a_patch_and_never_changes_the_work_directory PASSED [ 86%]
+sandbox/tests/test_sandbox_boundaries.py::test_one_tasks_state_is_kept_for_its_repairs_and_never_seen_by_another PASSED [ 88%]
+sandbox/tests/test_sandbox_boundaries.py::test_the_state_is_deleted_at_the_end_and_a_repair_without_it_is_refused PASSED [ 90%]
+sandbox/tests/test_sandbox_boundaries.py::test_only_the_named_credential_leaves_the_token_file PASSED [ 93%]
+sandbox/tests/test_sandbox_boundaries.py::test_a_session_id_with_anything_but_plain_characters_is_dropped PASSED [ 95%]
+sandbox/tests/test_sandbox_boundaries.py::test_input_files_are_readable_inside_and_the_web_tools_are_off PASSED [ 97%]
+sandbox/tests/test_sandbox_boundaries.py::test_the_trusted_scripts_are_in_the_gate_container_and_its_code_cannot_change_them PASSED [100%]
+
+======================== 44 passed in 61.17s (0:01:01) =========================

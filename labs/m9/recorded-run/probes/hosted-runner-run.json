@@ -1,0 +1,62 @@
+{
+ "name": "sandbox-probes.yml",
+ "conclusion": "success",
+ "jobs": [
+  {
+   "name": "probes",
+   "conclusion": "success",
+   "started": "2026-12-01T18:13:27Z",
+   "finished": "2026-12-01T18:16:03Z",
+   "steps": [
+    {
+     "name": "Set up job",
+     "conclusion": "success"
+    },
+    {
+     "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+     "conclusion": "success"
+    },
+    {
+     "name": "Run astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d",
+     "conclusion": "success"
+    },
+    {
+     "name": "The engine these results are for",
+     "conclusion": "success"
+    },
+    {
+     "name": "Build the sandbox image",
+     "conclusion": "success"
+    },
+    {
+     "name": "Probes as an ordinary process of the runner",
+     "conclusion": "success"
+    },
+    {
+     "name": "Probes inside the sandbox",
+     "conclusion": "success"
+    },
+    {
+     "name": "The sandbox's tests",
+     "conclusion": "success"
+    },
+    {
+     "name": "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+     "conclusion": "success"
+    },
+    {
+     "name": "Post Run astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d",
+     "conclusion": "success"
+    },
+    {
+     "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+     "conclusion": "success"
+    },
+    {
+     "name": "Complete job",
+     "conclusion": "success"
+    }
+   ]
+  }
+ ]
+}
