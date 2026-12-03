@@ -1,0 +1,8 @@
+# autonomy run 47076965762 (push), success
+# Jobs
+demote: success (2026-12-03T09:32:04Z to 2026-12-03T09:32:15Z)
+propose: skipped (2026-12-03T09:32:03Z to 2026-12-03T09:32:02Z)
+
+# Key log lines (job | step | line)
+demote | Demote on a revert |     "action": "demoted",
+demote | Demote on a revert |     "record": {

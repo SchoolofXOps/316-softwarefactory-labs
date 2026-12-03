@@ -1,0 +1,6 @@
+# autonomy run 47075359000 (workflow_dispatch), success
+# Jobs
+propose: success (2026-12-03T09:22:25Z to 2026-12-03T09:22:40Z)
+demote: skipped (2026-12-03T09:22:24Z to 2026-12-03T09:22:23Z)
+
+# Key log lines (job | step | line)

@@ -1,0 +1,25 @@
+# dependency-update run 47076278183 (workflow_dispatch), success
+# Jobs
+make: success (2026-12-03T09:28:00Z to 2026-12-03T09:28:14Z)
+open: success (2026-12-03T09:28:17Z to 2026-12-03T09:28:34Z)
+check: success (2026-12-03T09:28:36Z to 2026-12-03T09:30:32Z)
+decide: success (2026-12-03T09:30:34Z to 2026-12-03T09:30:59Z)
+
+# Key log lines (job | step | line)
+make | Make the change with trusted code | Resolved 34 packages in 305ms
+make | Make the change with trusted code | Updated uvicorn v0.54.0 -> v0.55.0
+make | Make the change with trusted code |   "reasons": []
+check | Policy checks | --- permissions_check.py: exit 0
+check | Policy checks | --- supply_chain_check.py pins: exit 0
+check | Policy checks | --- supply_chain_check.py images: exit 0
+check | Policy checks | --- supply_chain_check.py lock: exit 0
+check | Policy checks |   "findings": []
+check | Policy checks | policy_check: ok
+check | Run the standing gates with the new version installed | run_gates exit code: 0
+check | Record what was checked | {"gates":"pass","policy":"pass","recognised":true,"package":"uvicorn","to":"0.55.0","tier":"low"}
+decide | The policy | {"provenance_ok":true,"provenance":"#116 was approved by a code owner at its final commit","owners":["LOGIN"],"demotions":[]}
+decide | The policy | {"outcome":"merge_without_human_review","tier":"low","reasons":[],"notes":["task class dependency-update is at merge for tier low in factory/autonomy.yaml: it merges without human review"]}
+decide | Record the merge, and sample one in N for a person |   "k": 2,
+decide | Record the merge, and sample one in N for a person |   "every": 2,
+decide | Record the merge, and sample one in N for a person |   "sampled": true,
+decide | Record the merge, and sample one in N for a person |   "issue": 118

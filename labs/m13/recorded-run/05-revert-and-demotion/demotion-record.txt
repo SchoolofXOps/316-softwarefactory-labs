@@ -1,0 +1,2 @@
+Commit statuses on the grant commit (the squash merge of #116), context factory/autonomy-demotion:
+failure  demote dependency-update low merge->repair grant=2026-12-03T09:22Z pr=#117  created 2026-12-03T09:32:12Z by github-actions[bot]

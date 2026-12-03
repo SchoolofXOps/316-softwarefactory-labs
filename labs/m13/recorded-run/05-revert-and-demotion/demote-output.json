@@ -1,0 +1,15 @@
+[
+  {
+    "action": "demoted",
+    "pr": 117,
+    "record": {
+      "class": "dependency-update",
+      "tier": "low",
+      "from": "merge",
+      "to": "repair",
+      "grant": "2026-12-03T09:22Z",
+      "pr": 117
+    },
+    "cause": "the revert of 717fabad3b69"
+  }
+]

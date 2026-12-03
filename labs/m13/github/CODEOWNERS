@@ -1,0 +1,23 @@
+# Last matching pattern wins (docs.github.com, "About code owners").
+# Replace @OWNER with your own GitHub user name, or with a team that has write access.
+# Users and teams listed here need write access to the repository, or the line is ignored.
+#
+# Everything has an owner, so a change that matches no other line still has one.
+*                       @OWNER
+# The files that make the factory work, and the rules it is judged by. The merge policy asks for
+# one of these owners to approve a change to them (risk tier high).
+/.github/               @OWNER
+/.claude/               @OWNER
+/factory/               @OWNER
+/AGENTS.md              @OWNER
+/REVIEW.md              @OWNER
+/pyproject.toml         @OWNER
+/uv.lock                @OWNER
+# The documents AGENTS.md tells every run to read are instructions too (merge policy: a change
+# to them needs a code owner whatever the risk tier).
+/docs/lessons-learned.md @OWNER
+/docs/architecture.md   @OWNER
+/docs/decisions/        @OWNER
+# Module 13: what the factory may do on its own. A promotion counts only when one of these owners
+# approves the pull request at its final commit (factory/autonomy_events.py checks it).
+/factory/autonomy.yaml  @OWNER

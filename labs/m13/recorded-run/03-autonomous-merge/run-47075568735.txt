@@ -1,0 +1,22 @@
+# dependency-update run 47075568735 (workflow_dispatch), success
+# Jobs
+check: success (2026-12-03T09:23:42Z to 2026-12-03T09:25:33Z)
+make: skipped (2026-12-03T09:23:41Z to 2026-12-03T09:23:40Z)
+open: skipped (2026-12-03T09:23:41Z to 2026-12-03T09:23:40Z)
+decide: success (2026-12-03T09:25:35Z to 2026-12-03T09:26:02Z)
+
+# Key log lines (job | step | line)
+check | Policy checks | --- permissions_check.py: exit 0
+check | Policy checks | --- supply_chain_check.py pins: exit 0
+check | Policy checks | --- supply_chain_check.py images: exit 0
+check | Policy checks | --- supply_chain_check.py lock: exit 0
+check | Policy checks |   "findings": []
+check | Policy checks | policy_check: ok
+check | Run the standing gates with the new version installed | run_gates exit code: 0
+check | Record what was checked | {"gates":"pass","policy":"pass","recognised":true,"package":"opentelemetry-api","to":"1.45.3","tier":"low"}
+decide | The policy | {"provenance_ok":true,"provenance":"#116 was approved by a code owner at its final commit","owners":["LOGIN"],"demotions":[]}
+decide | The policy | {"outcome":"merge_without_human_review","tier":"low","reasons":[],"notes":["task class dependency-update is at merge for tier low in factory/autonomy.yaml: it merges without human review"]}
+decide | Record the merge, and sample one in N for a person |   "k": 0,
+decide | Record the merge, and sample one in N for a person |   "every": 2,
+decide | Record the merge, and sample one in N for a person |   "sampled": false,
+decide | Record the merge, and sample one in N for a person |   "issue": null

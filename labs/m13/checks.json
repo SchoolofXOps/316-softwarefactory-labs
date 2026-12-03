@@ -1,0 +1,95 @@
+{
+  "describe": "Checks of Module 13. Run them from your clone (COURSEFLOW_DIR, default: the current folder) after `git pull`, before Teardown. COURSEFLOW_REPO is OWNER/REPO. Checks marked 'needs your own runs' read your pull requests, tickets and statuses through gh; on the recorded path they fail. The demotion record and the effective level survive Teardown: a commit status cannot be deleted.",
+  "checks": [
+    {
+      "id": "a-tests-pass",
+      "describe": "The Module 13 tests pass",
+      "run": "cd \"${COURSEFLOW_DIR:-.}\" && uv run python -m pytest factory/tests/test_autonomy.py factory/tests/test_dep_update.py factory/tests/test_m13_merge_policy.py factory/tests/test_merge_policy.py factory/tests/test_autonomy_events.py factory/tests/test_m13_approvers.py factory/tests/test_m13_workflows.py deep-dive/m13 -q -p no:cacheprovider 2>&1 | tail -1",
+      "assert": {
+        "matches": "^[0-9]+ passed in "
+      },
+      "weight": 3
+    },
+    {
+      "id": "a-policy-checks",
+      "describe": "The four new writing jobs are reviewed entries, and every action is pinned",
+      "run": "cd \"${COURSEFLOW_DIR:-.}\" && uv run python factory/permissions_check.py | tail -1 && uv run python factory/supply_chain_check.py pins | tail -1",
+      "assert": {
+        "matches": "permissions_check: ok\\s+pins: ok"
+      },
+      "weight": 2
+    },
+    {
+      "id": "a-autonomy-file-valid",
+      "describe": "factory/autonomy.yaml reads with no error, every grant with a reason, an approver and a date",
+      "run": "cd \"${COURSEFLOW_DIR:-.}\" && uv run python -I factory/autonomy.py check | tail -1",
+      "assert": {
+        "matches": "^autonomy: ok \\([0-9]+ grants\\)$"
+      },
+      "weight": 2
+    },
+    {
+      "id": "b-unknown-level-fails-closed",
+      "describe": "A level the code does not know counts as observe, and check fails",
+      "run": "cd \"${COURSEFLOW_DIR:-.}\" && T=$(mktemp -d) && sed 's/level: patch/level: autopilot/' factory/autonomy.yaml > \"$T/a.yaml\" && uv run python -I factory/autonomy.py level --file \"$T/a.yaml\" --class docs --tier low | jq -r .effective; uv run python -I factory/autonomy.py check --file \"$T/a.yaml\" > /dev/null; echo \"exit=$?\"; rm -rf \"${T:?}\"",
+      "assert": {
+        "matches": "^observe\\nexit=1$"
+      },
+      "weight": 2
+    },
+    {
+      "id": "b-policy-paths-never-merge",
+      "describe": "Instruction files, factory policy and protected paths never merge on their own, whatever autonomy.yaml says",
+      "run": "cd \"${COURSEFLOW_DIR:-.}\" && uv run python -m pytest factory/tests/test_m13_merge_policy.py -q -p no:cacheprovider -k 'never_merge or instruction' 2>&1 | tail -1",
+      "assert": {
+        "matches": "^[0-9]+ passed, [0-9]+ deselected in "
+      },
+      "weight": 2
+    },
+    {
+      "id": "c-promotion-approved",
+      "describe": "A promotion pull request was approved by a code owner and merged (needs your own runs)",
+      "run": "gh pr list --repo \"${COURSEFLOW_REPO:?set COURSEFLOW_REPO}\" --state merged --label autonomy:promotion --json number,reviewDecision --jq '[.[] | select(.reviewDecision == \"APPROVED\")] | length'",
+      "assert": {
+        "matches": "^[1-9][0-9]*$"
+      },
+      "weight": 2
+    },
+    {
+      "id": "c-merged-without-review",
+      "describe": "At least two dependency updates were merged by the factory without human review (needs your own runs)",
+      "run": "gh pr list --repo \"${COURSEFLOW_REPO:?set COURSEFLOW_REPO}\" --state merged --label autonomy:merged --json mergedBy --jq '[.[] | select(.mergedBy.login == \"app/github-actions\" or .mergedBy.login == \"github-actions\")] | length'",
+      "assert": {
+        "matches": "^([2-9]|[1-9][0-9]+)$"
+      },
+      "weight": 2
+    },
+    {
+      "id": "c-audit-ticket",
+      "describe": "The sampling audit opened a ticket for a person (needs your own runs)",
+      "run": "gh issue list --repo \"${COURSEFLOW_REPO:?set COURSEFLOW_REPO}\" --state all --label autonomy:audit --json title --jq '.[].title'",
+      "assert": {
+        "matches": "^Sampling audit: read #[0-9]+ \\(dependency-update, 1 in [0-9]+\\)"
+      },
+      "weight": 2
+    },
+    {
+      "id": "c-demotion-record",
+      "describe": "A revert wrote a demotion record on the grant's commit (survives Teardown)",
+      "run": "cd \"${COURSEFLOW_DIR:-.}\" && git fetch -q origin && sha=$(git log -1 --format=%H origin/main -- factory/autonomy.yaml) && gh api \"repos/${COURSEFLOW_REPO:?set COURSEFLOW_REPO}/commits/$sha/statuses\" --jq '.[] | select(.context == \"factory/autonomy-demotion\") | .description'",
+      "assert": {
+        "matches": "^demote dependency-update low merge->repair grant=\\S+ pr=#[0-9]+$"
+      },
+      "weight": 3
+    },
+    {
+      "id": "c-class-dropped",
+      "describe": "Read live, dependency-update at tier low is now repair, not merge (survives Teardown)",
+      "run": "cd \"${COURSEFLOW_DIR:-.}\" && git fetch -q origin && T=$(mktemp -d) && git show origin/main:factory/autonomy.yaml > \"$T/a.yaml\" && git show origin/main:.github/CODEOWNERS > \"$T/CODEOWNERS\" && uv run python -I factory/autonomy_events.py collect --repo \"${COURSEFLOW_REPO:?set COURSEFLOW_REPO}\" --branch main --codeowners \"$T/CODEOWNERS\" --out \"$T/live.json\" > /dev/null && uv run python -I factory/autonomy.py level --file \"$T/a.yaml\" --live \"$T/live.json\" --class dependency-update --tier low | jq -r '.granted + \" -> \" + .effective'; rm -rf \"${T:?}\"",
+      "assert": {
+        "matches": "^merge -> repair$"
+      },
+      "weight": 3
+    }
+  ]
+}

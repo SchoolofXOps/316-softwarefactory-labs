@@ -1,0 +1,22 @@
+{
+  "source": "Module 13 recorded run: the two dependency updates the factory merged on its own",
+  "autonomous_merges": [
+    {
+      "pr": 115,
+      "package": "opentelemetry-api 1.45.2 -> 1.45.3",
+      "run": 47075568735,
+      "check_minutes": 1.9,
+      "run_minutes": 2.4,
+      "reverted_after_minutes": null
+    },
+    {
+      "pr": 117,
+      "package": "uvicorn 0.54.0 -> 0.55.0",
+      "run": 47076278183,
+      "check_minutes": 1.9,
+      "run_minutes": 3.0,
+      "reverted_after_minutes": 1.2,
+      "revert_pr": 119
+    }
+  ]
+}

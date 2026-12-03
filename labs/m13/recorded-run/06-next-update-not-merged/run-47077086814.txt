@@ -1,0 +1,21 @@
+# dependency-update run 47077086814 (workflow_dispatch), success
+# Jobs
+make: success (2026-12-03T09:32:51Z to 2026-12-03T09:33:02Z)
+open: success (2026-12-03T09:33:04Z to 2026-12-03T09:33:22Z)
+check: success (2026-12-03T09:33:24Z to 2026-12-03T09:35:19Z)
+decide: success (2026-12-03T09:35:21Z to 2026-12-03T09:35:39Z)
+
+# Key log lines (job | step | line)
+make | Make the change with trusted code | Resolved 34 packages in 41ms
+make | Make the change with trusted code | Updated uvicorn v0.54.0 -> v0.55.0
+make | Make the change with trusted code |   "reasons": []
+check | Policy checks | --- permissions_check.py: exit 0
+check | Policy checks | --- supply_chain_check.py pins: exit 0
+check | Policy checks | --- supply_chain_check.py images: exit 0
+check | Policy checks | --- supply_chain_check.py lock: exit 0
+check | Policy checks |   "findings": []
+check | Policy checks | policy_check: ok
+check | Run the standing gates with the new version installed | run_gates exit code: 0
+check | Record what was checked | {"gates":"pass","policy":"pass","recognised":true,"package":"uvicorn","to":"0.55.0","tier":"low"}
+decide | The policy | {"provenance_ok":true,"provenance":"#116 was approved by a code owner at its final commit","owners":["LOGIN"],"demotions":[{"class":"dependency-update","tier":"low","from":"merge","to":"repair","grant":"2026-12-03T09:22Z","pr":117}]}
+decide | The policy | {"outcome":"ready_for_human_merge","tier":"low","reasons":[],"notes":["task class dependency-update, tier low: repair in factory/autonomy.yaml","demoted to repair after #117 was reverted or linked to an incident; a new reviewed grant clears it"]}

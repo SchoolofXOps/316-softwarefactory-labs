@@ -1,0 +1,21 @@
+# dependency-update run 47074730039 (workflow_dispatch), success
+# Jobs
+make: success (2026-12-03T09:18:38Z to 2026-12-03T09:18:48Z)
+open: success (2026-12-03T09:18:50Z to 2026-12-03T09:19:08Z)
+check: success (2026-12-03T09:19:10Z to 2026-12-03T09:21:27Z)
+decide: success (2026-12-03T09:21:29Z to 2026-12-03T09:21:41Z)
+
+# Key log lines (job | step | line)
+make | Make the change with trusted code | Resolved 34 packages in 242ms
+make | Make the change with trusted code | Updated opentelemetry-api v1.45.2 -> v1.45.3
+make | Make the change with trusted code |   "reasons": []
+check | Policy checks | --- permissions_check.py: exit 0
+check | Policy checks | --- supply_chain_check.py pins: exit 0
+check | Policy checks | --- supply_chain_check.py images: exit 0
+check | Policy checks | --- supply_chain_check.py lock: exit 0
+check | Policy checks |   "findings": []
+check | Policy checks | policy_check: ok
+check | Run the standing gates with the new version installed | run_gates exit code: 0
+check | Record what was checked | {"gates":"pass","policy":"pass","recognised":true,"package":"opentelemetry-api","to":"1.45.3","tier":"low"}
+decide | The policy | {"provenance_ok":false,"provenance":"the last change (15edc7b) was not merged through a pull request","owners":["LOGIN"],"demotions":[]}
+decide | The policy | {"outcome":"ready_for_human_merge","tier":"low","reasons":[],"notes":["task class dependency-update, tier low: patch in factory/autonomy.yaml"]}

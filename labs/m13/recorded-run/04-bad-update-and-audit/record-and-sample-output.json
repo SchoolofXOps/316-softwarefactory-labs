@@ -1,0 +1,12 @@
+{
+  "pr": 117,
+  "recorded": true
+}
+{
+  "pr": 117,
+  "class": "dependency-update",
+  "k": 2,
+  "every": 2,
+  "sampled": true,
+  "issue": 118
+}

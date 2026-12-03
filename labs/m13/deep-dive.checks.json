@@ -1,0 +1,41 @@
+{
+  "describe": "Checks of the Module 13 deep dive. Run them from your clone (COURSEFLOW_DIR, default: the current folder). M13_RECORDED is this module's recorded-run folder (default: recorded-run next to it, labs/m13/recorded-run in the labs clone).",
+  "checks": [
+    {
+      "id": "dd-tests-pass",
+      "describe": "The deep dive's tools pass their tests",
+      "run": "cd \"${COURSEFLOW_DIR:-.}\" && uv run python -m pytest deep-dive/m13 -q -p no:cacheprovider 2>&1 | tail -1",
+      "assert": {
+        "matches": "^[0-9]+ passed in "
+      },
+      "weight": 2
+    },
+    {
+      "id": "dd-floor-no-way-back",
+      "describe": "A later status cannot clear a demotion; only a reviewed new grant restores merge",
+      "run": "cd \"${COURSEFLOW_DIR:-.}\" && uv run python -I deep-dive/m13/floor_lab.py | awk '/tries to clear/{a=$NF} /writes a new grant/{b=$NF} END{print \"clear=\" a \" regrant=\" b}'",
+      "assert": {
+        "matches": "^clear=repair regrant=merge$"
+      },
+      "weight": 2
+    },
+    {
+      "id": "dd-sampling",
+      "describe": "One in five reads 4 of 20 merges, and leaves a bad change unread about half the time at a 5% bad rate",
+      "run": "cd \"${COURSEFLOW_DIR:-.}\" && uv run python -I deep-dive/m13/sampling_math.py | awk '$1==5 && $2==\"5%\" {print $3, $4}'",
+      "assert": {
+        "matches": "^4 45\\.9%$"
+      },
+      "weight": 2
+    },
+    {
+      "id": "dd-cost-from-runs",
+      "describe": "The cost model reads the recorded runs: 1 of 2 reverted, break-even 10% at 15 and 120 minutes",
+      "run": "cd \"${COURSEFLOW_DIR:-.}\" && uv run python -I deep-dive/m13/cost_model.py --runs \"${M13_RECORDED:?set M13_RECORDED}/runs.json\" --review-minutes 15 --error-minutes 120 | sed -n '1p;$p'",
+      "assert": {
+        "matches": "^bad rate in these runs: 1 of 2 [\\s\\S]*\\nbreak-even bad rate: 10\\.0% "
+      },
+      "weight": 2
+    }
+  ]
+}

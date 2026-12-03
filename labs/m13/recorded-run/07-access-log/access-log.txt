@@ -1,0 +1,7 @@
+# uvicorn access log for the same two requests, CourseFlow started the way its image starts it (uvicorn app.server:app). Client address redacted to CLIENT.
+## uvicorn 0.54.0
+INFO:     CLIENT - "GET /api/workshops/1 HTTP/1.1" 200 OK
+INFO:     CLIENT - "GET /api/workshops HTTP/1.1" 200 OK
+## uvicorn 0.55.0
+INFO:     CLIENT - "GET /api/workshops%2F1 HTTP/1.1" 200 OK
+INFO:     CLIENT - "GET /api/workshops HTTP/1.1" 200 OK
