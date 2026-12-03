@@ -1,0 +1,8 @@
+$ sandbox/sandbox.sh agent --task 105 ... (after three stopped runs in a row)
+sandbox: stopped before the run by the circuit breaker: The circuit breaker is open: 3 failed runs in a row.
+exit=2
+$ python3 factory/stop_controls.py reset --ledger LEDGER
+stop_controls: the breaker is closed; the next run may start
+$ sandbox/sandbox.sh agent --task 104 --task-ceiling 40000 ... (the same ticket again)
+sandbox: stopped before the run by the usage ceiling: This task's earlier rounds reached the usage ceiling.
+exit=2

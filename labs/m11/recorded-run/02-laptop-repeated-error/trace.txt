@@ -1,0 +1,11 @@
+$ python3 -I factory/telemetry.py trace telemetry
+claude_code.llm_request  1.30s  input_tokens=2 output_tokens=65 cache_read_tokens=14931 success=true attempt=1 stop_reason=tool_use
+claude_code.tool  1.97s  tool_name=Bash
+  claude_code.tool.blocked_on_user  0.01s
+  claude_code.tool.execution  1.96s  success=false
+claude_code.llm_request  1.21s  input_tokens=2 output_tokens=85 cache_read_tokens=19761 success=true attempt=1 stop_reason=tool_use
+claude_code.tool  1.84s  tool_name=Bash
+  claude_code.tool.blocked_on_user  0.00s
+  claude_code.tool.execution  1.84s  success=false
+claude_code.llm_request  1.21s  input_tokens=2 output_tokens=127 cache_read_tokens=19879 success=true attempt=1 stop_reason=tool_use
+claude_code.tool.blocked_on_user  0.00s

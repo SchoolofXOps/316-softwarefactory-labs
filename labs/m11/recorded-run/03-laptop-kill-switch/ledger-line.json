@@ -1,0 +1,26 @@
+{
+  "at": "2026-12-02T14:29:29Z",
+  "task": "103",
+  "commit": "LOCAL_COMMIT",
+  "exit_code": 3,
+  "stopped_by": "kill_switch",
+  "wall_seconds": 11,
+  "turns": null,
+  "duration_s": null,
+  "tool_calls": 2,
+  "tool_calls_by_name": {
+    "Bash": 2
+  },
+  "tokens": {
+    "input": 4,
+    "output": 45,
+    "cache_read": 34658,
+    "cache_creation": 4914,
+    "total": 39621
+  },
+  "tokens_source": "stream",
+  "cost_reported_usd": null,
+  "model": "MODEL_ID",
+  "is_error": true,
+  "subtype": null
+}

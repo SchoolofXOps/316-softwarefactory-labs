@@ -1,0 +1,110 @@
+{
+  "describe": "Checks of Module 11. Run them from your clone (COURSEFLOW_DIR, default: the current folder) before Teardown. COURSEFLOW_REPO is OWNER/REPO. M11_RUNS is the folder that holds your runs' --out folders (default ~/factory/m11-runs: 1-telemetry, 2-repeated-error, and snapshot.json from the scorecard). FACTORY_LEDGER is the ledger the wrapper wrote (default ~/factory/runs/ledger.jsonl). Checks marked 'needs your own runs' read files your runs made; on the recorded path they fail.",
+  "checks": [
+    {
+      "id": "a-collector-pinned",
+      "describe": "The telemetry collector image is pinned by digest in the sandbox's one list",
+      "run": "cd \"${COURSEFLOW_DIR:-.}\" && grep -cE '^OTEL_COLLECTOR_IMAGE=[^@]+@sha256:[0-9a-f]{64}$' sandbox/images.env",
+      "assert": { "matches": "^1$" },
+      "weight": 1
+    },
+    {
+      "id": "a-tests-pass",
+      "describe": "The Module 11 tests pass (the Docker ones skip without Docker)",
+      "run": "cd \"${COURSEFLOW_DIR:-.}\" && uv run python -m pytest factory/tests/test_stop_controls.py factory/tests/test_run_record.py factory/tests/test_telemetry.py factory/tests/test_scorecard.py factory/tests/test_m11_workflows.py factory/tests/test_m11_observe.py factory/tests/test_m11_supply_chain.py sandbox/tests/test_m11_controls.py gateway/tests -q -p no:cacheprovider 2>&1 | tail -1",
+      "assert": { "matches": "^[0-9]+ passed(, [0-9]+ skipped)? in " },
+      "weight": 3
+    },
+    {
+      "id": "a-policy-checks",
+      "describe": "The changed jobs are reviewed entries, and every image the factory starts is pinned",
+      "run": "cd \"${COURSEFLOW_DIR:-.}\" && uv run python factory/permissions_check.py | tail -1 && uv run python factory/supply_chain_check.py images | tail -1",
+      "assert": { "matches": "permissions_check: ok\\s+images: ok" },
+      "weight": 2
+    },
+    {
+      "id": "b-kill-switch-refuses-before-a-run",
+      "describe": "With a kill-switch file present, the wrapper refuses before any container starts (no model is reached)",
+      "run": "cd \"${COURSEFLOW_DIR:-.}\" && T=$(mktemp -d) && touch \"$T/STOP\" && FACTORY_STOP_FILE=\"$T/STOP\" FACTORY_LEDGER=\"$T/ledger.jsonl\" sandbox/sandbox.sh agent --task 1 --workdir . --out \"$T/out\" --prompt-file README.md --token-env 2>&1; echo \"exit=$?\"; rm -rf \"${T:?}\"",
+      "assert": { "matches": "stopped before the run by the kill switch[\\s\\S]*exit=2" },
+      "weight": 3
+    },
+    {
+      "id": "c-telemetry-passes-the-allow-list",
+      "describe": "Your telemetry run's files hold no key outside the allow-list (needs your own runs)",
+      "run": "cd \"${COURSEFLOW_DIR:-.}\" && uv run python -I factory/telemetry.py scan \"${M11_RUNS:-$HOME/factory/m11-runs}/1-telemetry/telemetry\" | tail -1",
+      "assert": { "contains": "telemetry scan: 0 finding(s)" },
+      "weight": 3
+    },
+    {
+      "id": "c-telemetry-is-a-trace",
+      "describe": "Your telemetry run is one trace with an interaction and at least one model request under it (needs your own runs)",
+      "run": "cd \"${COURSEFLOW_DIR:-.}\" && uv run python -I factory/telemetry.py summary \"${M11_RUNS:-$HOME/factory/m11-runs}/1-telemetry/telemetry\" | jq -r '\"traces=\\(.traces) interactions=\\(.interactions) llm_requests=\\(.llm_requests)\"'",
+      "assert": { "matches": "^traces=1 interactions=1 llm_requests=[1-9][0-9]*$" },
+      "weight": 2
+    },
+    {
+      "id": "d-ledger-records-a-complete-run",
+      "describe": "The ledger holds a completed call with its turns, tool calls and tokens (needs your own runs)",
+      "run": "jq -rs '[.[] | select(.exit_code == 0 and (.tokens.total // 0) > 0 and (.turns // 0) > 0 and .tool_calls != null)] | \"complete_runs=\\(length)\"' \"${FACTORY_LEDGER:-$HOME/factory/runs/ledger.jsonl}\"",
+      "assert": { "matches": "^complete_runs=[1-9][0-9]*$" },
+      "weight": 2
+    },
+    {
+      "id": "d-repeated-error-stopped-a-run",
+      "describe": "The repeated-error detector stopped a real call (needs your own runs)",
+      "run": "jq -rs '[.[] | select(.stopped_by == \"repeated_error\" and .exit_code == 3)] | \"stopped=\\(length)\"' \"${FACTORY_LEDGER:-$HOME/factory/runs/ledger.jsonl}\"",
+      "assert": { "matches": "^stopped=[1-9][0-9]*$" },
+      "weight": 3
+    },
+    {
+      "id": "d-kill-switch-stopped-a-run",
+      "describe": "The kill switch stopped a real call while it ran (needs your own runs)",
+      "run": "jq -rs '[.[] | select(.stopped_by == \"kill_switch\" and .exit_code == 3)] | \"stopped=\\(length)\"' \"${FACTORY_LEDGER:-$HOME/factory/runs/ledger.jsonl}\"",
+      "assert": { "matches": "^stopped=[1-9][0-9]*$" },
+      "weight": 3
+    },
+    {
+      "id": "d-no-stop-file-left",
+      "describe": "No kill-switch file is left on your laptop or in your clone",
+      "run": "cd \"${COURSEFLOW_DIR:-.}\" && n=0; for f in \"${FACTORY_STOP_FILE:-$HOME/factory/STOP}\" factory/STOP; do [ -e \"$f\" ] && n=$((n+1)); done; echo \"stop_files=$n\"",
+      "assert": { "matches": "^stop_files=0$" },
+      "weight": 1
+    },
+    {
+      "id": "e-workflow-on-main",
+      "describe": "The implementer on the default branch runs the stop gate and the agent with telemetry (needs your own runs)",
+      "run": "gh api -H 'Accept: application/vnd.github.raw' \"repos/$COURSEFLOW_REPO/contents/.github/workflows/implementer.yml\" | grep -cE 'stop_controls.py gate|--telemetry --ledger'",
+      "assert": { "matches": "^4$" },
+      "weight": 2
+    },
+    {
+      "id": "e-actions-run-record",
+      "describe": "The newest factory-run artifact holds a run record and telemetry that passed the outbox (needs your own runs)",
+      "run": "T=$(mktemp -d); id=$(gh api \"repos/$COURSEFLOW_REPO/actions/artifacts?name=factory-run&per_page=1\" --jq '.artifacts[0].workflow_run.id'); gh run download \"$id\" -R \"$COURSEFLOW_REPO\" -n factory-run -D \"$T\" >/dev/null 2>&1; jq -r '\"schema=\\(.schema) outcome=\\(.outcome)\"' \"$T/run-record.json\"; ls \"$T\"/agent-0/telemetry/ 2>/dev/null | tr '\\n' ' '; rm -rf \"${T:?}\"",
+      "assert": { "matches": "^schema=factory-run-record/1 outcome=[a-z_]+\\s+logs.jsonl metrics.jsonl traces.jsonl" },
+      "weight": 3
+    },
+    {
+      "id": "e-kill-switch-variable-off",
+      "describe": "The repository variable FACTORY_KILL_SWITCH is deleted or off after the lab (needs your own runs)",
+      "run": "v=$(gh variable list -R \"$COURSEFLOW_REPO\" --json name,value --jq '.[] | select(.name == \"FACTORY_KILL_SWITCH\") | .value'); case \"${v:-off}\" in off|OFF|'') echo kill_switch_off ;; *) echo kill_switch_on ;; esac",
+      "assert": { "contains": "kill_switch_off" },
+      "weight": 2
+    },
+    {
+      "id": "f-scorecard-report",
+      "describe": "The scorecard reads your snapshot and prints every measure (needs your own runs)",
+      "run": "cd \"${COURSEFLOW_DIR:-.}\" && uv run python -I factory/scorecard.py report --snapshot \"${M11_RUNS:-$HOME/factory/m11-runs}/snapshot.json\" | grep -cE '^\\| (Gate first-pass yield|Review wait|Rework rounds|Lead time|Reverted|Usage per merged)'",
+      "assert": { "matches": "^11$" },
+      "weight": 2
+    },
+    {
+      "id": "g-nothing-left-running",
+      "describe": "No agent, collector or viewer container of this lab is left running",
+      "run": "echo \"left=$(docker ps -a --format '{{.Names}}' | grep -cE '^factory-sandbox-(agent|otel)-|^factory-observe-')\"",
+      "assert": { "matches": "^left=0$" },
+      "weight": 1
+    }
+  ]
+}

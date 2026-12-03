@@ -1,0 +1,56 @@
+{
+  "schema": "factory-run-record/1",
+  "repository": "OWNER/REPO",
+  "run_id": "46905582386",
+  "ticket": 89,
+  "task": "issue-89",
+  "commit": "f79727d6adf9dfae2a93c40ad18e780ad1851f14",
+  "tree": "74a8081b1b037462aa5515d9bcdbb6933dd71b4b",
+  "model": "MODEL_ID",
+  "outcome": "pr_ready",
+  "rounds_used": 0,
+  "rounds": [
+    {
+      "round": 0,
+      "turns": 7,
+      "duration_s": 20.827,
+      "tool_calls": 5,
+      "tool_calls_by_name": {
+        "Read": 1,
+        "Skill": 1,
+        "Grep": 1,
+        "Bash": 2
+      },
+      "tokens": {
+        "input": 10,
+        "output": 767,
+        "cache_read": 78292,
+        "cache_creation": 7345,
+        "total": 86414
+      },
+      "tokens_source": "result",
+      "cost_reported_usd": 0.0448992,
+      "model": "MODEL_ID",
+      "is_error": false,
+      "subtype": "success",
+      "cost_share_usd": 0.0448992,
+      "wall_seconds": 22,
+      "stopped_by": null
+    }
+  ],
+  "totals": {
+    "turns": 7,
+    "tool_calls": 5,
+    "tokens": {
+      "input": 10,
+      "output": 767,
+      "cache_read": 78292,
+      "cache_creation": 7345,
+      "total": 86414
+    },
+    "cost_reported_usd": 0.0448992,
+    "duration_s": 20.827,
+    "wall_seconds": 22
+  },
+  "cost_note": "The cost is the client's own estimate from token counts. It is not a bill and not your plan's usage."
+}

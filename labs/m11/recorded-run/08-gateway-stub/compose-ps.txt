@@ -1,0 +1,3 @@
+db postgres:17.7-alpine@sha256:bb377b7239d2774ac8cc76f481596ce96c5a6b5e9d141f6d0a0ee371a6e7c0f2 running 5432/tcp
+litellm ghcr.io/berriai/litellm-database:v1.108.21@sha256:416d3a6b9adfb69002e9a4f9fc5a4eb4c77fd8fba4809f38256ea589c85eaac7 running 127.0.0.1:4000->4000/tcp
+stub python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 running 

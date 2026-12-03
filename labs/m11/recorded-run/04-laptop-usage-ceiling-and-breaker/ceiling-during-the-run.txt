@@ -1,0 +1,9 @@
+$ sandbox/sandbox.sh agent --name m11lab --task 104 --workdir . --out ~/factory/m11-runs/4-usage-ceiling \
+    --prompt-file route-list.md --max-turns 15 --timeout 300 --telemetry --ceiling 40000
+sandbox: the container was stopped, so its work was discarded and no patch was made
+sandbox: stopped after 6s by the usage ceiling: The run's tokens reached the ceiling.
+
+real	0m10.841s
+user	0m0.552s
+sys	0m0.589s
+exit=3

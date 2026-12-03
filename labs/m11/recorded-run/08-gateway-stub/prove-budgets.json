@@ -1,0 +1,88 @@
+{
+  "run_budget": 0.05,
+  "daily_cap": 0.08,
+  "requests": [
+    {
+      "key": "run-1",
+      "tag": "task-7",
+      "request": 1,
+      "status": 200,
+      "key_spend_after": 0.0
+    },
+    {
+      "key": "run-1",
+      "tag": "task-7",
+      "request": 2,
+      "status": 200,
+      "key_spend_after": 0.0
+    },
+    {
+      "key": "run-1",
+      "tag": "task-7",
+      "request": 3,
+      "status": 200,
+      "key_spend_after": 0.0
+    },
+    {
+      "key": "run-1",
+      "tag": "task-7",
+      "request": 4,
+      "status": 422,
+      "key_spend_after": 0.0,
+      "refused_because": "Budget has been exceeded",
+      "gateway_said": "{\"message\": \"Budget has been exceeded! Key=run-1-1796221309 [key] Current cost: 0.06, Max budget: 0.05\", \"type\": \"budget_exceeded\", \"param\": null, \"code\": \"422\"}"
+    },
+    {
+      "key": "run-2",
+      "tag": "task-8",
+      "request": 1,
+      "status": 200,
+      "key_spend_after": 0.0
+    },
+    {
+      "key": "run-2",
+      "tag": "task-8",
+      "request": 2,
+      "status": 422,
+      "key_spend_after": 0.0,
+      "refused_because": "Budget has been exceeded",
+      "gateway_said": "{\"message\": \"Budget has been exceeded! Team=fe1ddd07-c074-42d4-8b63-2b962d1fbbfc Current cost: 0.08329999999999999, Max budget: 0.08\", \"type\": \"budget_exceeded\", \"param\": null, \"code\": \"422\"}"
+    }
+  ],
+  "team_spend": 0.08,
+  "key_spend": {
+    "run-2": 0.02,
+    "run-1": 0.06
+  },
+  "spend_by_tag": {
+    "task-8": {
+      "spend": 0.02,
+      "requests": 1
+    },
+    "task-7": {
+      "spend": 0.06,
+      "requests": 3
+    }
+  },
+  "accepted": 4,
+  "refused": [
+    {
+      "key": "run-1",
+      "tag": "task-7",
+      "request": 4,
+      "status": 422,
+      "key_spend_after": 0.0,
+      "refused_because": "Budget has been exceeded",
+      "gateway_said": "{\"message\": \"Budget has been exceeded! Key=run-1-1796221309 [key] Current cost: 0.06, Max budget: 0.05\", \"type\": \"budget_exceeded\", \"param\": null, \"code\": \"422\"}"
+    },
+    {
+      "key": "run-2",
+      "tag": "task-8",
+      "request": 2,
+      "status": 422,
+      "key_spend_after": 0.0,
+      "refused_because": "Budget has been exceeded",
+      "gateway_said": "{\"message\": \"Budget has been exceeded! Team=fe1ddd07-c074-42d4-8b63-2b962d1fbbfc Current cost: 0.08329999999999999, Max budget: 0.08\", \"type\": \"budget_exceeded\", \"param\": null, \"code\": \"422\"}"
+    }
+  ]
+}

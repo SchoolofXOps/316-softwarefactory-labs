@@ -1,0 +1,8 @@
+$ sandbox/sandbox.sh agent --name m11lab --task 101 --workdir . --out ~/factory/m11-runs/1-telemetry \
+    --prompt-file route-list.md --max-turns 15 --timeout 400 --telemetry --ceiling 3000000
+sandbox: agent finished in 40s, patch 1272 bytes (not applied)
+
+real	0m48.559s
+user	0m1.219s
+sys	0m1.016s
+exit=0

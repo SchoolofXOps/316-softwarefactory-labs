@@ -1,0 +1,1 @@
+{"stop": true, "control": "usage_ceiling", "tokens": 41899, "ceiling": 40000, "why": "The run's tokens reached the ceiling."}

@@ -1,0 +1,11 @@
+$ sandbox/sandbox.sh agent --name m11lab --task 102 --workdir . --out ~/factory/m11-runs/2-repeated-error \
+    --prompt-file repeat-error.md --max-turns 15 --timeout 300 --telemetry --ceiling 3000000
+fatal: not a git repository (or any parent up to mount point /)
+Stopping at filesystem boundary (GIT_DISCOVERY_ACROSS_FILESYSTEM not set).
+sandbox: no patch could be made
+sandbox: stopped after 12s by the repeated error: The same tool error came back 3 times.
+
+real	0m16.260s
+user	0m0.666s
+sys	0m0.661s
+exit=3

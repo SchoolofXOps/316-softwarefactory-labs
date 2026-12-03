@@ -1,0 +1,40 @@
+{
+  "describe": "Checks of the Module 11 deep dive. Run them from your clone (COURSEFLOW_DIR, default: the current folder). M11_RUNS is the folder of your runs (default ~/factory/m11-runs) and FACTORY_LEDGER your ledger (default ~/factory/runs/ledger.jsonl). The ones marked 'needs your own runs' read the files of your lab runs.",
+  "checks": [
+    {
+      "id": "dd-tests-pass",
+      "describe": "The deep dive's tools pass their tests",
+      "run": "cd \"${COURSEFLOW_DIR:-.}\" && uv run python -m pytest deep-dive/m11 -q -p no:cacheprovider 2>&1 | tail -1",
+      "assert": { "matches": "^[0-9]+ passed in " },
+      "weight": 2
+    },
+    {
+      "id": "dd-compare-refuses-a-changed-model",
+      "describe": "harness_compare refuses two ledgers whose model id differs, and does not print it",
+      "run": "cd \"${COURSEFLOW_DIR:-.}\" && T=$(mktemp -d) && echo '{\"task\":\"1\",\"exit_code\":0,\"model\":\"made-up-a\"}' > \"$T/a\" && echo '{\"task\":\"1\",\"exit_code\":0,\"model\":\"made-up-b\"}' > \"$T/b\" && uv run python -I deep-dive/m11/harness_compare.py --before \"$T/a\" --after \"$T/b\"; echo \"exit=$?\"; rm -rf \"${T:?}\"",
+      "assert": { "matches": "^harness_compare: refused\\. The model id differs[^\\n]*\\nexit=1$" },
+      "weight": 2
+    },
+    {
+      "id": "dd-killed-run-has-no-root-span",
+      "describe": "The trace of the call the repeated-error detector killed has no interaction span (needs your own runs)",
+      "run": "cd \"${COURSEFLOW_DIR:-.}\" && uv run python -I factory/telemetry.py trace \"${M11_RUNS:-$HOME/factory/m11-runs}/2-repeated-error/telemetry\" | awk '/^claude_code.interaction/{i++} /claude_code.llm_request/{r++} END{print \"interaction=\" i+0 \" llm_requests=\" r+0}'",
+      "assert": { "matches": "^interaction=0 llm_requests=[1-9][0-9]*$" },
+      "weight": 2
+    },
+    {
+      "id": "dd-cache-reads-share",
+      "describe": "Your telemetry run's share of cache reads in all its tokens (needs your own runs)",
+      "run": "cd \"${COURSEFLOW_DIR:-.}\" && uv run python -I factory/telemetry.py summary \"${M11_RUNS:-$HOME/factory/m11-runs}/1-telemetry/telemetry\" | jq -r '\"cache_read_share=\\((.tokens.cache_read / .tokens.total * 100 | floor))%\"'",
+      "assert": { "matches": "^cache_read_share=[0-9]+%$" },
+      "weight": 1
+    },
+    {
+      "id": "dd-turns-are-not-requests",
+      "describe": "For your telemetry run, the CLI's turns and the model requests in the trace, side by side (needs your own runs)",
+      "run": "cd \"${COURSEFLOW_DIR:-.}\" && echo \"turns=$(jq -rs '[.[] | select(.exit_code == 0)][-1].turns' \"${FACTORY_LEDGER:-$HOME/factory/runs/ledger.jsonl}\") llm_requests=$(uv run python -I factory/telemetry.py summary \"${M11_RUNS:-$HOME/factory/m11-runs}/1-telemetry/telemetry\" | jq -r .llm_requests)\"",
+      "assert": { "matches": "^turns=[0-9]+ llm_requests=[0-9]+$" },
+      "weight": 1
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+[
+  {
+    "individual_request_tag": "task-8",
+    "log_count": 1,
+    "total_spend": 0.02
+  },
+  {
+    "individual_request_tag": "task-9",
+    "log_count": 1,
+    "total_spend": 0.02
+  },
+  {
+    "individual_request_tag": "task-7",
+    "log_count": 3,
+    "total_spend": 0.06
+  }
+]

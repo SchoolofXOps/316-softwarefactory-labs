@@ -1,0 +1,1 @@
+{"stop": true, "control": "repeated_error", "count": 3, "tool": "Bash", "error_key": "281059a6bff20d00", "why": "The same tool error came back 3 times."}

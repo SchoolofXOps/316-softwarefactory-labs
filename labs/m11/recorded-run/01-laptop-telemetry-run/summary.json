@@ -1,0 +1,22 @@
+{
+  "traces": 1,
+  "interactions": 1,
+  "llm_requests": 7,
+  "tool_calls": 7,
+  "tool_calls_by_name": {
+    "Read": 2,
+    "Bash": 4,
+    "Edit": 1
+  },
+  "tool_errors": 0,
+  "tokens": {
+    "input": 14,
+    "output": 1277,
+    "cache_read": 148358,
+    "cache_creation": 10758,
+    "total": 160407
+  },
+  "cost_reported_usd": 0.0706658,
+  "api_request_events": 7,
+  "duration_s": 38.644493811
+}

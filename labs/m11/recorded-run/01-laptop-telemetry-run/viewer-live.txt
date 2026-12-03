@@ -1,0 +1,22 @@
+$ docker compose -f observe/compose.yaml ps
+collector running 127.0.0.1:4318->4318/tcp, 4317/tcp, 55679/tcp, 127.0.0.1:8889->8889/tcp
+jaeger running 4317-4318/tcp, 5778-5779/tcp, 9411/tcp, 13132-13133/tcp, 14250/tcp, 14268/tcp, 127.0.0.1:16686->16686/tcp
+
+$ curl -s http://127.0.0.1:16686/api/v3/services
+{"services":["claude-code","jaeger"]}
+
+$ curl -s http://127.0.0.1:8889/metrics | grep ^claude_code_ | cut -d{ -f1 | sort | uniq -c
+   1 claude_code_active_time_seconds_total
+   1 claude_code_code_edit_tool_decision_total
+   1 claude_code_cost_usage_USD_total
+   2 claude_code_lines_of_code_count_total
+   1 claude_code_session_count_total
+   4 claude_code_token_usage_tokens_total
+Jaeger API v3, service claude-code: 27 spans in 1 trace
+   1 claude_code.interaction
+   7 claude_code.llm_request
+   7 claude_code.tool
+   7 claude_code.tool.blocked_on_user
+   5 claude_code.tool.execution
+ Network factory-observe_default Removing 
+ Network factory-observe_default Removed 

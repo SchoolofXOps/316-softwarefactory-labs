@@ -1,0 +1,14 @@
+$ sandbox/sandbox.sh agent --name m11lab --task 103 --workdir . --out ~/factory/m11-runs/3-kill-switch-during \
+    --prompt-file slow-suite.md --max-turns 15 --timeout 300 --telemetry --ceiling 3000000 &
+$ # 15 seconds later, in another terminal:
+$ touch ~/factory/STOP
+sandbox: the container was stopped, so its work was discarded and no patch was made
+sandbox: stopped after 11s by the kill switch: A kill-switch file exists.
+
+real	0m17.569s
+user	0m0.690s
+sys	0m0.753s
+exit=3
+
+kill switch set at 14:29:27Z
+wrapper returned at 14:29:29Z

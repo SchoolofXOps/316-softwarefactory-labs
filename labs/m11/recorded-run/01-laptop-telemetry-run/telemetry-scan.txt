@@ -1,0 +1,2 @@
+$ python3 -I factory/telemetry.py scan telemetry
+telemetry scan: 0 finding(s)

@@ -1,0 +1,28 @@
+$ python3 -I factory/telemetry.py trace telemetry
+claude_code.interaction  38.64s
+  claude_code.llm_request  1.42s  input_tokens=2 output_tokens=108 cache_read_tokens=13399 success=true attempt=1 stop_reason=tool_use
+  claude_code.tool  0.06s  tool_name=Read
+    claude_code.tool.blocked_on_user  0.02s
+    claude_code.tool.execution  0.04s  success=true
+  claude_code.tool  0.03s  tool_name=Read
+    claude_code.tool.blocked_on_user  0.01s
+    claude_code.tool.execution  0.02s  success=true
+  claude_code.llm_request  1.67s  input_tokens=2 output_tokens=208 cache_read_tokens=19763 success=true attempt=1 stop_reason=tool_use
+  claude_code.tool  8.65s  tool_name=Bash
+    claude_code.tool.blocked_on_user  0.03s
+    claude_code.tool.execution  8.63s  success=true
+  claude_code.llm_request  1.27s  input_tokens=2 output_tokens=113 cache_read_tokens=22092 success=true attempt=1 stop_reason=end_turn
+  claude_code.llm_request  2.27s  input_tokens=2 output_tokens=202 cache_read_tokens=22321 success=true attempt=1 stop_reason=tool_use
+  claude_code.tool  0.06s  tool_name=Bash
+    claude_code.tool.blocked_on_user  0.01s
+    claude_code.tool.execution  0.05s  success=true
+  claude_code.llm_request  2.62s  input_tokens=2 output_tokens=370 cache_read_tokens=23136 success=true attempt=1 stop_reason=tool_use
+  claude_code.tool  0.02s  tool_name=Edit
+    claude_code.tool.blocked_on_user  0.01s
+    claude_code.tool.execution  0.02s  success=true
+  claude_code.tool  0.01s  tool_name=Bash
+    claude_code.tool.blocked_on_user  0.01s
+  claude_code.llm_request  1.14s  input_tokens=2 output_tokens=53 cache_read_tokens=23560 success=true attempt=1 stop_reason=tool_use
+  claude_code.tool  0.01s  tool_name=Bash
+    claude_code.tool.blocked_on_user  0.01s
+  claude_code.llm_request  2.72s  input_tokens=2 output_tokens=223 cache_read_tokens=24087 success=true attempt=1 stop_reason=end_turn

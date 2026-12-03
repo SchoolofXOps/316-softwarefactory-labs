@@ -1,0 +1,19 @@
+$ python3 -I factory/scorecard.py fetch --repo OWNER/REPO --out snapshot.json --records records
+$ python3 -I factory/scorecard.py report --snapshot snapshot.json --json card.json
+Factory scorecard for OWNER/REPO, computed 2026-12-02T14:53:09Z
+
+| Measure | Value | Based on |
+|---|---|---|
+| Gate first-pass yield | 68% | 13 of 19 runs passed in round 0 |
+| Review wait, factory pull requests (median) | 0.1 h | 14 decided, 5 still waiting, longest 15.0 h |
+| Review wait, deploy pull requests (median) | 0.0 h | 9 decided, 0 still waiting, longest 0.1 h |
+| Review wait, people pull requests (median) | 0.3 h | 21 decided, 0 still waiting, longest 1.7 h |
+| Rework rounds | 8 | over 49 pull requests, 6 with any (factory 0, people 8) |
+| Lead time, ticket to merge (median) | 0.2 h | 2 (small sample) changes |
+| Lead time, ticket to release (median) | no data | 0 changes |
+| Reverted so far, at any age | 4 | of 19 merged pull requests (a floor, not a rate) |
+| Reverted within 7 days | no data | 0 of 0 merged at least 7 days ago |
+| Reverted within 30 days | no data | 0 of 0 merged at least 30 days ago |
+| Usage per merged factory pull request | 96.0 turns, client estimate 0.76 USD, 43207 tokens from 1 run records | 2 (small sample) merged; 4 escalated runs left no usage on GitHub |
+
+A small sample is fewer than 5. The cost is the client's own estimate, not a bill.

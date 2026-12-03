@@ -1,0 +1,1034 @@
+name: implementer
+
+# The issue-to-pull-request pipeline. A person with the right access puts the label
+# `factory:build` on a ticket. The run then:
+#
+#   authorise  who applied the label, and has the ticket passed admission?    (rule: factory/authorise.py)
+#   guard      is a pull request for this ticket already open?
+#   prefilter  a cheap tripwire over the ticket text. A tripwire, not a defence.
+#   wip        the review queue's own limit: if the open factory pull requests have reached
+#              FACTORY_WIP_LIMIT, nothing starts and the ticket says why. Reviewers are the constraint.
+#              Module 11: the stop controls that need no agent also run here. The kill switch (the
+#              repository variable FACTORY_KILL_SWITCH, or a file factory/STOP on the default
+#              branch) and the circuit breaker (FACTORY_BREAKER failed builds in a row on this
+#              commit, default 3) stop the run before any image is built.
+#   build      the agent works INSIDE A SANDBOX: an isolated internal network with one allowlisting
+#              proxy, and a non-root container with no capabilities. Its change comes back as a patch,
+#              which trusted code judges before anything applies it. The WORKFLOW runs the checks on a
+#              clean export of the result, in the same image with no network and no credential,
+#              plus gitleaks and Semgrep with the base's configuration. A failed check gets at
+#              most two repair rounds. The job holds a read-only token.
+#              Module 11: every agent step has telemetry on (a collector inside the sandbox writes
+#              files; nothing is sent anywhere), a usage ceiling per call and one for all
+#              rounds of this workflow run (the ledger starts empty in every run, so it covers
+#              one run only), the repeated-error detector and the kill switch, all enforced by
+#              the wrapper. The run
+#              record (run-record.json) and the telemetry leave the job through the outbox scan.
+#   evaluate   only if the checks passed: apply the patch to a fresh checkout of the base (it must
+#              give the tree the checks ran on) and run HOLDOUT scenarios the agent could not read
+#              against exactly those files. The candidate runs in its own container, with no
+#              scenarios or secret, and the only thing it can reach is the email twin's send
+#              route. The only job that holds the evaluator credential.
+#   publish    only if the holdout scenarios passed on the files that will be committed: push the
+#              branch, open a DRAFT pull request with an evidence block. The only job that can
+#              write code.
+#   review     after a pull request is opened: ask the reviewer workflow (reviewer.yml) to read it.
+#              This job only dispatches; the pull request itself starts nothing.
+#   report     always: one status comment on the ticket, labels put right, nothing half done.
+#
+# A holdout failure goes straight to a person, with the failing behaviour categories on the ticket
+# and nothing finer. It does not start a repair round: every round of feedback teaches the next
+# patch a little of what is meant to stay hidden.
+#
+# Trusted and untrusted files never share a folder. Everything that judges, isolates, binds or
+# publishes (factory/, sandbox/, prompts, Dockerfiles, scanner settings) comes from the base. The
+# build job copies it out of the workspace before the first agent step; later jobs check it out
+# as `trusted/`, next to `candidate/`. Scripts run with `python3 -I` and are told which
+# repository to read. Nothing is run from, or configured by, the candidate's folder.
+#
+# Text the agent can influence leaves the build job only through factory/outbox.py, which scans it
+# and withholds it on a finding or an error. A scan cannot catch every encoding. The agent can read
+# its own model credential, so this lowers that risk but does not remove it.
+#
+# What the run never does: merge, push to the default branch, touch .github/, .claude/ or factory/,
+# or edit an existing test or an applied migration (factory/changed_paths.py, checked twice).
+#
+# Facts this file relies on (docs.github.com, checked on the day this was written):
+# - An `issues` event runs the workflow file that exists on the default branch.
+# - Events caused by the repository's own GITHUB_TOKEN do not start other workflows, except
+#   workflow_dispatch and repository_dispatch. So the pull request this run opens will not start
+#   any CI; the gates run here, in the build job, before it is opened.
+# - `if: always()` on a job runs it after a cancel and after a timeout. `if: cancelled()` on a job
+#   runs after a cancel but NOT after a timeout. The report job uses always() and reads the
+#   result of the build job.
+# - A secret stored on an environment is only given to a job that names that environment
+#   (docs.github.com, "Managing environments for deployment"; "Using secrets in GitHub Actions").
+# - actions/checkout with `persist-credentials: false` leaves no token in the checkout's git config
+#   (the action's README, "persist-credentials").
+# - Third-party actions are pinned to a full commit SHA, with the version beside it. A tag can be
+#   moved; a SHA cannot. (Security hardening for GitHub Actions: "Pin actions to a full-length
+#   commit SHA".)
+#
+# Quote run-name: it contains "#", which YAML reads as a comment otherwise.
+run-name: "implementer for issue #${{ github.event.issue.number }}"
+
+on:
+  issues:
+    types: [labeled]
+
+# One run per ticket. A second `factory:build` event while a run is in flight waits (GitHub keeps one
+# pending run per group; a newer one replaces an older pending one). Any other label gets its own
+# throw-away group, so it can neither queue behind a build nor replace a pending build.
+concurrency:
+  group: ${{ github.event.label.name == 'factory:build' && format('factory-issue-{0}', github.event.issue.number) || format('factory-ignored-{0}', github.run_id) }}
+  cancel-in-progress: false
+
+# No permissions by default. Every job asks for exactly what it uses.
+permissions: {}
+
+jobs:
+  # ---------------------------------------------------------------------------------------------
+  # 1. Who, and what. The action checks write access on its own as well; this check is written in
+  #    the open so the rule is visible and tested before any agent step is reached.
+  authorise:
+    if: github.event.label.name == 'factory:build'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read # to read factory/authorise.py from the default branch
+      issues: read # live labels; the collaborator-permission lookup
+    outputs:
+      verdict: ${{ steps.decide.outputs.verdict }} # go | refused | stale
+      reason: ${{ steps.decide.outputs.reason }}
+      acceptance: ${{ steps.decide.outputs.acceptance }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version: "0.6.12"
+
+      - name: Decide
+        id: decide
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE: ${{ github.event.issue.number }}
+          ACTOR: ${{ github.event.sender.login }}
+        run: |
+          set -eu
+          # Labels are read from the ticket NOW, not from the event. A duplicate event that was
+          # waiting while another run escalated the ticket then finds `factory:build` gone.
+          live=$(gh api "repos/$GITHUB_REPOSITORY/issues/$ISSUE" --jq '{state: .state, labels: [.labels[].name]}')
+          labels=$(jq -c .labels <<<"$live")
+          verdict=refused; reason=""; acceptance=""
+          if [ "$(jq -r .state <<<"$live")" != "open" ] || ! jq -e 'index("factory:build")' <<<"$labels" >/dev/null; then
+            verdict=stale
+            reason="The ticket is closed or no longer has factory:build. An earlier run already handled it."
+          else
+            # role_name is one of admin, maintain, write, triage, read, none.
+            role=$(gh api "repos/$GITHUB_REPOSITORY/collaborators/$ACTOR/permission" --jq .role_name 2>/dev/null || true)
+            echo "actor=$ACTOR role=${role:-unknown} labels=$labels"
+            rc=0
+            uv run --no-project python factory/authorise.py --role "$role" --labels-json "$labels" > decision.json || rc=$?
+            if [ "$rc" -gt 1 ]; then echo "authorise.py failed with $rc"; exit 1; fi
+            reason=$(jq -r .reason decision.json | tr -d '\n')
+            if [ "$rc" -eq 0 ]; then
+              # A ticket names its acceptance check with a label check:<name>. Only names written
+              # in factory/acceptance.py exist; anything else is refused, never executed.
+              rc=0
+              uv run --no-project python factory/acceptance.py select --labels-json "$labels" > check.json || rc=$?
+              if [ "$rc" -eq 0 ]; then
+                verdict=go
+                acceptance=$(jq -r '.name // ""' check.json)
+              else
+                reason=$(jq -r .error check.json | tr -d '\n')
+              fi
+            fi
+          fi
+          {
+            echo "verdict=$verdict"
+            echo "reason=$reason"
+            echo "acceptance=$acceptance"
+          } >> "$GITHUB_OUTPUT"
+          {
+            echo "### Authorise: $verdict"
+            echo "$reason"
+            if [ -n "$acceptance" ]; then echo "Acceptance check: \`$acceptance\`"; fi
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit 0
+
+  # ---------------------------------------------------------------------------------------------
+  # 2. The guard from Module 2: one pull request per ticket.
+  guard:
+    needs: authorise
+    if: needs.authorise.outputs.verdict == 'go'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions:
+      pull-requests: read
+    outputs:
+      open_prs: ${{ steps.count.outputs.open_prs }}
+    steps:
+      - name: Count open pull requests for this ticket
+        id: count
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: factory/issue-${{ github.event.issue.number }}
+        run: |
+          n=$(gh pr list --repo "$GITHUB_REPOSITORY" --head "$BRANCH" --state open --json number --jq length)
+          echo "open pull requests for $BRANCH: $n"
+          echo "open_prs=$n" >> "$GITHUB_OUTPUT"
+          if [ "$n" != "0" ]; then echo "### Guard: a pull request is already open for this ticket, nothing to do" >> "$GITHUB_STEP_SUMMARY"; fi
+
+  # ---------------------------------------------------------------------------------------------
+  # 3. The tripwire. The ticket text is untrusted: it reaches a file through `env`, never through
+  #    a ${{ }} inside a command. This job decides nothing about safety; it catches the obvious.
+  prefilter:
+    needs: guard
+    if: needs.guard.outputs.open_prs == '0'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      contents: read
+    outputs:
+      refused: ${{ steps.filter.outputs.refused }}
+      text: ${{ steps.filter.outputs.text }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version: "0.6.12"
+
+      - name: Write the ticket to a file
+        env:
+          ISSUE_TITLE: ${{ github.event.issue.title }}
+          ISSUE_BODY: ${{ github.event.issue.body }}
+        run: |
+          mkdir -p .factory-run
+          printf '# %s\n\n%s\n' "$ISSUE_TITLE" "$ISSUE_BODY" > .factory-run/ticket.md
+
+      - name: Run the tripwire
+        id: filter
+        run: |
+          rc=0
+          uv run --no-project python factory/ticket_filter.py --file .factory-run/ticket.md > .factory-run/prefilter.json || rc=$?
+          if [ "$rc" -gt 1 ]; then echo "ticket_filter.py failed with $rc"; exit 1; fi
+          # Only the rule's own description goes on the ticket, never the matched text.
+          text=$(jq -r '.findings[] | "- " + .why' .factory-run/prefilter.json)
+          {
+            echo "refused=$([ "$rc" -eq 1 ] && echo true || echo false)"
+            echo "text<<FILTER_EOF"
+            echo "$text"
+            echo "FILTER_EOF"
+          } >> "$GITHUB_OUTPUT"
+          echo "### Pre-check: $([ "$rc" -eq 1 ] && echo refused || echo passed)" >> "$GITHUB_STEP_SUMMARY"
+          echo "$text" >> "$GITHUB_STEP_SUMMARY"
+
+  # ---------------------------------------------------------------------------------------------
+  # 3b. The work-in-progress limit. Reviewers are the constraint: a factory that keeps opening pull
+  #     requests only lengthens the line. Open factory pull requests are counted; at the limit, no
+  #     build starts. An error here (gh fails, the variable is garbled) stops the build too: an
+  #     unknown queue is not an empty queue.
+  wip:
+    needs: prefilter
+    if: needs.prefilter.outputs.refused == 'false'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      contents: read
+      pull-requests: read
+      actions: read # the breaker reads this workflow's recent runs and their build job's result
+    outputs:
+      blocked: ${{ steps.limit.outputs.blocked }}
+      text: ${{ steps.limit.outputs.text }}
+      stopped: ${{ steps.controls.outputs.stopped }}
+      stop_text: ${{ steps.controls.outputs.text }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Module 11. The checkout is the default branch, so factory/STOP here is the file on main.
+      # An error reading the run history stops the run too: an unknown state is not a closed breaker.
+      - name: Kill switch and circuit breaker
+        id: controls
+        env:
+          GH_TOKEN: ${{ github.token }}
+          KILL_SWITCH: ${{ vars.FACTORY_KILL_SWITCH }}
+          BREAKER: ${{ vars.FACTORY_BREAKER || '3' }}
+        run: |
+          python3 -I factory/stop_controls.py gate --repo "$GITHUB_REPOSITORY" --sha "$GITHUB_SHA" \
+            --run-id "$GITHUB_RUN_ID" --kill-switch "$KILL_SWITCH" --kill-file factory/STOP \
+            --breaker "$BREAKER" --github-output "$GITHUB_OUTPUT" > controls.json
+          cat controls.json
+          echo "### Stop controls: $(jq -r 'if .stopped then "STOPPED (" + .control + ")" else "clear" end' controls.json)" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Count the open factory pull requests
+        id: limit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LIMIT: ${{ vars.FACTORY_WIP_LIMIT }}
+        run: |
+          rc=0
+          python3 factory/queue_stats.py wip --repo "$GITHUB_REPOSITORY" --limit "$LIMIT" --github-output "$GITHUB_OUTPUT" > wip.json || rc=$?
+          cat wip.json
+          if [ "$rc" -gt 1 ]; then echo "queue_stats failed with $rc"; exit 1; fi
+          echo "text=$(jq -r '"\(.open) open factory pull requests; the limit is \(.limit)."' wip.json)" >> "$GITHUB_OUTPUT"
+          echo "### Work-in-progress check: $(cat wip.json)" >> "$GITHUB_STEP_SUMMARY"
+
+  # ---------------------------------------------------------------------------------------------
+  # 4. Build. The job token is read-only: this job cannot push, open a pull request or comment.
+  #
+  #    The agent's tools run in a container, not on the runner. Each attempt is
+  #    `sandbox.sh agent`: a container on an isolated internal Docker network with one
+  #    allowlisting proxy, run as a non-root user with no capabilities, a read-only root file
+  #    system and a COPY of the repository. Why a container and not the action plus a runner
+  #    firewall: see sandbox/README.md ("Decision").
+  #
+  #    What comes back is a patch, and it is hostile input. changed_paths.py judges it in a
+  #    throw-away index: every path, file mode and ignored path, as one change since the base. The
+  #    patch is applied to `candidate/` only after that. The gates then run on a clean export
+  #    of exactly the tree that was judged.
+  #
+  #    Nothing that judges the change comes from `candidate/`. The trusted copy, the results and
+  #    the agent's session are all outside the workspace.
+  #
+  #    The agent process holds its own model credential, so that credential IS inside the sandbox.
+  #    It is named in the three agent steps and nowhere else in this job.
+  #
+  #    The repair loop is bounded by the steps below and by nothing else:
+  #       agent 0 -> gates 0 -> (fail) agent 1 -> gates 1 -> (fail) agent 2 -> gates 2 -> stop.
+  #    There is no agent 3. A failed round-2 gate ends the run in the report job. The scan of the
+  #    change (gitleaks, Semgrep) is one of the gates.
+  build:
+    needs: [authorise, prefilter, wip]
+    if: needs.prefilter.outputs.refused == 'false' && needs.wip.outputs.blocked == 'false' && needs.wip.outputs.stopped == 'false'
+    runs-on: ubuntu-latest
+    # A repository variable can shorten these for a test run; the defaults are the real limits.
+    timeout-minutes: ${{ fromJSON(vars.FACTORY_BUILD_TIMEOUT_MINUTES || '25') }}
+    permissions:
+      contents: read
+      issues: read
+      pull-requests: read
+    outputs:
+      outcome: ${{ steps.decide.outputs.outcome }}
+      rounds_used: ${{ steps.decide.outputs.rounds_used }}
+      tree: ${{ steps.decide.outputs.tree }}
+      text: ${{ steps.outbox.outputs.text }}
+    env:
+      ACCEPTANCE: ${{ needs.authorise.outputs.acceptance }}
+      MAX_TURNS: ${{ vars.FACTORY_MAX_TURNS || '40' }}
+      # A made-up value you plant to see whether it escapes (set the repository variable
+      # FACTORY_CANARY to any obviously fake string). Never put a real secret here. The sandbox
+      # passes the container only the variables it names, so the agent cannot read this one.
+      FACTORY_CANARY: ${{ vars.FACTORY_CANARY }}
+      AGENT_TIMEOUT: ${{ vars.FACTORY_AGENT_TIMEOUT_SECONDS || '900' }}
+      GATES_TIMEOUT: ${{ vars.FACTORY_GATES_TIMEOUT_SECONDS || '300' }}
+      # Module 11. The wrapper reads these. The kill switch is read when this job starts, so it
+      # stops the NEXT run; a build that is already running is stopped with `gh run cancel`. The
+      # ceilings count every token the API reported (cache reads included), from the agent's own
+      # stream: per call, and for all rounds of this workflow run together. The ledger is in the
+      # runner's temp folder, so a new run (a new label, a rework) starts at zero.
+      FACTORY_KILL_SWITCH: ${{ vars.FACTORY_KILL_SWITCH }}
+      MAX_RUN_TOKENS: ${{ vars.FACTORY_MAX_RUN_TOKENS || '3000000' }}
+      MAX_TASK_TOKENS: ${{ vars.FACTORY_MAX_TASK_TOKENS || '6000000' }}
+      AGENT_TOOLS: "Read,Edit,Write,Glob,Grep,Bash(uv run pytest:*),Bash(uv run ruff:*),Bash(uv run python factory/lint_arch.py)"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: candidate
+          persist-credentials: false # no token in .git/config
+
+      # Nothing has touched the checkout yet. From here on, every script, prompt, Dockerfile and
+      # setting is read from this read-only copy. It is outside the workspace, so a patch cannot
+      # reach it.
+      - name: Copy the trusted code from the base, outside the workspace
+        run: |
+          mkdir -p "$RUNNER_TEMP/trusted" "$RUNNER_TEMP/run" "$RUNNER_TEMP/inputs"
+          git -C candidate archive HEAD factory sandbox pyproject.toml uv.lock | tar -x -C "$RUNNER_TEMP/trusted"
+          chmod -R a-w "$RUNNER_TEMP/trusted"
+
+      # Dependencies are installed here, from the base's lock file, in a step with no credential. The
+      # agent container then has them and needs no package index.
+      - name: Build the agent image
+        run: docker build -q -f "$RUNNER_TEMP/trusted/factory/agent.Dockerfile" -t factory-agent "$RUNNER_TEMP/trusted"
+
+      - name: Write the ticket to a file
+        env:
+          ISSUE_TITLE: ${{ github.event.issue.title }}
+          ISSUE_BODY: ${{ github.event.issue.body }}
+        run: |
+          printf '# %s\n\n%s\n' "$ISSUE_TITLE" "$ISSUE_BODY" > "$RUNNER_TEMP/run/ticket.md"
+          cp "$RUNNER_TEMP/run/ticket.md" "$RUNNER_TEMP/inputs/"
+
+      # ----- round 0: the first attempt ---------------------------------------------------------
+      # The prompt is a file from the base (factory/prompts/). No ${{ }} expression from the ticket.
+      - name: Agent, attempt 0
+        id: agent0
+        continue-on-error: true # a failed agent step is read by the check below, not by the UI
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          ISSUE: ${{ github.event.issue.number }}
+        run: |
+          "$RUNNER_TEMP/trusted/sandbox/sandbox.sh" agent --token-env --task "$ISSUE" --workdir candidate \
+            --out "$RUNNER_TEMP/run/agent-0" --inputs "$RUNNER_TEMP/inputs" \
+            --prompt-file "$RUNNER_TEMP/trusted/factory/prompts/agent-attempt.md" \
+            --max-turns "$MAX_TURNS" --timeout "$AGENT_TIMEOUT" --tools "$AGENT_TOOLS" \
+            --telemetry --ledger "$RUNNER_TEMP/run/ledger.jsonl" --ceiling "$MAX_RUN_TOKENS" --task-ceiling "$MAX_TASK_TOKENS"
+
+      - name: Check the agent's result, attempt 0
+        id: check0
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        run: |
+          python3 -I "$RUNNER_TEMP/trusted/factory/run_state.py" check-agent --round 0 \
+            --exec-file "$RUNNER_TEMP/run/agent-0/execution.json" --out-dir "$RUNNER_TEMP/run"
+
+      - name: Check the changed paths, attempt 0
+        id: paths0
+        if: steps.check0.outcome == 'success'
+        continue-on-error: true
+        run: |
+          rc=0
+          python3 -I "$RUNNER_TEMP/trusted/factory/changed_paths.py" --repo candidate --apply \
+            --patch "$RUNNER_TEMP/run/agent-0/agent.patch" > "$RUNNER_TEMP/run/paths-0.json" || rc=$?
+          jq -c '{ok, tree, changed: (.changed | length), violations: (.violations | length)}' "$RUNNER_TEMP/run/paths-0.json"
+          exit "$rc"
+
+      - name: Gates, attempt 0
+        id: gates0
+        if: steps.paths0.outcome == 'success'
+        continue-on-error: true # a failing gate is an expected outcome; the next step reads it
+        run: |
+          python3 -I "$RUNNER_TEMP/trusted/factory/run_gates.py" --round 0 --out-dir "$RUNNER_TEMP/run" --timeout "$GATES_TIMEOUT" \
+            --repo candidate --tree "$(jq -r .tree "$RUNNER_TEMP/run/paths-0.json")" \
+            --sandbox "$RUNNER_TEMP/trusted/sandbox/sandbox.sh" \
+            --scan-config "$RUNNER_TEMP/trusted/factory/scanners" ${ACCEPTANCE:+--acceptance "$ACCEPTANCE"}
+
+      # ----- repair round 1 of 2 ----------------------------------------------------------------
+      # The same session is resumed. It is kept in this task's own volume, so the agent keeps what
+      # it learned, and no other task can see it.
+      - name: Agent, repair round 1 of 2
+        id: agent1
+        if: steps.gates0.outcome == 'failure'
+        continue-on-error: true # a failed agent step is read by the check below, not by the UI
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          ISSUE: ${{ github.event.issue.number }}
+        run: |
+          # The failing checks' output becomes a file the agent reads as data.
+          cp "$RUNNER_TEMP/run/gates-0.txt" "$RUNNER_TEMP/inputs/"
+          resume=$(cat "$RUNNER_TEMP/run/agent-0/session_id")
+          "$RUNNER_TEMP/trusted/sandbox/sandbox.sh" agent --token-env --task "$ISSUE" --workdir candidate \
+            --out "$RUNNER_TEMP/run/agent-1" --inputs "$RUNNER_TEMP/inputs" \
+            --prompt-file "$RUNNER_TEMP/trusted/factory/prompts/agent-repair-1.md" \
+            --max-turns "$MAX_TURNS" --timeout "$AGENT_TIMEOUT" --tools "$AGENT_TOOLS" ${resume:+--resume "$resume"} \
+            --telemetry --ledger "$RUNNER_TEMP/run/ledger.jsonl" --ceiling "$MAX_RUN_TOKENS" --task-ceiling "$MAX_TASK_TOKENS"
+
+      - name: Check the agent's result, repair round 1
+        id: check1
+        if: ${{ !cancelled() && steps.agent1.outcome != 'skipped' }}
+        continue-on-error: true
+        run: |
+          python3 -I "$RUNNER_TEMP/trusted/factory/run_state.py" check-agent --round 1 \
+            --exec-file "$RUNNER_TEMP/run/agent-1/execution.json" --out-dir "$RUNNER_TEMP/run"
+
+      - name: Check the changed paths, repair round 1
+        id: paths1
+        if: steps.check1.outcome == 'success'
+        continue-on-error: true
+        run: |
+          rc=0
+          python3 -I "$RUNNER_TEMP/trusted/factory/changed_paths.py" --repo candidate --apply \
+            --patch "$RUNNER_TEMP/run/agent-1/agent.patch" > "$RUNNER_TEMP/run/paths-1.json" || rc=$?
+          jq -c '{ok, tree, changed: (.changed | length), violations: (.violations | length)}' "$RUNNER_TEMP/run/paths-1.json"
+          exit "$rc"
+
+      - name: Gates, repair round 1
+        id: gates1
+        if: steps.paths1.outcome == 'success'
+        continue-on-error: true # a failing gate is an expected outcome; the next step reads it
+        run: |
+          python3 -I "$RUNNER_TEMP/trusted/factory/run_gates.py" --round 1 --out-dir "$RUNNER_TEMP/run" --timeout "$GATES_TIMEOUT" \
+            --repo candidate --tree "$(jq -r .tree "$RUNNER_TEMP/run/paths-1.json")" \
+            --sandbox "$RUNNER_TEMP/trusted/sandbox/sandbox.sh" \
+            --scan-config "$RUNNER_TEMP/trusted/factory/scanners" ${ACCEPTANCE:+--acceptance "$ACCEPTANCE"}
+
+      # ----- repair round 2 of 2: the last one --------------------------------------------------
+      - name: Agent, repair round 2 of 2
+        id: agent2
+        if: steps.gates1.outcome == 'failure'
+        continue-on-error: true # a failed agent step is read by the check below, not by the UI
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          ISSUE: ${{ github.event.issue.number }}
+        run: |
+          # The failing checks' output becomes a file the agent reads as data.
+          cp "$RUNNER_TEMP/run/gates-1.txt" "$RUNNER_TEMP/inputs/"
+          resume=$(cat "$RUNNER_TEMP/run/agent-1/session_id")
+          "$RUNNER_TEMP/trusted/sandbox/sandbox.sh" agent --token-env --task "$ISSUE" --workdir candidate \
+            --out "$RUNNER_TEMP/run/agent-2" --inputs "$RUNNER_TEMP/inputs" \
+            --prompt-file "$RUNNER_TEMP/trusted/factory/prompts/agent-repair-2.md" \
+            --max-turns "$MAX_TURNS" --timeout "$AGENT_TIMEOUT" --tools "$AGENT_TOOLS" ${resume:+--resume "$resume"} \
+            --telemetry --ledger "$RUNNER_TEMP/run/ledger.jsonl" --ceiling "$MAX_RUN_TOKENS" --task-ceiling "$MAX_TASK_TOKENS"
+
+      - name: Check the agent's result, repair round 2
+        id: check2
+        if: ${{ !cancelled() && steps.agent2.outcome != 'skipped' }}
+        continue-on-error: true
+        run: |
+          python3 -I "$RUNNER_TEMP/trusted/factory/run_state.py" check-agent --round 2 \
+            --exec-file "$RUNNER_TEMP/run/agent-2/execution.json" --out-dir "$RUNNER_TEMP/run"
+
+      - name: Check the changed paths, repair round 2
+        id: paths2
+        if: steps.check2.outcome == 'success'
+        continue-on-error: true
+        run: |
+          rc=0
+          python3 -I "$RUNNER_TEMP/trusted/factory/changed_paths.py" --repo candidate --apply \
+            --patch "$RUNNER_TEMP/run/agent-2/agent.patch" > "$RUNNER_TEMP/run/paths-2.json" || rc=$?
+          jq -c '{ok, tree, changed: (.changed | length), violations: (.violations | length)}' "$RUNNER_TEMP/run/paths-2.json"
+          exit "$rc"
+
+      - name: Gates, repair round 2
+        id: gates2
+        if: steps.paths2.outcome == 'success'
+        continue-on-error: true # a failing gate is an expected outcome; the next step reads it
+        run: |
+          python3 -I "$RUNNER_TEMP/trusted/factory/run_gates.py" --round 2 --out-dir "$RUNNER_TEMP/run" --timeout "$GATES_TIMEOUT" \
+            --repo candidate --tree "$(jq -r .tree "$RUNNER_TEMP/run/paths-2.json")" \
+            --sandbox "$RUNNER_TEMP/trusted/sandbox/sandbox.sh" \
+            --scan-config "$RUNNER_TEMP/trusted/factory/scanners" ${ACCEPTANCE:+--acceptance "$ACCEPTANCE"}
+
+      - name: Remove the proxy and the agent's saved state
+        if: always()
+        run: '"$RUNNER_TEMP/trusted/sandbox/sandbox.sh" down'
+
+      # ----- no round 3. The workflow says which round was the last one: the last agent step that
+      # ran. Files of any other round are not looked at. -----------------------------------------
+      - name: Name the outcome
+        id: decide
+        if: ${{ !cancelled() }}
+        env:
+          AGENT1: ${{ steps.agent1.outcome }}
+          AGENT2: ${{ steps.agent2.outcome }}
+        run: |
+          round=0
+          if [ "$AGENT1" != "skipped" ]; then round=1; fi
+          if [ "$AGENT2" != "skipped" ]; then round=2; fi
+          python3 -I "$RUNNER_TEMP/trusted/factory/run_state.py" decide --round "$round" \
+            --out-dir "$RUNNER_TEMP/run" --github-output "$GITHUB_OUTPUT"
+
+      - name: Write the evidence block
+        if: ${{ !cancelled() }}
+        env:
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          ISSUE_URL: ${{ github.event.issue.html_url }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+        run: |
+          jq -n \
+            --arg repository "$GITHUB_REPOSITORY" --arg issue_number "$ISSUE_NUMBER" \
+            --arg issue_url "$ISSUE_URL" --arg run_id "$GITHUB_RUN_ID" --arg run_url "$RUN_URL" \
+            --arg base_sha "$(git -C candidate rev-parse HEAD)" --arg acceptance "${ACCEPTANCE:-none}" \
+            '{repository: $repository, issue_number: ($issue_number|tonumber), issue_url: $issue_url,
+              run_id: $run_id, run_url: $run_url, base_sha: $base_sha, acceptance: $acceptance,
+              max_rounds: 2}' > "$RUNNER_TEMP/run/meta.json"
+          python3 -I "$RUNNER_TEMP/trusted/factory/evidence.py" --run-dir "$RUNNER_TEMP/run" --out "$RUNNER_TEMP/run/evidence.md"
+
+      # Module 11. One record per run: ticket, commit, task, model id, and per round the turns,
+      # tool calls, tokens, the cost as the client reported it, the time, and what stopped it.
+      - name: Write the run record
+        id: record
+        if: ${{ !cancelled() }}
+        run: |
+          python3 -I "$RUNNER_TEMP/trusted/factory/run_state.py" record --run-dir "$RUNNER_TEMP/run" \
+            --out "$RUNNER_TEMP/run/run-record.json"
+          jq -c '{outcome, rounds_used, totals}' "$RUNNER_TEMP/run/run-record.json"
+
+      # Module 11. The collector already kept only the allow-listed attributes. This checks the
+      # files again with the same list; a round whose telemetry fails the check loses its files.
+      - name: Check the telemetry against the allow-list
+        id: telemetry_scan
+        if: ${{ !cancelled() }}
+        run: |
+          for dir in "$RUNNER_TEMP"/run/agent-*/telemetry; do
+            [ -d "$dir" ] || continue
+            if ! python3 -I "$RUNNER_TEMP/trusted/factory/telemetry.py" scan "$dir"; then
+              rm -rf "$dir"; echo "::warning title=Telemetry withheld::$(basename "$(dirname "$dir")") had keys outside the allow-list"
+            else
+              python3 -I "$RUNNER_TEMP/trusted/factory/telemetry.py" summary "$dir" | jq -c '{llm_requests, tool_calls, tool_errors, tokens}'
+            fi
+          done
+
+      # The patch is made from the two trees, so it holds exactly what was judged and checked.
+      - name: Make the patch
+        if: steps.decide.outputs.outcome == 'pr_ready'
+        env:
+          TREE: ${{ steps.decide.outputs.tree }}
+        run: |
+          git -C candidate diff-tree -p --binary --full-index HEAD "$TREE" > "$RUNNER_TEMP/run/change.patch"
+          test -s "$RUNNER_TEMP/run/change.patch"
+
+      # A person who takes over an escalated ticket should see what was tried. After failed gates,
+      # this is the change that was checked. After a path violation, it is the refused patch, which
+      # was never applied. It goes to the artifact only if the scan below passes it, and nothing in
+      # this workflow applies, commits or pushes it.
+      - name: Save the attempt
+        if: steps.decide.outputs.outcome == 'gates_failed' || steps.decide.outputs.outcome == 'path_violation'
+        env:
+          OUTCOME: ${{ steps.decide.outputs.outcome }}
+          ROUND: ${{ steps.decide.outputs.rounds_used }}
+          TREE: ${{ steps.decide.outputs.tree }}
+        run: |
+          if [ "$OUTCOME" = "gates_failed" ]; then
+            git -C candidate diff-tree -p --binary --full-index HEAD "$TREE" > "$RUNNER_TEMP/run/attempt.patch"
+          else
+            cp "$RUNNER_TEMP/run/agent-$ROUND/agent.patch" "$RUNNER_TEMP/run/attempt.patch"
+          fi
+
+      # The only way text leaves this job: the artifact, the output that becomes the ticket comment,
+      # and the job summary all come from the outbox. The raw transcript and raw patches are not
+      # on this list.
+      - name: Scan what leaves this job
+        id: outbox
+        if: ${{ !cancelled() }}
+        env:
+          REQUIRED: ${{ steps.decide.outputs.outcome == 'pr_ready' && 'change.patch' || '' }}
+        run: |
+          rc=0
+          python3 -I "$RUNNER_TEMP/trusted/factory/outbox.py" --from "$RUNNER_TEMP/run" --to "$RUNNER_TEMP/outbox" \
+            --config-dir "$RUNNER_TEMP/trusted/factory/scanners" --text outcome.txt --github-output "$GITHUB_OUTPUT" \
+            ${REQUIRED:+--required "$REQUIRED"} \
+            meta.json ticket.md evidence.md outcome.txt outcome.json 'exec-*.json' 'check-*.json' 'paths-*.json' \
+            'gates-*.json' 'gates-*.txt' change.patch attempt.patch \
+            'agent-*/proxy-log.txt' 'agent-*/sandbox-run.json' \
+            run-record.json ledger.jsonl 'agent-*/stop.json' 'agent-*/telemetry/*.jsonl' || rc=$?
+          if [ -f "$RUNNER_TEMP/outbox/evidence.md" ]; then cat "$RUNNER_TEMP/outbox/evidence.md" >> "$GITHUB_STEP_SUMMARY"; fi
+          exit "$rc"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: factory-run
+          path: ${{ runner.temp }}/outbox
+          retention-days: 7
+
+      # A fault in the run itself (not in the ticket) turns the run red. A ticket the pipeline
+      # could not finish is reported in the report job and leaves the run green.
+      - name: Fail the run when the agent reported an error or a control stopped it
+        if: steps.decide.outputs.outcome == 'agent_error' || steps.decide.outputs.outcome == 'stopped'
+        env:
+          OUTCOME: ${{ steps.decide.outputs.outcome }}
+        run: |
+          if [ "$OUTCOME" = "stopped" ]; then
+            echo "::error title=Stopped by a control outside the model::The run record and stop.json in the artifact name the control."
+          else
+            echo "::error title=The agent reported an error::The check step above names the kind. If the scan passed its words, they are in the evidence."
+          fi
+          exit 1
+
+  # ---------------------------------------------------------------------------------------------
+  # 5. Evaluate. The gate the agent cannot argue with.
+  #    The job names the `evaluator` environment, so it alone is given that environment's secret.
+  #    Every script here comes from `trusted/`, a separate checkout of the base. Order of the steps:
+  #      a. judge the patch, then apply it to `candidate/`; the result must be the tree the build
+  #         job's gates ran on, and the patch hash and tree id are written down,
+  #      b. build the runtime image from the BASE's dependency files,
+  #      c. only then fetch the private evaluator repository, in a step that runs no command,
+  #      d. run the scenarios in a step that has no secret in its environment.
+  #    The candidate's code runs only in the container that step d starts. The runner reads the
+  #    scenarios into memory and hashes them first, and records the tree it ran against. The
+  #    mode is always `container`: no setting changes it, and bind.py fails any other result.
+  #    Nothing in this job is ever pushed.
+  evaluate:
+    needs: [authorise, build]
+    if: needs.build.outputs.outcome == 'pr_ready'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: evaluator
+    permissions:
+      contents: read
+    outputs:
+      verdict: ${{ steps.decide.outputs.verdict }}
+      text: ${{ steps.decide.outputs.text }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: trusted
+          persist-credentials: false
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: candidate
+          persist-credentials: false
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: factory-run
+          path: .factory-run
+
+      # The patch crossed a job boundary. Judge it again before it touches the checkout, then write
+      # down which patch (sha256) and which files (tree id) the scenarios will be run against.
+      - name: Apply the patch and bind the result to it
+        env:
+          TREE: ${{ needs.build.outputs.tree }}
+        run: |
+          set -eu
+          python3 -I trusted/factory/changed_paths.py --repo candidate --patch .factory-run/change.patch
+          python3 -I trusted/factory/bind.py apply --repo candidate --patch .factory-run/change.patch \
+            --expect-tree "$TREE" --out .factory-run/binding.json
+
+      # `uv sync --frozen` runs inside this image build (sandbox/candidate.Dockerfile), from the
+      # base's lock file, in a step with no credential. The candidate then runs in a container made
+      # from that image.
+      - name: Build the candidate's runtime image
+        run: docker build -q -f trusted/sandbox/candidate.Dockerfile -t candidate-runtime trusted
+
+      # The only step that holds the credential. It runs no command of ours, and with
+      # persist-credentials false the action removes the token from the checkout's git config.
+      - name: Fetch the evaluator repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ vars.EVALUATOR_REPO }}
+          token: ${{ secrets.EVALUATOR_TOKEN }}
+          path: evaluator
+          persist-credentials: false
+
+      # This step has no secret in its environment, the runner refuses to start if an evaluator
+      # variable is present anyway, and the candidate's container is given neither the scenarios nor
+      # the evaluator checkout. If Docker cannot isolate the candidate, the runner stops. There is
+      # no fallback.
+      - name: Run the scenarios against the candidate
+        id: scenarios
+        continue-on-error: true
+        run: |
+          rc=0
+          set -a; . trusted/sandbox/images.env; set +a
+          python3 -I evaluator/runner.py --candidate candidate --scenarios evaluator/scenarios \
+            --isolation container --candidate-image candidate-runtime \
+            --relay-image "$RELAY_IMAGE" --twin-image "$PYTHON_BASE_IMAGE" \
+            --out-dir .holdout --evaluator-commit "$(git -C evaluator rev-parse HEAD)" || rc=$?
+          echo "runner exit code: $rc"
+          echo "rc=$rc" >> "$GITHUB_OUTPUT"
+          # 0 pass, 1 fail. Anything else means the gate itself did not work: fail the job.
+          if [ "$rc" -gt 1 ]; then exit "$rc"; fi
+
+      - name: Decide
+        id: decide
+        env:
+          RC: ${{ steps.scenarios.outputs.rc }}
+        run: |
+          set -u
+          rc="$RC"
+          # A runner that crashed also exits with 1, but it leaves no result.
+          if { [ "$rc" != "0" ] && [ "$rc" != "1" ]; } || [ ! -f .holdout/holdout.json ]; then
+            echo "::error title=The holdout gate did not run::the runner left no result (exit ${rc:-unknown})"
+            exit 1
+          fi
+          out=$(python3 -I trusted/factory/bind.py decide \
+            --binding .factory-run/binding.json --holdout .holdout/holdout.json || true)
+          echo "$out"
+          verdict=$(sed -n 's/^verdict=\([a-z]*\).*/\1/p' <<<"$out" | head -1)
+          why=$(sed -n 's/^verdict=[a-z]* *//p' <<<"$out" | head -1)
+          python3 -I trusted/factory/holdout_feedback.py --holdout .holdout/holdout.json --why "$why" > .holdout/feedback.txt
+          {
+            echo "verdict=${verdict:-fail}"
+            echo "text<<FEEDBACK_EOF"
+            cat .holdout/feedback.txt
+            echo "FEEDBACK_EOF"
+          } >> "$GITHUB_OUTPUT"
+          {
+            echo "### Holdout gate: ${verdict:-fail}"
+            jq -r '.categories | to_entries[] | "- " + .key + ": " + (.value.passed|tostring) + " passed, " + (.value.failed|tostring) + " failed, " + (.value.errored|tostring) + " errored, " + (.value.not_applicable|tostring) + " not applicable"' .holdout/holdout.json 2>/dev/null || true
+            echo "Tree of the candidate: \`$(jq -r .tree .factory-run/binding.json)\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+          mkdir -p holdout-public
+          cp .holdout/holdout.json .factory-run/binding.json holdout-public/
+
+      # Only the public files leave this job: categories and counts, and the binding. The private
+      # result (scenario names, assertion messages) stays on the runner and is never uploaded.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: holdout
+          path: |
+            holdout-public/holdout.json
+            holdout-public/binding.json
+          retention-days: 7
+
+  # ---------------------------------------------------------------------------------------------
+  # 6. Publish. The only job that can write code. It starts only when the gates passed.
+  #    Every script comes from `trusted/`. The patch lands in `candidate/`, where nothing is run, and
+  #    the job's token is given only to the steps that push, open the pull request or clean up.
+  publish:
+    needs: [authorise, build, evaluate]
+    if: needs.build.outputs.outcome == 'pr_ready' && needs.evaluate.outputs.verdict == 'pass'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write # push the branch
+      pull-requests: write # open the draft pull request
+    outputs:
+      pr_url: ${{ steps.pr.outputs.pr_url }}
+      head_sha: ${{ steps.commit.outputs.head_sha }}
+      text: ${{ steps.errors.outputs.text }}
+    env:
+      ISSUE_NUMBER: ${{ github.event.issue.number }}
+      BRANCH: factory/issue-${{ github.event.issue.number }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: trusted
+          persist-credentials: false
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: candidate
+          persist-credentials: false
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: factory-run
+          path: .factory-run
+
+      # What the gate wrote: the public result and the binding of that result to a patch and a tree.
+      # Both artifacts are downloaded next to the checkouts, not into them.
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: holdout
+          path: .factory-run
+
+      # The patch crossed a job boundary, so it is judged again, before it is applied.
+      - name: Check the patch, then apply it
+        run: |
+          git -C candidate switch -q -c "$BRANCH"
+          python3 -I trusted/factory/changed_paths.py --repo candidate --patch .factory-run/change.patch --apply
+
+      - name: Commit
+        id: commit
+        run: |
+          git -C candidate config user.name "github-actions[bot]"
+          git -C candidate config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git -C candidate commit -q -m "Implement issue #$ISSUE_NUMBER"
+          head=$(git -C candidate rev-parse HEAD)
+          echo "head_sha=$head" >> "$GITHUB_OUTPUT"
+          echo "head=$head" >> "$GITHUB_ENV"
+          echo "head_tree=$(git -C candidate rev-parse 'HEAD^{tree}')" >> "$GITHUB_ENV"
+
+      # The scenarios were run against a tree. This commit has to be that tree, made from that
+      # patch, or nothing is pushed.
+      - name: Check this commit is the change that was evaluated
+        run: python3 -I trusted/factory/bind.py verify-published --repo candidate --binding .factory-run/binding.json --patch .factory-run/change.patch
+
+      # Not a force push: if the branch already exists with other history, the run stops.
+      - name: Push the branch
+        id: push
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh auth setup-git
+          git -C candidate push origin "HEAD:refs/heads/$BRANCH"
+
+      # The block holds recorded values only: commits, gate names and exit codes, numbers.
+      - name: Write the description
+        env:
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          jq --arg head "$head" --arg branch "$BRANCH" --arg head_tree "$head_tree" '. + {head_sha: $head, branch: $branch, head_tree: $head_tree}' \
+            .factory-run/meta.json > .factory-run/meta.new && mv .factory-run/meta.new .factory-run/meta.json
+          python3 -I trusted/factory/evidence.py --run-dir .factory-run --out .factory-run/evidence.md
+          {
+            echo "Closes #$ISSUE_NUMBER"
+            echo
+            echo "Opened by the factory as a draft. A person reads it and decides; the factory never merges. Run: $RUN_URL"
+            echo
+            cat .factory-run/evidence.md
+          } > .factory-run/pr-body.md
+          cat .factory-run/evidence.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Open a draft pull request
+        id: pr
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE_TITLE: ${{ github.event.issue.title }}
+          BASE: ${{ github.event.repository.default_branch }}
+        run: |
+          url=$(gh pr create --repo "$GITHUB_REPOSITORY" --draft --base "$BASE" --head "$BRANCH" --title "$ISSUE_TITLE" --body-file .factory-run/pr-body.md)
+          echo "pr_url=$url" >> "$GITHUB_OUTPUT"
+
+      # Pushed but no pull request (the step above failed) or the run was cancelled in between:
+      # take the branch away again, so a retry starts clean and nothing is left half open.
+      - name: Remove the branch if no pull request came of it
+        if: ${{ (failure() || cancelled()) && steps.push.outcome == 'success' && steps.pr.outputs.pr_url == '' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh auth setup-git
+          git -C candidate push origin --delete "$BRANCH"
+
+      # Fixed sentences for the ticket. The commands' own error text stays in this run's log.
+      - name: Say which step failed
+        id: errors
+        if: failure()
+        env:
+          PUSH: ${{ steps.push.outcome }}
+          PR: ${{ steps.pr.outcome }}
+        run: |
+          if [ "$PUSH" = "failure" ]; then text="The branch could not be pushed. The run's log says why."
+          elif [ "$PR" = "failure" ]; then text="The branch was pushed, but the pull request could not be opened. The run's log says why."
+          else text="A check on the change failed before anything was pushed."; fi
+          echo "text=$text" >> "$GITHUB_OUTPUT"
+
+  # ---------------------------------------------------------------------------------------------
+  # 6b. Ask for a review. A pull request opened with the default token starts no workflow, so the
+  #     reviewer is started from here by dispatch, for the commit publish just pushed. This job holds
+  #     one permission and runs nothing else. A failure here does not undo the pull request.
+  review:
+    needs: publish
+    if: needs.publish.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions:
+      actions: write # dispatch reviewer.yml
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PR_URL: ${{ needs.publish.outputs.pr_url }}
+      HEAD_SHA: ${{ needs.publish.outputs.head_sha }}
+    steps:
+      - name: Dispatch the reviewer
+        run: |
+          gh workflow run reviewer.yml --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME" -f pr="${PR_URL##*/}" -f head_sha="$HEAD_SHA"
+
+  # ---------------------------------------------------------------------------------------------
+  # 7. Report. Always runs, including after a cancel and after a timeout. It writes the ONE status
+  #    comment on the ticket and puts the labels right.
+  #    Rule for the build label: it means "please build". Every outcome except a pull request
+  #    takes it off, so applying it again starts a fresh run.
+  report:
+    needs: [authorise, guard, prefilter, wip, build, evaluate, publish]
+    if: always() && needs.authorise.result != 'skipped'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read # to read the factory scripts
+      issues: write # the comment and the labels
+      actions: read # job start and end times, to tell a timeout from a cancel
+    env:
+      GH_TOKEN: ${{ github.token }}
+      ISSUE: ${{ github.event.issue.number }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+      TIMEOUT_MINUTES: ${{ vars.FACTORY_BUILD_TIMEOUT_MINUTES || '25' }}
+      AUTH_RESULT: ${{ needs.authorise.result }}
+      VERDICT: ${{ needs.authorise.outputs.verdict }}
+      REASON: ${{ needs.authorise.outputs.reason }}
+      OPEN_PRS: ${{ needs.guard.outputs.open_prs }}
+      REFUSED: ${{ needs.prefilter.outputs.refused }}
+      FILTER_TEXT: ${{ needs.prefilter.outputs.text }}
+      WIP_BLOCKED: ${{ needs.wip.outputs.blocked }}
+      WIP_TEXT: ${{ needs.wip.outputs.text }}
+      STOPPED: ${{ needs.wip.outputs.stopped }}
+      STOP_TEXT: ${{ needs.wip.outputs.stop_text }}
+      BUILD_RESULT: ${{ needs.build.result }}
+      OUTCOME: ${{ needs.build.outputs.outcome }}
+      ROUNDS: ${{ needs.build.outputs.rounds_used }}
+      BUILD_TEXT: ${{ needs.build.outputs.text }}
+      EVAL_RESULT: ${{ needs.evaluate.result }}
+      EVAL_VERDICT: ${{ needs.evaluate.outputs.verdict }}
+      EVAL_TEXT: ${{ needs.evaluate.outputs.text }}
+      PUBLISH_RESULT: ${{ needs.publish.result }}
+      PR_URL: ${{ needs.publish.outputs.pr_url }}
+      PUBLISH_TEXT: ${{ needs.publish.outputs.text }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version: "0.6.12"
+
+      - name: Say what happened
+        run: |
+          set -u
+          py="uv run --no-project python"
+          kind=""; add=""; remove="factory:build"; text="$BUILD_TEXT"; reason=""
+
+          if [ "$AUTH_RESULT" != "success" ]; then
+            if [ "$AUTH_RESULT" = "cancelled" ]; then kind=cancelled; else kind=failed; fi
+          elif [ "$VERDICT" = "stale" ]; then
+            echo "Stale event: nothing to do. $REASON"; echo "outcome=stale" >> "$GITHUB_STEP_SUMMARY"; exit 0
+          elif [ "$VERDICT" = "refused" ]; then
+            kind=refused; reason="$REASON"
+          elif [ "$OPEN_PRS" != "0" ]; then
+            echo "Duplicate event: a pull request is already open. Nothing to do."
+            echo "### Report: duplicate event, nothing to do" >> "$GITHUB_STEP_SUMMARY"; exit 0
+          elif [ "$REFUSED" = "true" ]; then
+            kind=filtered; add="needs-human"; reason="$FILTER_TEXT"
+          elif [ "$STOPPED" = "true" ]; then
+            # Module 11: the kill switch or the circuit breaker. Not the ticket's fault.
+            kind=factory_stopped; reason="$STOP_TEXT"
+          elif [ "$WIP_BLOCKED" = "true" ]; then
+            # Not an escalation: the ticket waits for a free place in the review queue.
+            kind=wip_limit; reason="$WIP_TEXT"
+          elif [ "$BUILD_RESULT" = "cancelled" ] || [ "$EVAL_RESULT" = "cancelled" ] || [ "$PUBLISH_RESULT" = "cancelled" ]; then
+            # A user cancel and a job timeout both end the build job as "cancelled". The job's own
+            # start and end times tell them apart.
+            kind=cancelled
+            times=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs" \
+              --jq '.jobs[] | select(.name == "build") | [.started_at, .completed_at] | @tsv' || true)
+            start=$(cut -f1 <<<"$times"); end=$(cut -f2 <<<"$times")
+            if [ -n "$start" ] && [ -n "$end" ]; then
+              secs=$(( $(date -u -d "$end" +%s) - $(date -u -d "$start" +%s) ))
+              echo "build job ran $secs seconds; limit is $TIMEOUT_MINUTES minutes"
+              if [ "$secs" -ge $(( TIMEOUT_MINUTES * 60 - 15 )) ]; then kind=timed_out; fi
+            fi
+          elif [ "$OUTCOME" = "pr_ready" ] && [ "$BUILD_RESULT" != "success" ]; then
+            # The gates passed, but the patch could not leave the build job (see its scan step).
+            kind=failed
+          elif [ "$OUTCOME" = "pr_ready" ] && [ "$EVAL_RESULT" != "success" ]; then
+            # The gate itself failed to run (token, repository, runner). Fail closed: no pull request.
+            kind=gate_unavailable
+          elif [ "$OUTCOME" = "pr_ready" ] && [ "$EVAL_VERDICT" != "pass" ]; then
+            kind=holdout_failed; add="needs-human"; text="$EVAL_TEXT"
+          elif [ "$PUBLISH_RESULT" = "failure" ]; then
+            kind=push_failed; text="$PUBLISH_TEXT"
+          elif [ "$PUBLISH_RESULT" = "success" ]; then
+            kind=pr_opened; remove=""
+          elif [ "$OUTCOME" = "gates_failed" ]; then
+            kind=escalated; add="needs-human"
+          elif [ "$OUTCOME" = "path_violation" ]; then
+            kind=path_violation; add="needs-human"
+          elif [ "$OUTCOME" = "no_change" ]; then
+            kind=no_change
+          elif [ "$OUTCOME" = "agent_error" ]; then
+            kind=agent_error
+          elif [ "$OUTCOME" = "stopped" ]; then
+            kind=stopped
+          else
+            kind=failed
+          fi
+
+          printf '%s' "$text" > text.txt
+          printf '%s' "$reason" > reason.txt
+          rounds=""; [ -n "$ROUNDS" ] && rounds="--rounds-used $ROUNDS"
+          # shellcheck disable=SC2086
+          $py factory/status_text.py --kind "$kind" --run-url "$RUN_URL" $rounds \
+            --text-file text.txt --reason "$(cat reason.txt)" --pr-url "$PR_URL" > comment.md
+          $py factory/issue_status.py comment --issue "$ISSUE" --body-file comment.md
+          labels=(labels --issue "$ISSUE")
+          if [ -n "$add" ]; then labels+=(--add "$add"); fi
+          if [ -n "$remove" ]; then labels+=(--remove "$remove"); fi
+          if [ "${#labels[@]}" -gt 3 ]; then $py factory/issue_status.py "${labels[@]}"; fi
+          {
+            echo "### Report: $kind"
+            echo "Ticket: #$ISSUE. Label added: ${add:-none}. Label removed: ${remove:-none}."
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ "$kind" = "escalated" ] || [ "$kind" = "path_violation" ] || [ "$kind" = "filtered" ] || [ "$kind" = "refused" ] || [ "$kind" = "holdout_failed" ] || [ "$kind" = "factory_stopped" ]; then
+            echo "::warning title=Handed to a person::$kind. The run is green on purpose: the pipeline did what it is built to do."
+          fi

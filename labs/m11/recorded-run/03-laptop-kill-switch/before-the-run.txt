@@ -1,0 +1,8 @@
+$ touch ~/factory/STOP
+$ sandbox/sandbox.sh agent --name m11lab --task 101 ... --telemetry
+sandbox: stopped before the run by the kill switch: A kill-switch file exists.
+
+real	0m0.759s
+user	0m0.053s
+sys	0m0.036s
+exit=2

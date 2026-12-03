@@ -1,0 +1,6 @@
+wip	{"stopped": false, "control": null, "text": ""}
+build	sandbox: agent finished in 22s, patch 509 bytes (not applied)
+build	{"outcome":"pr_ready","rounds_used":0,"totals":{"turns":7,"tool_calls":5,"tokens":{"input":10,"output":767,"cache_read":78292,"cache_creation":7345,"total":86414},"cost_reported_usd":0.0448992,"duration_s":20.827,"wall_seconds":22}}
+build	telemetry scan: 0 finding(s)
+build	{"llm_requests":4,"tool_calls":5,"tool_errors":0,"tokens":{"input":10,"output":767,"cache_read":78292,"cache_creation":7345,"total":86414}}
+build	outbox: 18 file(s) passed the scan, 0 withheld

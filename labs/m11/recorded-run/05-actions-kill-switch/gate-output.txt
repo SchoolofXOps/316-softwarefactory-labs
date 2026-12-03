@@ -1,0 +1,2 @@
+Run 46905243801, job wip, step "Kill switch and circuit breaker" (FACTORY_KILL_SWITCH=on):
+{"stopped": true, "control": "kill_switch", "text": "The kill switch is on: the repository variable FACTORY_KILL_SWITCH is set."}
