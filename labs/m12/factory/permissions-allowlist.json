@@ -1,0 +1,348 @@
+{
+  "comment": "Every job a person has reviewed. A job that is not listed here is untrusted, and may hold no secret, write permission or environment. sha256 covers the job and what it inherits from its workflow. If a reviewed job changes or is removed, factory/permissions_check.py reports it. After reviewing a change, get the new value with: python factory/permissions_check.py --digests. An entry marked open is a known gap, allowed for now and printed on every run.",
+  "jobs": [
+    {
+      "workflow": "admission.yml",
+      "job": "admit",
+      "sha256": "3de8071b75b2e22c4eec196a5c51b99ce2b94a6dc43c617678d28d5d35f0abb4",
+      "secrets": [],
+      "write": [
+        "issues"
+      ],
+      "reason": "Labels a ticket and keeps one comment up to date. Runs only the default branch's script. The ticket's text reaches a file through env and is never run."
+    },
+    {
+      "workflow": "implementer.yml",
+      "job": "wip",
+      "sha256": "6e6b4380059bc9916de4aa023a53949940d3f522056fc3e3b2928f56f0c47d82",
+      "secrets": [],
+      "write": [],
+      "reason": "Holds nothing and writes nothing, but it is the control: the kill switch and the circuit breaker run here, before any image is built, and an edit that removes them or makes `stopped` a constant must be reviewed. Reads the run history (actions: read) and the default branch's files; its outputs are fixed words and numbers."
+    },
+    {
+      "workflow": "implementer.yml",
+      "job": "build",
+      "sha256": "cc47db6a9edee928584f20e7837f7707fffb41121d519f0ffc00619ccc4e10cf",
+      "secrets": [
+        "CLAUDE_CODE_OAUTH_TOKEN"
+      ],
+      "write": [],
+      "secret_steps": [
+        "agent0",
+        "agent1",
+        "agent2"
+      ],
+      "reason": "The agent process needs its own model credential, so the credential is inside the sandbox container in the three agent steps, and the agent can read it. The proxy lets the container reach one host name. It cannot see what is sent there, or what that service fetches on a request. Artifacts and outputs are another way out: free text leaves only after a scan, which cannot catch every encoding. Everything that judges the change runs from a read-only copy made before the first agent step, and the patch is judged before it is applied. Gate containers have no network and no credential. Module 11: telemetry goes to a collector on the agent's own internal network, which writes files and has no route out; the files, the run record and the ledger leave the job only through the outbox scan, after a check against the attribute allow-list. The stop controls (kill switch, usage ceilings that cover one workflow run, repeated-error detector) run in the wrapper, outside the agent's container. No new secret and no new permission."
+    },
+    {
+      "workflow": "implementer.yml",
+      "job": "evaluate",
+      "sha256": "66090fc0d6d11af2b9d66a26140e64d4b59241b2975bbf2ad6ae15ace75bd23e",
+      "secrets": [
+        "EVALUATOR_TOKEN"
+      ],
+      "write": [],
+      "secret_steps": [
+        "Fetch the evaluator repository"
+      ],
+      "reason": "The evaluator token is named only in the checkout step that fetches the scenarios and runs no command. Scripts come from the trusted checkout, and the patch is judged before it is applied. The candidate's code runs only in its own container, started after that step, with no scenario, evaluator checkout or secret."
+    },
+    {
+      "workflow": "implementer.yml",
+      "job": "publish",
+      "sha256": "1bfaa9b4672f26337b493147cdcc022bd49e458eade91d60370a0983f18b942d",
+      "secrets": [],
+      "write": [
+        "contents",
+        "pull-requests"
+      ],
+      "reason": "Pushes the branch and opens the draft pull request. Every script comes from the trusted checkout. The patch is judged before it is applied to a separate checkout, where nothing is run. The token is given only to the steps that push, open the pull request or clean up."
+    },
+    {
+      "workflow": "implementer.yml",
+      "job": "review",
+      "sha256": "74f8142cd15de2d9daf012d0e11bbe2e1663c095999907df513fe7125179e0d8",
+      "secrets": [],
+      "write": [
+        "actions"
+      ],
+      "reason": "Dispatches reviewer.yml on the branch this run uses. One command, no checkout."
+    },
+    {
+      "workflow": "implementer.yml",
+      "job": "report",
+      "sha256": "1b100263fc8ce057407dd15e3f184182d1396250c221b412b0919ceca0e0e548",
+      "secrets": [],
+      "write": [
+        "issues"
+      ],
+      "reason": "Writes the one status comment and the labels, with the default branch's scripts. Text from the build job has already passed the scan in outbox.py. Module 11: two more kinds of comment (stopped by a control, factory stopped) from fixed text; the stop text is fixed words from stop_controls.py."
+    },
+    {
+      "workflow": "reviewer.yml",
+      "job": "prepare",
+      "sha256": "f6b66a82a06e53fc09ca3491decc8385e621f49052a0d89d40951840bcf47ea0",
+      "secrets": [],
+      "write": [],
+      "reason": "Holds a read-only token. Listed because its output decides the risk tier and whether an image may be built. Reads the pull request's commit with git and runs nothing from it."
+    },
+    {
+      "workflow": "reviewer.yml",
+      "job": "policy",
+      "sha256": "b56ce14e05cd9a1a3ee46d3fe7be473f231062f7eeccff19a9918f60e4c1eecc",
+      "secrets": [],
+      "write": [],
+      "reason": "Holds nothing. Listed because it is the control that a pull request cannot edit: it runs the policy checks from the default branch."
+    },
+    {
+      "workflow": "reviewer.yml",
+      "job": "gates",
+      "sha256": "9c578e8d3dc0cfa602786565f739277dd21e8605903c8a18118298492c212bcf",
+      "secrets": [],
+      "write": [],
+      "reason": "Holds nothing. Listed because it is a check. The pull request's code runs only in containers with no network, from a clean export. The image is built from the default branch's dependency files."
+    },
+    {
+      "workflow": "reviewer.yml",
+      "job": "scenarios",
+      "sha256": "99ee77b2a44b79fca3fb7908adb450e07ab870492fe274e9c73524ef65b77d93",
+      "secrets": [
+        "EVALUATOR_TOKEN"
+      ],
+      "write": [],
+      "secret_steps": [
+        "Fetch the evaluator repository"
+      ],
+      "reason": "Same as the implementer's evaluate job: the token is in the fetch step only, and the pull request's code runs only in its own container. Skipped when a dependency file changed."
+    },
+    {
+      "workflow": "reviewer.yml",
+      "job": "review",
+      "sha256": "f0ac04c0a8f7607aaed1fe85db53a64a1ca167fe7c439a45c46e3aaf9ac9f3ae",
+      "secrets": [
+        "CLAUDE_CODE_OAUTH_TOKEN"
+      ],
+      "write": [],
+      "secret_steps": [
+        "agent"
+      ],
+      "open": true,
+      "reason": "Not in the sandbox. The model reads text written by others, through the agent action on the runner, while its credential is in the action's own process. It has read-only tools and no checkout of the pull request, but nothing in the operating system limits what Read can open there. The raw transcript is not uploaded. The reply leaves only after a scan, which cannot catch every encoding."
+    },
+    {
+      "workflow": "reviewer.yml",
+      "job": "post",
+      "sha256": "aa2f994ac34ee9b1f23c2c8f498de7258e3b0feb59df1925730522d1e2fab9e0",
+      "secrets": [],
+      "write": [
+        "pull-requests",
+        "statuses"
+      ],
+      "reason": "Writes the verdict comment and the commit statuses. Runs no agent and no pull request code. The verdict is scanned again after it is read as JSON."
+    },
+    {
+      "workflow": "reviewer.yml",
+      "job": "decide",
+      "sha256": "262d5246d03bfb2ad3145391b5b384cd9f509ed26086cb8c35be75efc965a506",
+      "secrets": [],
+      "write": [
+        "actions",
+        "issues",
+        "pull-requests",
+        "statuses"
+      ],
+      "reason": "Runs the merge policy from the default branch, writes its comment, status and labels, and may dispatch one rework round. Runs no agent and no pull request code."
+    },
+    {
+      "workflow": "rework.yml",
+      "job": "build",
+      "sha256": "0b29ff4a1a49997ba66beb0548ae9a3d58e7f6c6ef259e63ca01509226e4490f",
+      "secrets": [
+        "CLAUDE_CODE_OAUTH_TOKEN"
+      ],
+      "write": [],
+      "secret_steps": [
+        "agent"
+      ],
+      "reason": "Same as the implementer's build job, with one agent step: sandbox, trusted copy outside the workspace, patch judged before it is applied, gates on a clean export with no network or credential, scan, outbox. The agent can read its own credential here too. Module 11: the same stop controls as the implementer's agent steps (kill switch, token ceilings, ledger in the runner's temp folder, telemetry inside the sandbox); the telemetry and the ledger do not leave the job."
+    },
+    {
+      "workflow": "rework.yml",
+      "job": "evaluate",
+      "sha256": "aaeb8d06479805120fd9fb351844653a8e3b8a04e57607678637e43d0021b83c",
+      "secrets": [
+        "EVALUATOR_TOKEN"
+      ],
+      "write": [],
+      "secret_steps": [
+        "Fetch the evaluator repository"
+      ],
+      "reason": "Same as the implementer's evaluate job: trusted checkout, token in the fetch step only, and the candidate always in its own container."
+    },
+    {
+      "workflow": "rework.yml",
+      "job": "publish",
+      "sha256": "0040693c88e3fdc39570d1b04deff7e1be4624e014326c50a00aa3df63cbd67c",
+      "secrets": [],
+      "write": [
+        "contents",
+        "pull-requests"
+      ],
+      "reason": "Pushes one rework commit to the pull request's branch. Every script comes from the trusted checkout. The patch is judged before it is applied to a separate checkout, where nothing is run. The token is given only to the steps that push and edit the description."
+    },
+    {
+      "workflow": "rework.yml",
+      "job": "again",
+      "sha256": "c09e83042b4c7497c688b45c63ec48fc5aac386d52691c2df749c37c3ca64b1b",
+      "secrets": [],
+      "write": [
+        "actions"
+      ],
+      "reason": "Dispatches reviewer.yml for the new commit. One command, no checkout."
+    },
+    {
+      "workflow": "rework.yml",
+      "job": "report",
+      "sha256": "ba2f21dcb2fa5df56398b3697bd0a3949415c50d2e01cf82e16b58e306ff4f24",
+      "secrets": [],
+      "write": [
+        "pull-requests"
+      ],
+      "reason": "Writes a note on the pull request with the default branch's script."
+    },
+    {
+      "workflow": "scan.yml",
+      "job": "scan",
+      "sha256": "0de07d25dd9b230fee034032d15bce72fa93e14df499a0bbc623d925ae5e13ff",
+      "secrets": [],
+      "write": [],
+      "reason": "Holds nothing. Listed so that a pull request that edits or removes this check fails the policy check that runs from the default branch."
+    },
+    {
+      "workflow": "scan.yml",
+      "job": "policy",
+      "sha256": "48e9f3f9526f5d44fd05ab8ffe6aa77a52c6e95d2ab725de3ca394872bacdf1f",
+      "secrets": [],
+      "write": [],
+      "reason": "Holds nothing. Listed for the same reason as scan.yml / scan."
+    },
+    {
+      "workflow": "deliver.yml",
+      "job": "image",
+      "write": [
+        "packages"
+      ],
+      "secrets": [],
+      "reason": "Builds the app image from a commit on the default branch (reviewed code only, never a pull request; skipped when a manual run starts on any other branch) for linux/amd64 and linux/arm64 and pushes it to ghcr.io with the job's own token. The only job allowed to write a package. Runs no repository script outside the image build, and no agent.",
+      "sha256": "a9fde1200e1aebd414eeb84aa15e91a444a649e6f50f26aa67f963ee254a73ae"
+    },
+    {
+      "workflow": "deliver.yml",
+      "job": "manifest",
+      "write": [
+        "contents",
+        "pull-requests"
+      ],
+      "secrets": [],
+      "reason": "Writes the new digest into deploy/courseflow/kustomization.yaml with factory/set_image.py from the default branch, only after checking that the built commit is part of it, and only for this repository's own image name, checks that this is the only file changed, pushes a new branch (never a force push) and opens a pull request. A person merges it. No agent and no agent credential.",
+      "sha256": "620b94de1f4b194da127edd370659a121e20ecdc46f57c44ccb160c393c1f31b"
+    },
+    {
+      "workflow": "explore.yml",
+      "job": "gate",
+      "sha256": "4aec63aebc99ea5b5ae970d854fb26dbba1290305df33d48035e667cf2daa513",
+      "secrets": [],
+      "write": [],
+      "reason": "Holds nothing and writes nothing, but it is the control: it decides which tickets an agent may read (explore_result.py gate: a ticket source, not source:factory, not explored, an author with write access) and runs the kill switch before any image is built. Reads the ticket and the author's permission with a read-only token. Security fixes: it also caps explore runs that reach the model at FACTORY_EXPLORE_PER_DAY in 24 hours, counted from this workflow's own run history with a read-only actions token. An error reading the history fails the job, so an unknown count never passes. Over the cap the ticket is not explored."
+    },
+    {
+      "workflow": "explore.yml",
+      "job": "explore",
+      "sha256": "78367bd5d2a3eea3fdbe3d29ee6717287173bbb3d2b011a1d598d94b3aa52bc1",
+      "secrets": [
+        "CLAUDE_CODE_OAUTH_TOKEN"
+      ],
+      "write": [],
+      "secret_steps": [
+        "agent0"
+      ],
+      "reason": "Module 12. The agent reads one ticket and the code in the Module 9 sandbox, with the credential inside the container in the one agent step, as in the implementer's build job. The token is read-only. Its copy of the code and the patch are deleted on the runner, never applied, committed or uploaded. Only the final answer is taken from the execution file and parsed by trusted code into fixed fields; that result, the ledger and the telemetry leave only through the outbox scan. Same stop controls and telemetry as the implementer. No new secret and no new permission. Security fixes: the ticket file is written by trusted code (explore_result.py ticket): only comments from the repository's own people (OWNER, MEMBER, COLLABORATOR, the Actions bot) are passed on, fenced as untrusted text; the others are counted and left out. In an organisation's repository whose members are private, GitHub reports maintainers as CONTRIBUTOR, so an author is also kept when the collaborator-permission API (repository metadata, already readable with this token) says admin, maintain or write; any error or other answer leaves the text out. The agent's own sentences leave only in the scanned artifact. The agent can still read its own credential here, as in every agent job."
+    },
+    {
+      "workflow": "explore.yml",
+      "job": "label",
+      "sha256": "2604e5e101a46c1060350561fa484f2e1fb6430920bca6f2f839a32a8eda86c5",
+      "secrets": [],
+      "write": [
+        "issues"
+      ],
+      "reason": "Module 12. Adds one label from a fixed set (easy, needs-human, not-a-bug) plus explored, and one comment, with the default branch's explore_result.py from a result that already passed the outbox scan. Never adds factory:build. Runs no agent and no candidate code. Labels and comments written with this token start no workflow. Security fixes: the comment is built from fixed words, the label, a reason from a fixed list and file:line references that exist in the repository, never from a sentence the agent wrote. Over the daily cap it adds needs-human and a fixed comment, with no model run."
+    },
+    {
+      "workflow": "ratchet.yml",
+      "job": "pick",
+      "sha256": "9747de21a8e02c2a8c2a610143ce66ad3b74fa8c17c6292cac91826b92f8ef75",
+      "secrets": [],
+      "write": [],
+      "reason": "Holds nothing and writes nothing, but it is the control: it picks the one file (typecheck.py next skips policy files), refuses while a ratchet pull request is open, and runs the kill switch before any image is built. Security fixes: reads this workflow's run history (actions: read) and skips a file that failed three times; counts only a ratchet pull request that this repository's bot opened (a fork's branch name does not count). An error reading history fails the job."
+    },
+    {
+      "workflow": "ratchet.yml",
+      "job": "build",
+      "sha256": "17a640c5e1685352ec3029edd26342c4bbd598e681bf117855160cfcf23bb0fa",
+      "secrets": [
+        "CLAUDE_CODE_OAUTH_TOKEN"
+      ],
+      "write": [],
+      "secret_steps": [
+        "agent0"
+      ],
+      "reason": "Module 12. Same shape as the implementer's build job with one agent step: sandbox, trusted copy outside the workspace, the patch judged by changed_paths.py --only (exactly the one file, edited in place, bounded size) before it is applied, the list edited by trusted code and checked to shrink only, every standing gate (strict types included) on a clean export with no network or credential, outbox scan. The agent can read its own credential here too. No new secret and no new permission. Security fixes: the job is named for its file so the history can say which file failed."
+    },
+    {
+      "workflow": "ratchet.yml",
+      "job": "publish",
+      "sha256": "2d0318a8ef28daa9413c3e00ed6eeff07ba3875fabc3255c180cbd7b98725a3f",
+      "secrets": [],
+      "write": [
+        "contents",
+        "issues",
+        "pull-requests"
+      ],
+      "reason": "Module 12. Pushes one new branch factory/ratchet-<file> (never a force push) and opens one draft pull request labelled factory:ratchet and factory:no-chain. Scripts from the trusted checkout; the patch is judged again (that file and the list only, the list losing exactly that name, the tree the build job checked) before it is applied to a separate checkout where nothing is run. issues: write only creates the two labels. Dispatches nothing. Security fixes: the pull request description is a template with each gate's name and exit code, not lines of the gates' output."
+    },
+    {
+      "workflow": "retro.yml",
+      "job": "gate",
+      "sha256": "6130704a1ca363531d4b3fa605c31cc84d517e52eb47c3e00f7479ff0a19bee7",
+      "secrets": [],
+      "write": [],
+      "reason": "Holds nothing and writes nothing, but it is the control: the throttle (FACTORY_RETRO_EVERY), the rule that a maintenance pull request starts no retro, one proposal at a time (retro_gate.py), and the kill switch, all before any image is built. Security fixes: only a proposal pull request from this repository's bot counts (not a fork's branch name); the count restarts after any earlier run whose agent step started, whatever the job's result; an error reading the run history fails the job instead of reading as no earlier run."
+    },
+    {
+      "workflow": "retro.yml",
+      "job": "build",
+      "sha256": "64ace69fc2b739f2fce0d62ba5dd6b5ce15e8200cc8d3d901c867f275b335cad",
+      "secrets": [
+        "CLAUDE_CODE_OAUTH_TOKEN"
+      ],
+      "write": [],
+      "secret_steps": [
+        "agent0"
+      ],
+      "reason": "Module 12. The agent reads merged pull requests as data and may edit AGENTS.md only, in the Module 9 sandbox with the credential in the one agent step. The patch is judged by changed_paths.py --only AGENTS.md with a line limit before it is applied; its reply is parsed by trusted code. Read-only token. Everything leaves only through the outbox scan. Same stop controls and telemetry as the implementer. No new secret and no new permission. Security fixes: the merged pull requests are written by trusted code that leaves out descriptions, comments and reviews from accounts outside the repository and fences the rest as untrusted text; the text the agent adds to AGENTS.md is refused if it holds a link, an image, an @mention or a long encoded run (a short payload in plain prose is a known limit, written in the lab README). The author association of each pull request itself comes from the REST API (read-only, same token), because gh pr view has no such field for the pull request. An author the association does not vouch for is kept only if the collaborator-permission API (repository metadata, already readable with this token, so no new permission) says admin, maintain or write; any error or other answer leaves the text out."
+    },
+    {
+      "workflow": "retro.yml",
+      "job": "publish",
+      "sha256": "e2fe48c5a4e7e00a4654d8bc260756204798baa948b53a48e108f6d0bb2dd95b",
+      "secrets": [],
+      "write": [
+        "contents",
+        "issues",
+        "pull-requests"
+      ],
+      "reason": "Module 12. Pushes one new branch factory/retro-<number> (never a force push) and opens one draft pull request labelled factory:retro and factory:no-chain with a description written by retro_gate.py pr-body from fixed words. The patch is judged again (AGENTS.md only, the line limit, the tree the build job made) before it is applied to a separate checkout where nothing is run. issues: write only creates the two labels. Dispatches nothing; never merges. Security fixes: the description is fixed words and the numbers that were read, with none of the agent's sentences (they stay in the scanned artifact); the text check runs again on the patch that crossed the job boundary. The pull request is a draft. A short payload in plain prose inside the 15 lines is a known limit, written in the lab README."
+    }
+  ]
+}

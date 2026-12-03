@@ -1,0 +1,16 @@
+{
+  "at": "2026-12-03T05:15:02Z",
+  "task": "retro-laptop",
+  "commit": "COMMIT",
+  "exit_code": 0,
+  "stopped_by": null,
+  "wall_seconds": 62,
+  "turns": 4,
+  "duration_s": 37.486,
+  "tool_calls": 3,
+  "tool_calls_by_name": {
+    "Bash": 3
+  },
+  "is_error": false,
+  "subtype": "success"
+}

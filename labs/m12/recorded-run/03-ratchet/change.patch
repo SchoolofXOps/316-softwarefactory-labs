@@ -1,0 +1,42 @@
+diff --git a/app/notifications.py b/app/notifications.py
+index e60411ddfc2e15fee0b8b9866fb29fd72aa17630..b53ae5bb6a2aeeae6f9ea2059e0dffc741445118 100644
+--- a/app/notifications.py
++++ b/app/notifications.py
+@@ -5,6 +5,7 @@ import json
+ import os
+ import urllib.error
+ import urllib.request
++from typing import Any
+ 
+ from app.logs import log_event
+ 
+@@ -13,7 +14,7 @@ TIMEOUT_S = 2
+ MAX_RETRY_AFTER_S = 2
+ 
+ 
+-def _post(url: str, payload: dict, key: str) -> tuple[bool, bool, float]:
++def _post(url: str, payload: dict[str, str], key: str) -> tuple[bool, bool, float]:
+     """One call. Returns (ok, retryable, wait_seconds)."""
+     request = urllib.request.Request(
+         url,
+@@ -36,7 +37,7 @@ def _post(url: str, payload: dict, key: str) -> tuple[bool, bool, float]:
+         return False, True, 0
+ 
+ 
+-async def send_booking_confirmation(booking: dict, workshop: dict) -> bool:
++async def send_booking_confirmation(booking: dict[str, Any], workshop: dict[str, Any]) -> bool:
+     """Send the confirmation for a saved booking. Never raises; failure is logged."""
+     base = os.environ.get("EMAIL_API_URL", "").strip()
+     if not base:
+diff --git a/factory/strict-exceptions.txt b/factory/strict-exceptions.txt
+index abeae43ef86ff143647eb8950a6bab1b8d569e22..d5d941cd21977f0bf76a738e7d8c9c0f5c00b679 100644
+--- a/factory/strict-exceptions.txt
++++ b/factory/strict-exceptions.txt
+@@ -8,7 +8,6 @@
+ # file comes before the files that call it: db.py before bookings.py, both before main.py.
+ # app/logs.py and app/metrics.py are policy files (Module 10): the ratchet skips them, a person
+ # fixes those two.
+-app/notifications.py
+ app/db.py
+ app/bookings.py
+ app/main.py

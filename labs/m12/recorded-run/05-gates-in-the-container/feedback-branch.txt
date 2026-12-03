@@ -1,0 +1,5 @@
+PASS ruff
+PASS architecture lint
+PASS tests
+PASS strict types
+exit=0

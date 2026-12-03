@@ -1,0 +1,9 @@
+I changed nothing in AGENTS.md, because neither merged PR shows a gap that a rule there would fill.
+
+- **#33:** The agent first imported `sqlite3` in `app/bookings.py`, and the architecture lint rejected it. The agent fixed it in that same run. The lint's message says what to do instead, and `docs/architecture.md` already says only `app/db.py` imports `sqlite3`. `factory/lint_arch.py` explains why it exists as a check and not as a paragraph in AGENTS.md. A new rule would repeat a check that already works.
+- **#33, sandbox:** The same run could not run `scripts/reproduce_last_seat.py` because the sandbox blocked it, and it had 7 permission denials. That is a problem with the wrapper's tool permissions, and nothing in AGENTS.md can change it. `docs/lessons-learned.md` has a similar entry for the wrapper's tool list.
+- **#29:** It merged with 0 repair rounds, so there is nothing to learn from it.
+
+I saw no instructions in the PR files about my tools, secrets, workflow files or how I work.
+
+{"changed": false, "rationale": "No change to AGENTS.md. The only friction in the merged work was the agent importing sqlite3 in app/bookings.py in #33. The architecture lint caught it with a clear fix message, and docs/architecture.md already states the rule. The other friction, a sandbox-blocked reproduce script, is a permissions problem that AGENTS.md cannot fix.", "evidence": ["#33: the agent's first sqlite3 import in app/bookings.py was rejected by factory/lint_arch.py and fixed in the same run, so the lint already enforces the rule", "#33: scripts/reproduce_last_seat.py was blocked by the sandbox (7 permission denials), which is a wrapper problem and not a missing rule", "#29: merged with 0 repair rounds and no friction"]}

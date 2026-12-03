@@ -1,0 +1,10 @@
+FAIL strict types (exit 1)
+exit=1
+=== FAIL strict types (exit 1) ===
+$ python -I /trusted/factory/typecheck.py check
+app/bookings.py:10: error: Function is missing a type annotation for one or more parameters  [no-untyped-def]
+app/bookings.py:10: error: Missing type arguments for generic type "dict"  [type-arg]
+app/bookings.py:38: error: Missing type arguments for generic type "dict"  [type-arg]
+app/bookings.py:40: error: Returning Any from function declared to return "dict[Any, Any]"  [no-any-return]
+app/bookings.py:40: error: Call to untyped function "transaction" in typed context  [no-untyped-call]
+strict types: FAILED (4 strict, 5 on the exception list)

@@ -1,0 +1,8 @@
+$ uv run python -I factory/ticket_source.py monitor --log courseflow.log --repo OWNER/REPO --threshold 3 --window 120
+{"action": "filed", "rule": "booking-5xx", "issue": 95, "count": 4, "fingerprint": "1eb95cd9e631c8fd"}
+
+# the same command again, the log unchanged
+{"action": "quiet", "rule": "booking-5xx", "issue": 95, "fingerprint": "1eb95cd9e631c8fd"}
+
+# three more booking errors, then the same command
+{"action": "commented", "rule": "booking-5xx", "issue": 95, "count": 3, "fingerprint": "1eb95cd9e631c8fd"}

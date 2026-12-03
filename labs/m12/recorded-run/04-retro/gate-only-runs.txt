@@ -1,0 +1,8 @@
+# run 47041523719: a direct push (no pull request)
+{"go": false, "reason": "this push merged no pull request", "since": []}
+# run 47041612636: workflow_dispatch -f pr=99, after the retro above had read #99
+{"go": false, "since": [], "reason": "0 of 1 merged pull requests since the last retro"}
+# run 47041624503: workflow_dispatch -f pr=88, a delivery image bump (branch deliver/...)
+{"go": false, "since": [], "reason": "#88 is a maintenance pull request: it starts no retro"}
+# run 47038641847: a direct push, before the throttle fix
+{"go": false, "reason": "this push merged no pull request", "since": []}

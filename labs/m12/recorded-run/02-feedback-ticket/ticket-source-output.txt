@@ -1,0 +1,9 @@
+$ uv run python -I factory/ticket_source.py feedback --app http://localhost:8000 --repo OWNER/REPO
+# rows 1 and 2 (the same complaint, typed twice)
+[{"action": "filed", "issue": 96, "ids": "1,2", "fingerprint": "d51664667ca9fd38"}]
+
+# the same command again, no new rows
+[{"action": "quiet", "issue": 96, "fingerprint": "d51664667ca9fd38"}]
+
+# rows 3 (reworded) and 4 (the same words again), then the same command
+[{"action": "commented", "issue": 96, "ids": "4", "fingerprint": "d51664667ca9fd38"}, {"action": "filed", "issue": 97, "ids": "3", "fingerprint": "e97d4e1d028d62c9"}]

@@ -1,0 +1,41 @@
+{
+  "describe": "Checks of the Module 12 deep dive. Run them from your clone (COURSEFLOW_DIR, default: the current folder). M12_RECORDED is this module's recorded-run folder (default: recorded-run next to it, labs/m12/recorded-run in the labs clone).",
+  "checks": [
+    {
+      "id": "dd-tests-pass",
+      "describe": "The deep dive's tools pass their tests",
+      "run": "cd \"${COURSEFLOW_DIR:-.}\" && uv run python -m pytest deep-dive/m12 -q -p no:cacheprovider 2>&1 | tail -1",
+      "assert": {
+        "matches": "^[0-9]+ passed in "
+      },
+      "weight": 2
+    },
+    {
+      "id": "dd-fingerprint-trade-off",
+      "describe": "On the recorded log, the narrow key keeps more tickets open than the chosen one",
+      "run": "cd \"${COURSEFLOW_DIR:-.}\" && uv run python -I deep-dive/m12/fingerprint_lab.py --log \"${M12_RECORDED:?set M12_RECORDED}/01-monitor-ticket/courseflow-log-extract.txt\" | awk '/narrow/{n=$2} /chosen/{c=$2} END{print \"narrow=\" n \" chosen=\" c}'",
+      "assert": {
+        "matches": "^narrow=[2-9][0-9]* chosen=1$"
+      },
+      "weight": 2
+    },
+    {
+      "id": "dd-added-name-is-inert",
+      "describe": "A name added on one side of the list exempts nothing and fails shrink-only",
+      "run": "cd \"${COURSEFLOW_DIR:-.}\" && uv run python -I deep-dive/m12/ratchet_report.py | tail -1",
+      "assert": {
+        "matches": "^a name added on one side: exempt=false, shrink-only ok=false$"
+      },
+      "weight": 2
+    },
+    {
+      "id": "dd-ratchet-skips-policy-files",
+      "describe": "The ratchet's next file is never a policy file",
+      "run": "cd \"${COURSEFLOW_DIR:-.}\" && uv run python -I deep-dive/m12/ratchet_report.py --json | jq -r '.next as $n | [.files[] | select(.file == $n) | .who][0] // \"none left\"'",
+      "assert": {
+        "matches": "^(ratchet|none left)$"
+      },
+      "weight": 1
+    }
+  ]
+}

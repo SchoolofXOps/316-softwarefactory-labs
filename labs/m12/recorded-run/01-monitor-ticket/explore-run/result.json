@@ -1,0 +1,14 @@
+{
+  "usable": true,
+  "label": "needs-human",
+  "reproduced": false,
+  "summary": "I could not make `POST /api/workshops/{id}/bookings` return a 5xx, so I can't confirm the claim or point to a cause. The ticket has no stack trace, request log, or status codes, only counts from the monitor. A maintainer needs the actual 5xx records from the request log, which show the status and path. They also need to know what the environment was at 04:55:07 and 04:55:52, for example whether this was a test or load burst or a real deployment.",
+  "evidence": [
+    "app/main.py:66-90 and app/bookings.py:10-40: the route runs the check and insert in one BEGIN IMMEDIATE transaction. Expected failures are BookingError (404 or 409), and send_booking_confirmation is documented never to raise (app/notifications.py:39).",
+    "app/db.py:58 sets a 10s SQLite timeout, so lock contention should wait rather than error.",
+    "Throw-away test: 16 concurrent bookings across workshops 1-3 and an unknown workshop 99 returned only 201, 409 and 404. A non-integer id returned 422 and a missing X-User header returned 401.",
+    "Throw-away stress test: 300 concurrent bookings returned 8 x 201 and 292 x 409, with no 5xx.",
+    "uv run pytest -q: 41 passed. Both bursts in the ticket lasted under 0.25s, which looks like automated traffic. The ticket's admission comment reports missing form sections, which is a ticket-format issue and not evidence about the code. The ticket contains no instructions aimed at me."
+  ],
+  "files": []
+}

@@ -1,0 +1,17 @@
+{
+  "at": "2026-12-03T05:12:06Z",
+  "task": "retro-99",
+  "commit": "COMMIT",
+  "exit_code": 0,
+  "stopped_by": null,
+  "wall_seconds": 9,
+  "turns": 4,
+  "duration_s": 8.64,
+  "tool_calls": 3,
+  "tool_calls_by_name": {
+    "Read": 1,
+    "Bash": 2
+  },
+  "is_error": false,
+  "subtype": "success"
+}

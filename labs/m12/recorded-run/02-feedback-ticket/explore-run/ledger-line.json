@@ -1,0 +1,19 @@
+{
+  "at": "2026-12-03T05:00:01Z",
+  "task": "explore-96",
+  "commit": "COMMIT",
+  "exit_code": 0,
+  "stopped_by": null,
+  "wall_seconds": 17,
+  "turns": 11,
+  "duration_s": 15.428,
+  "tool_calls": 10,
+  "tool_calls_by_name": {
+    "Read": 4,
+    "Grep": 1,
+    "Bash": 4,
+    "Write": 1
+  },
+  "is_error": false,
+  "subtype": "success"
+}

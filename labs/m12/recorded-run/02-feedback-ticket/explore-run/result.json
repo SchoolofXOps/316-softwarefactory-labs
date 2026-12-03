@@ -1,0 +1,16 @@
+{
+  "usable": true,
+  "label": "easy",
+  "reproduced": true,
+  "summary": "The claim holds. `GET /api/bookings` doesn't select the workshop date, and the `/bookings` page only renders title and status. The fix is to add `w.starts_on` to the query and show it in the template. It needs no schema change, because `workshops.starts_on` already exists. The ticket text is only user feedback with no instructions aimed at me. The admission comment says the ticket lacks form sections, but that doesn't change the code claim.",
+  "evidence": [
+    "app/main.py:97 the SELECT returns b.id, workshop_id, workshop_title, user_id and status, with no w.starts_on",
+    "app/templates/bookings.html:16 row text is `${b.workshop_title} (${b.status})`, with no date",
+    "app/db.py:15 workshops.starts_on already exists, e.g. '2026-03-10'",
+    "A throw-away test booked a seat as alice and called GET /api/bookings. The response had no starts_on key, so the assertion failed (1 failed). I deleted the test afterwards."
+  ],
+  "files": [
+    "app/main.py",
+    "app/templates/bookings.html"
+  ]
+}

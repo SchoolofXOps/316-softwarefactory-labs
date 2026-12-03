@@ -1,0 +1,113 @@
+{
+  "describe": "Checks of Module 12. Run them from your clone (COURSEFLOW_DIR, default: the current folder) before Teardown. COURSEFLOW_REPO is OWNER/REPO. Checks marked 'needs your own runs' read your tickets and pull requests through gh; on the recorded path they fail.",
+  "checks": [
+    {
+      "id": "a-tests-pass",
+      "describe": "The Module 12 tests pass",
+      "run": "cd \"${COURSEFLOW_DIR:-.}\" && uv run python -m pytest factory/tests/test_ticket_source.py factory/tests/test_typecheck_ratchet.py factory/tests/test_m12_maintenance.py factory/tests/test_m12_workflows.py factory/tests/test_m12_secfix.py factory/tests/test_m12_orgfilter.py tests/test_feedback.py deep-dive/m12 -q -p no:cacheprovider 2>&1 | tail -1",
+      "assert": {
+        "matches": "^[0-9]+ passed in "
+      },
+      "weight": 3
+    },
+    {
+      "id": "a-policy-checks",
+      "describe": "The nine new jobs are reviewed entries, and every action is pinned",
+      "run": "cd \"${COURSEFLOW_DIR:-.}\" && uv run python factory/permissions_check.py | tail -1 && uv run python factory/supply_chain_check.py pins | tail -1",
+      "assert": {
+        "matches": "permissions_check: ok\\s+pins: ok"
+      },
+      "weight": 2
+    },
+    {
+      "id": "a-checker-pinned",
+      "describe": "mypy is pinned to one exact version in the dev group",
+      "run": "cd \"${COURSEFLOW_DIR:-.}\" && grep -cE '\"mypy==[0-9]+\\.[0-9]+\\.[0-9]+\"' pyproject.toml",
+      "assert": {
+        "matches": "^1$"
+      },
+      "weight": 1
+    },
+    {
+      "id": "b-strict-check-passes",
+      "describe": "The stricter check passes on your default branch: every file not on the list passes mypy --strict",
+      "run": "cd \"${COURSEFLOW_DIR:-.}\" && uv run python -I factory/typecheck.py check | tail -1",
+      "assert": {
+        "matches": "^strict types: ok \\([0-9]+ strict, [0-9]+ on the exception list\\)$"
+      },
+      "weight": 2
+    },
+    {
+      "id": "b-list-only-shrinks",
+      "describe": "A list that gained a name fails shrink-only (exit 1)",
+      "run": "cd \"${COURSEFLOW_DIR:-.}\" && T=$(mktemp -d) && cp factory/strict-exceptions.txt \"$T/head.txt\" && echo app/server.py >> \"$T/head.txt\" && uv run python -I factory/typecheck.py shrink-only --base factory/strict-exceptions.txt --head \"$T/head.txt\"; echo \"exit=$?\"; rm -rf \"${T:?}\"",
+      "assert": {
+        "matches": "\"added\": \\[\"app/server.py\"\\][\\s\\S]*exit=1$"
+      },
+      "weight": 2
+    },
+    {
+      "id": "b-explore-never-builds",
+      "describe": "No step of explore.yml adds factory:build, and none of the three workflows can dispatch one",
+      "run": "cd \"${COURSEFLOW_DIR:-.}\" && uv run python -m pytest factory/tests/test_m12_workflows.py -q -p no:cacheprovider -k 'fixed_set or dispatch' 2>&1 | tail -1",
+      "assert": {
+        "matches": "^[0-9]+ passed, [0-9]+ deselected in "
+      },
+      "weight": 2
+    },
+    {
+      "id": "c-monitor-one-ticket",
+      "describe": "Your monitor filed exactly one open booking-errors ticket, and a repeat is a comment on it (needs your own runs)",
+      "run": "cd \"${COURSEFLOW_DIR:-.}\" && n=$(gh issue list --repo \"$COURSEFLOW_REPO\" --label source:monitor --state open --json number --jq 'length'); t=$(gh issue list --repo \"$COURSEFLOW_REPO\" --label source:monitor --state open --json number --jq '.[0].number'); c=$(gh api \"repos/$COURSEFLOW_REPO/issues/$t/comments\" --jq '[.[] | select(.body | startswith(\"<!-- factory-ticket \"))] | length'); echo \"tickets=$n repeats=$c\"",
+      "assert": {
+        "matches": "^tickets=1 repeats=[1-9][0-9]*$"
+      },
+      "weight": 3
+    },
+    {
+      "id": "c-feedback-ticket",
+      "describe": "Feedback became a ticket with the source label and the marker on its first line (needs your own runs)",
+      "run": "cd \"${COURSEFLOW_DIR:-.}\" && gh issue list --repo \"$COURSEFLOW_REPO\" --label source:feedback --state all --json body --jq '[.[] | select(.body | startswith(\"<!-- factory-ticket fingerprint=\"))] | length'",
+      "assert": {
+        "matches": "^[1-9][0-9]*$"
+      },
+      "weight": 2
+    },
+    {
+      "id": "d-explore-labelled",
+      "describe": "A ticket was explored: it has explored, one of the three labels, and the explore comment (needs your own runs)",
+      "run": "cd \"${COURSEFLOW_DIR:-.}\" && for n in $(gh issue list --repo \"$COURSEFLOW_REPO\" --label explored --state all --json number --jq '.[].number'); do gh api \"repos/$COURSEFLOW_REPO/issues/$n/comments\" --jq '.[] | select(.body | startswith(\"<!-- factory-explore -->\")) | .body' | sed -n 's/^\\*\\*Explore: `\\([a-z-]*\\)`\\*\\*$/\\1/p'; done | sort -u",
+      "assert": {
+        "matches": "(^|\\n)(easy|needs-human|not-a-bug)($|\\n)"
+      },
+      "weight": 3
+    },
+    {
+      "id": "e-ratchet-pull-request",
+      "describe": "The ratchet opened a pull request that changes one app file and takes exactly one name off the list (needs your own runs)",
+      "run": "cd \"${COURSEFLOW_DIR:-.}\" && n=$(gh pr list --repo \"$COURSEFLOW_REPO\" --label factory:ratchet --state all --json number --jq '.[0].number') && gh pr diff \"$n\" --repo \"$COURSEFLOW_REPO\" | awk '/^\\+\\+\\+ b\\//{f=$2} /^-app\\// && f==\"b/factory/strict-exceptions.txt\"{r++} /^\\+app\\// && f==\"b/factory/strict-exceptions.txt\"{a++} END{print \"removed=\" r+0 \" added=\" a+0}'; gh pr view \"$n\" --repo \"$COURSEFLOW_REPO\" --json files --jq '[.files[].path | select(startswith(\"app/\"))] | length'",
+      "assert": {
+        "matches": "^removed=1 added=0\\n1$"
+      },
+      "weight": 3
+    },
+    {
+      "id": "e-no-review-or-rework-for-maintenance",
+      "describe": "No reviewer or rework run was started for a ratchet or retro pull request (needs your own runs)",
+      "run": "cd \"${COURSEFLOW_DIR:-.}\" && nums=$(gh pr list --repo \"$COURSEFLOW_REPO\" --state all --search 'label:factory:no-chain' --json number --jq '[.[].number] | map(tostring) | join(\"|\")'); echo \"maintenance=${nums:-none}\"; for w in reviewer.yml rework.yml; do gh run list --repo \"$COURSEFLOW_REPO\" --workflow \"$w\" -L 100 --json displayTitle --jq \"[.[] | select(.displayTitle | test(\\\"#(${nums:-0})\\$\\\"))] | length\"; done | paste -sd+ - | bc",
+      "assert": {
+        "matches": "^maintenance=[0-9|]+\\n0$"
+      },
+      "weight": 3
+    },
+    {
+      "id": "f-retro-gate-ran",
+      "describe": "The retro gate ran after a merge and wrote its decision (needs your own runs)",
+      "run": "cd \"${COURSEFLOW_DIR:-.}\" && id=$(gh run list --repo \"$COURSEFLOW_REPO\" --workflow retro.yml -L 20 --json databaseId,conclusion --jq '[.[] | select(.conclusion == \"success\")][0].databaseId') && j=$(gh api \"repos/$COURSEFLOW_REPO/actions/runs/$id/jobs\" --jq '.jobs[] | select(.name == \"gate\") | .id') && gh api \"repos/$COURSEFLOW_REPO/actions/jobs/$j/logs\" | grep -o '{\"go\": [a-z]*' | head -1",
+      "assert": {
+        "matches": "^\\{\"go\": (true|false)$"
+      },
+      "weight": 1
+    }
+  ]
+}

@@ -1,0 +1,3 @@
+$ sandbox/sandbox.sh agent --task retro-laptop --workdir work --out out --inputs inputs --prompt-file factory/prompts/retro.md --max-turns 25 --timeout 900 --tools Read,Edit,Glob,Grep --ledger ledger.jsonl --ceiling 1500000 --task-ceiling 3000000
+sandbox: agent finished in 62s, patch 0 bytes (not applied)
+exit=0

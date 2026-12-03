@@ -1,0 +1,8 @@
+{
+  "usable": true,
+  "changed": false,
+  "rationale": "The only merged pull request, #99, merged with no comments, reviews or rework, and it followed the existing migration and layout rules. Nothing in it shows a command that kept failing, a review round that a rule would have saved, or code placed in the wrong spot. Adding a rule without evidence would be guesswork.",
+  "evidence": [
+    "#99: no review comments or rework. The new migration is a numbered file mirrored in SCHEMA, as AGENTS.md already requires. The edit to factory/lint_arch.py has no explanation, so it can't support a rule."
+  ]
+}
