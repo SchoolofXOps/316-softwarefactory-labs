@@ -54,6 +54,15 @@ ThreadingHTTPServer(("127.0.0.1", port), H).serve_forever()
 """
 
 
+# Only these names reach a child process. A failing test prints what the child was given, so
+# the rest of this machine's environment (which can hold credentials) is never passed on.
+PASSED_ON = ("HOME", "PATH", "TMPDIR", "LANG", "LC_ALL", "UV_PROJECT_ENVIRONMENT", "UV_PYTHON_INSTALL_DIR", "UV_CACHE_DIR", "UV_LINK_MODE", "UV_PYTHON_PREFERENCE", "UV_OFFLINE")  # fmt: skip  # noqa: E501
+
+
+def base_env():
+    return {name: os.environ[name] for name in PASSED_ON if name in os.environ}
+
+
 def git(cwd, *args):
     return subprocess.run(
         ["git", *args], cwd=cwd, check=True, capture_output=True, text=True
@@ -85,7 +94,7 @@ def write_scenarios(tmp_path, files):
 
 
 def run_runner(candidate, scenarios, tmp_path, env_extra=None, args=()):
-    env = {k: v for k, v in os.environ.items() if "EVALUATOR" not in k}
+    env = base_env()
     env.update(env_extra or {})
     out = tmp_path / "out"
     cmd = [
@@ -321,7 +330,7 @@ def test_every_scenario_starts_from_a_new_database(candidate, tmp_path):
 
 def test_a_candidate_that_never_answers_health_is_an_error_not_a_hang(candidate, tmp_path):
     sc = write_scenarios(tmp_path, {"contract/ping.py": PASS})
-    env = {k: v for k, v in os.environ.items() if "EVALUATOR" not in k}
+    env = base_env()
     proc = subprocess.run(
         [
             sys.executable,

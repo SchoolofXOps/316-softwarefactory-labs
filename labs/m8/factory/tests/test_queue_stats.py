@@ -21,6 +21,15 @@ import queue_stats as qs  # noqa: E402
 NOW = "2026-11-29T12:00:00Z"
 
 
+# Only these names reach a child process. A failing test prints what the child was given, so
+# the rest of this machine's environment (which can hold credentials) is never passed on.
+PASSED_ON = ("HOME", "PATH", "TMPDIR", "LANG", "LC_ALL", "UV_PROJECT_ENVIRONMENT", "UV_PYTHON_INSTALL_DIR", "UV_CACHE_DIR", "UV_LINK_MODE", "UV_PYTHON_PREFERENCE", "UV_OFFLINE")  # fmt: skip  # noqa: E501
+
+
+def base_env():
+    return {name: os.environ[name] for name in PASSED_ON if name in os.environ}
+
+
 def pr(
     n,
     created,
@@ -116,7 +125,7 @@ def fake_gh(tmp_path, payload):
     script = tmp_path / "gh"
     script.write_text("#!/bin/sh\ncat <<'EOF'\n" + json.dumps(payload) + "\nEOF\n")
     script.chmod(script.stat().st_mode | stat.S_IEXEC)
-    return {**os.environ, "PATH": f"{tmp_path}:{os.environ['PATH']}"}
+    return {**base_env(), "PATH": f"{tmp_path}:{os.environ['PATH']}"}
 
 
 def run(args, env):
@@ -150,5 +159,5 @@ def test_cli_a_gh_failure_fails_closed(tmp_path):
     bad = tmp_path / "gh"
     bad.write_text("#!/bin/sh\necho boom >&2\nexit 1\n")
     bad.chmod(bad.stat().st_mode | stat.S_IEXEC)
-    env = {**os.environ, "PATH": f"{tmp_path}:{os.environ['PATH']}"}
+    env = {**base_env(), "PATH": f"{tmp_path}:{os.environ['PATH']}"}
     assert run(["wip", "--repo", "o/r", "--limit", "3"], env).returncode == 2

@@ -5,6 +5,7 @@ Copy the pieces into your own repository. Paths below are inside this folder; th
 | Here | Goes to | What it is |
 |---|---|---|
 | `sandbox/sandbox.sh`, `sandbox/images.env` | `sandbox/` | The Module 9 wrapper with two additions. `--telemetry` starts an OpenTelemetry collector on the agent's own internal network and nowhere else; the agent CLI exports traces, metrics and events to it, and the files land in `--out/telemetry/`. The **stop controls** run in the wrapper, outside the model (see below). Both replace the earlier files; `images.env` adds the collector image, pinned by digest. |
+| The wrapper's tool list | `sandbox/` | `sandbox.sh agent --tools` names the only built-in tools the agent has (`--tools`), and what runs without asking (`--allowedTools`). `Skill` stays when the work copy has `.claude/skills/`. An empty or invalid list is refused. Tested by `sandbox/tests/test_tools_list.py` (shipped with Module 9). |
 | `sandbox/otel/collector.yaml` | `sandbox/otel/` | The sandbox collector: OTLP over HTTP in, an **allow-list** of attributes, one file per signal out. No exporter that sends anything anywhere. |
 | `factory/stop_controls.py` | `factory/` | The stop controls: kill switch, usage ceiling, circuit breaker, repeated-error detector, the ledger, and the gate the workflow runs. |
 | `factory/telemetry.py` | `factory/` | Reads a run's telemetry files: `trace` (the spans as a tree), `summary` (requests, tool calls, tokens, the reported cost), `scan` (anything outside the allow-list). |

@@ -67,8 +67,11 @@ def name():
     docker("network", "rm", f"{made}-int", f"{made}-ext", check=False)
 
 
-def run_wrapper(tmp_path, image, name, *extra):
+def run_wrapper(tmp_path, image, name, *extra, skills=False):
     work = tmp_path / "work"
+    if skills:
+        (work / ".claude/skills/demo").mkdir(parents=True)
+        (work / ".claude/skills/demo/SKILL.md").write_text("# demo\n")
     (work / "app").mkdir(parents=True, exist_ok=True)
     (work / "app/base.txt").write_text("base\n")
     prompt = tmp_path / "prompt.sh"
@@ -122,6 +125,15 @@ def test_repeated_names_are_listed_once_in_the_order_they_first_appear(stub, nam
     tools, allowed = argv(out)
     assert tools == "Read,Bash,Edit"
     assert allowed == spec
+
+
+@needs_docker
+def test_a_repository_with_skills_keeps_the_skill_tool(stub, name, tmp_path):
+    done, out = run_wrapper(tmp_path, stub, name, "--tools", "Read,Edit", skills=True)
+    assert done.returncode == 0, done.stderr
+    tools, allowed = argv(out)
+    assert tools == "Read,Edit,Skill"
+    assert allowed == "Read,Edit"
 
 
 @pytest.mark.parametrize(

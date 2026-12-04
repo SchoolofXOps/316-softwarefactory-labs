@@ -26,6 +26,15 @@ PIN = dict(
 TAG = f"t9edge{os.getpid()}"
 
 
+# Only these names reach a child process. A failing test prints what the child was given, so
+# the rest of this machine's environment (which can hold credentials) is never passed on.
+PASSED_ON = ("HOME", "PATH", "TMPDIR", "LANG", "LC_ALL", "UV_PROJECT_ENVIRONMENT", "UV_PYTHON_INSTALL_DIR", "UV_CACHE_DIR", "UV_LINK_MODE", "UV_PYTHON_PREFERENCE", "UV_OFFLINE", "DOCKER_HOST", "DOCKER_CONFIG", "DOCKER_CONTEXT", "XDG_RUNTIME_DIR", "FACTORY_AGENT_IMAGE")  # fmt: skip  # noqa: E501
+
+
+def base_env():
+    return {name: os.environ[name] for name in PASSED_ON if name in os.environ}
+
+
 def docker(*args, check=True, **kwargs):
     done = subprocess.run(["docker", *args], capture_output=True, text=True, **kwargs)
     assert not check or done.returncode == 0, done.stderr
@@ -172,7 +181,7 @@ def name():
 
 def up(name, **env):
     return subprocess.run(
-        [SH, "up", "--name", name], capture_output=True, text=True, env={**os.environ, **env}
+        [SH, "up", "--name", name], capture_output=True, text=True, env={**base_env(), **env}
     )
 
 
@@ -303,7 +312,7 @@ def agent(stub, name, tmp_path, script, *extra, task="1", env=None, work=None):
         [SH, "agent", "--name", name, "--task", task, "--workdir", str(work), "--out", str(out),
          "--prompt-file", str(prompt), *auth, *extra],
         capture_output=True, text=True, timeout=120,
-        env={**os.environ, "CLAUDE_CODE_OAUTH_TOKEN": "made-up-value",
+        env={**base_env(), "CLAUDE_CODE_OAUTH_TOKEN": "made-up-value",
              "FACTORY_AGENT_IMAGE": stub,
              # Module 11: the run records go to this test's own ledger, never to ~/factory.
              "FACTORY_LEDGER": str(tmp_path / "ledger.jsonl"),

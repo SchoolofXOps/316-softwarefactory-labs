@@ -8,7 +8,9 @@
 # (Interactively you do not need this script: claude "$(cat factory/prompts/spec-interview.md request.md)")
 set -u
 DIR=.factory-interview
-TOOLS='Read,Glob,Grep,Write(specs/*.md)'   # the agent may read, and write one spec; nothing else
+TOOLS='Read,Glob,Grep,Write(specs/*.md)'   # what runs without asking: read, and write one spec
+TOOL_NAMES='Read,Glob,Grep,Write'          # --tools: the only built-in tools that exist at all
+[ ! -d .claude/skills ] || TOOL_NAMES="$TOOL_NAMES,Skill"   # a repository's skills load through Skill
 MAX_TURNS=12
 mkdir -p "$DIR"
 [ -z "${ANTHROPIC_API_KEY:-}" ] || { echo "interview-turn: unset ANTHROPIC_API_KEY (this course uses your subscription)" >&2; exit 2; }
@@ -23,14 +25,14 @@ case "${1:-}" in
     : > "$DIR/transcript.md"
     { cat factory/prompts/spec-interview.md; cat "$2"; } > "$DIR/prompt.md"
     printf '## Request\n\n%s\n' "$(cat "$2")" >> "$DIR/transcript.md"
-    claude -p --output-format json --max-turns "$MAX_TURNS" --allowedTools "$TOOLS" < "$DIR/prompt.md" > "$DIR/last.json" 2> "$DIR/stderr.txt"
+    claude -p --output-format json --max-turns "$MAX_TURNS" --tools "$TOOL_NAMES" --allowedTools "$TOOLS" < "$DIR/prompt.md" > "$DIR/last.json" 2> "$DIR/stderr.txt"
     ;;
   answer)
     [ -f "$DIR/session" ] || { echo "interview-turn: run start first" >&2; exit 2; }
     [ -n "${2:-}" ] || { echo "usage: $0 answer \"text\"" >&2; exit 2; }
     printf '\n## Author\n\n%s\n' "$2" >> "$DIR/transcript.md"
     # the answer goes in on stdin, so an answer that starts with "-" is not read as an option
-    printf '%s' "$2" | claude -p --resume "$(cat "$DIR/session")" --output-format json --max-turns "$MAX_TURNS" --allowedTools "$TOOLS" > "$DIR/last.json" 2> "$DIR/stderr.txt"
+    printf '%s' "$2" | claude -p --resume "$(cat "$DIR/session")" --output-format json --max-turns "$MAX_TURNS" --tools "$TOOL_NAMES" --allowedTools "$TOOLS" > "$DIR/last.json" 2> "$DIR/stderr.txt"
     ;;
   *) echo "usage: $0 start <request-file> | answer \"text\"" >&2; exit 2 ;;
 esac

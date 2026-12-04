@@ -25,6 +25,15 @@ esac
 """
 
 
+# Only these names reach a child process. A failing test prints what the child was given, so
+# the rest of this machine's environment (which can hold credentials) is never passed on.
+PASSED_ON = ("HOME", "PATH", "TMPDIR", "LANG", "LC_ALL", "UV_PROJECT_ENVIRONMENT", "UV_PYTHON_INSTALL_DIR", "UV_CACHE_DIR", "UV_LINK_MODE", "UV_PYTHON_PREFERENCE", "UV_OFFLINE")  # fmt: skip  # noqa: E501
+
+
+def base_env():
+    return {name: os.environ[name] for name in PASSED_ON if name in os.environ}
+
+
 @pytest.fixture
 def stub(tmp_path):
     bin_dir = tmp_path / "bin"
@@ -50,7 +59,7 @@ def run(env, *args):
         capture_output=True,
         text=True,
         check=False,
-        env={**os.environ, **env},
+        env={**base_env(), **env},
     )
 
 

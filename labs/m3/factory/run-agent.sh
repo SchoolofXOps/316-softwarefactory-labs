@@ -112,6 +112,28 @@ ARGS=(-p --output-format "$FMT")
 ARGS+=(--max-turns "$MAX_TURNS" --permission-mode acceptEdits --allowedTools "$TOOLS")
 [ -z "$BUDGET" ] || ARGS+=(--max-budget-usd "$BUDGET")
 
+# --allowedTools only auto-approves: a tool left out of it still exists. --tools decides which
+# built-in tools exist at all, as bare names ("Bash(uv run pytest:*)" gives "Bash").
+# Prints nothing and fails for an empty list, an empty item or a name with any unusual character.
+tool_names() {
+  local stripped item names=() out=""
+  case "$1" in *$'\n'*) return 1 ;; esac
+  stripped=$(printf '%s' "$1" | sed 's/([^)]*)//g')
+  IFS=, read -ra names <<<"$stripped"
+  [ "${#names[@]}" -gt 0 ] || return 1
+  for item in "${names[@]}"; do
+    case "$item" in ''|*[!A-Za-z0-9_-]*) return 1 ;; esac
+    case ",$out," in *",$item,"*) ;; *) out="${out:+$out,}$item" ;; esac
+  done
+  printf '%s' "$out"
+}
+TOOL_NAMES=$(tool_names "$TOOLS") || refuse "--tools must be a comma-separated list of tool names, for example \"Read,Edit,Bash(uv run pytest:*)\""
+# A repository's skills load through the Skill tool, so it stays when the commit has skills.
+if git -C "$REPO" cat-file -e HEAD:.claude/skills 2>/dev/null; then
+  case ",$TOOL_NAMES," in *,Skill,*) ;; *) TOOL_NAMES="$TOOL_NAMES,Skill" ;; esac
+fi
+ARGS+=(--tools "$TOOL_NAMES")
+
 # --- run, with a wall-clock limit enforced from outside ---------------------------------------
 START=$SECONDS
 timed_out=0

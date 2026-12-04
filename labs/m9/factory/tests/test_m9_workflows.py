@@ -25,6 +25,15 @@ pytestmark = pytest.mark.skipif(
 )
 
 
+# Only these names reach a child process. A failing test prints what the child was given, so
+# the rest of this machine's environment (which can hold credentials) is never passed on.
+PASSED_ON = ("HOME", "PATH", "TMPDIR", "LANG", "LC_ALL", "UV_PROJECT_ENVIRONMENT", "UV_PYTHON_INSTALL_DIR", "UV_CACHE_DIR", "UV_LINK_MODE", "UV_PYTHON_PREFERENCE", "UV_OFFLINE")  # fmt: skip  # noqa: E501
+
+
+def base_env():
+    return {name: os.environ[name] for name in PASSED_ON if name in os.environ}
+
+
 def text(name):
     return (DIR / name).read_text()
 
@@ -156,7 +165,7 @@ def candidate(tmp_path):
     for cmd in (["init", "-q"], ["add", "-A"], ["commit", "-qm", "base"]):
         subprocess.run([*git, *cmd], cwd=repo, check=True)
     out = tmp_path / "github-output"
-    env = {**os.environ, "RUNNER_TEMP": str(temp), "GITHUB_OUTPUT": str(out)}
+    env = {**base_env(), "RUNNER_TEMP": str(temp), "GITHUB_OUTPUT": str(out)}
     yield work, temp, env
     subprocess.run(["chmod", "-R", "u+w", str(temp)])
 
@@ -351,7 +360,7 @@ def test_a_failing_policy_check_fails_the_step_in_scan_yml(tmp_path):
     for code in (0, 1):
         python.write_text(f"#!/bin/sh\nexit {code}\n")
         python.chmod(0o755)
-        env = {**os.environ, "BASE_SHA": "x"}
+        env = {**base_env(), "BASE_SHA": "x"}
         assert run_step("scan.yml", "policy", "Policy checks", tmp_path, env).returncode == code
 
 

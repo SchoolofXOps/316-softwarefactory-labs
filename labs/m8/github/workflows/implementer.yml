@@ -311,12 +311,12 @@ jobs:
               does that.
             - If the ticket cannot be done inside these rules, say so plainly and stop.
             - End with a short summary of what you changed and what you ran.
-          # acceptEdits plus an explicit list: the agent may edit files and run exactly these
-          # commands. The default mode of the action is a review that can allow more.
+          # acceptEdits: file edits and the listed commands run without asking, and only the tools in
+          # the second list exist at all. The default mode of the action is a review that allows more.
           claude_args: |
             --max-turns ${{ env.MAX_TURNS }}
             --permission-mode acceptEdits
-            --allowedTools "Read,Edit,Write,Glob,Grep,Bash(uv run pytest:*),Bash(uv run ruff:*),Bash(uv run python factory/lint_arch.py)"
+            --allowedTools "Read,Edit,Write,Glob,Grep,Bash(uv run pytest:*),Bash(uv run ruff:*),Bash(uv run python factory/lint_arch.py)" --tools "Read,Edit,Write,Glob,Grep,Bash,Skill"
             --include-hook-events
 
       - name: Check the agent's result, attempt 0
@@ -368,7 +368,7 @@ jobs:
           claude_args: |
             --max-turns ${{ env.MAX_TURNS }}
             --permission-mode acceptEdits
-            --allowedTools "Read,Edit,Write,Glob,Grep,Bash(uv run pytest:*),Bash(uv run ruff:*),Bash(uv run python factory/lint_arch.py)"
+            --allowedTools "Read,Edit,Write,Glob,Grep,Bash(uv run pytest:*),Bash(uv run ruff:*),Bash(uv run python factory/lint_arch.py)" --tools "Read,Edit,Write,Glob,Grep,Bash,Skill"
             --include-hook-events
             --resume ${{ steps.agent0.outputs.session_id }}
 
@@ -415,7 +415,7 @@ jobs:
           claude_args: |
             --max-turns ${{ env.MAX_TURNS }}
             --permission-mode acceptEdits
-            --allowedTools "Read,Edit,Write,Glob,Grep,Bash(uv run pytest:*),Bash(uv run ruff:*),Bash(uv run python factory/lint_arch.py)"
+            --allowedTools "Read,Edit,Write,Glob,Grep,Bash(uv run pytest:*),Bash(uv run ruff:*),Bash(uv run python factory/lint_arch.py)" --tools "Read,Edit,Write,Glob,Grep,Bash,Skill"
             --include-hook-events
             --resume ${{ steps.agent1.outputs.session_id }}
 

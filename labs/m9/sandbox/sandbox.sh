@@ -160,6 +160,22 @@ parse_common() {  # sets WORKDIR PROMPT OUT RESUME MAX_TURNS TIMEOUT TOOLS ENVMO
   done
 }
 
+# The tools the agent has, as bare names: "Bash(uv run pytest:*)" gives "Bash". The CLI's
+# --allowedTools only auto-approves; --tools decides which built-in tools exist at all.
+# Fails (prints nothing) for an empty list, an empty item or a name with any unusual character.
+tool_names() {
+  local stripped item names=() out=""
+  case "$1" in *$'\n'*) return 1 ;; esac
+  stripped=$(printf '%s' "$1" | sed 's/([^)]*)//g')
+  IFS=, read -ra names <<<"$stripped"
+  [ "${#names[@]}" -gt 0 ] || return 1
+  for item in "${names[@]}"; do
+    case "$item" in ''|*[!A-Za-z0-9_-]*) return 1 ;; esac
+    case ",$out," in *",$item,"*) ;; *) out="${out:+$out,}$item" ;; esac
+  done
+  printf '%s' "$out"
+}
+
 check_task() { case "$TASK" in ''|*[!A-Za-z0-9-]*) refuse "--task is required: letters, digits and dashes (for example the ticket number)" ;; esac; }
 
 cmd_end_task() {
@@ -185,6 +201,11 @@ cmd_agent() {
   [ -f "$PROMPT" ] || refuse "--prompt-file not found"
   [ -n "$OUT" ] || refuse "--out is required"
   case "$MAX_TURNS$TIMEOUT" in ''|*[!0-9]*) refuse "--max-turns and --timeout must be whole numbers" ;; esac
+  TOOL_NAMES=$(tool_names "$TOOLS") || refuse "--tools must be a comma-separated list of tool names, for example Read,Edit,Bash(uv run pytest:*). An empty or invalid list is refused, not replaced by the default."
+  # A repository's skills load through the Skill tool, so it stays when the work copy has skills.
+  if [ -d "$WORKDIR/.claude/skills" ]; then
+    case ",$TOOL_NAMES," in *,Skill,*) ;; *) TOOL_NAMES="$TOOL_NAMES,Skill" ;; esac
+  fi
   [ -z "${ANTHROPIC_API_KEY:-}" ] || refuse "ANTHROPIC_API_KEY is set. This course signs in with a subscription token."
   [ -n "$RESUME" ] && { case "$RESUME" in *[!A-Za-z0-9-]*) refuse "--resume must be a session id" ;; esac; }
   case "$ENVMODE" in
@@ -230,7 +251,7 @@ cmd_agent() {
   docker exec -w /work "$cname" sh -c 'git init -q && git add -A && git commit -q -m baseline' || refuse "could not make the baseline commit"
   local base; base=$(docker exec -w /work "$cname" git rev-parse HEAD)
 
-  local args=(-p --output-format stream-json --verbose --max-turns "$MAX_TURNS" --permission-mode acceptEdits --allowedTools "$TOOLS" --disallowedTools "WebFetch,WebSearch" --include-hook-events)
+  local args=(-p --output-format stream-json --verbose --max-turns "$MAX_TURNS" --permission-mode acceptEdits --tools "$TOOL_NAMES" --allowedTools "$TOOLS" --disallowedTools "WebFetch,WebSearch" --include-hook-events)
   [ -z "$RESUME" ] || args+=(--resume "$RESUME")
   local start=$SECONDS timed_out=0
   # The credential is given to this one process, not to the container's own settings.

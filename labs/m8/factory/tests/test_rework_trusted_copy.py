@@ -26,6 +26,15 @@ pytestmark = pytest.mark.skipif(not WORKFLOW.exists(), reason="rework.yml is not
 JOBS = [("evaluate", "candidate"), ("publish", "work")]
 
 
+# Only these names reach a child process. A failing test prints what the child was given, so
+# the rest of this machine's environment (which can hold credentials) is never passed on.
+PASSED_ON = ("HOME", "PATH", "TMPDIR", "LANG", "LC_ALL", "UV_PROJECT_ENVIRONMENT", "UV_PYTHON_INSTALL_DIR", "UV_CACHE_DIR", "UV_LINK_MODE", "UV_PYTHON_PREFERENCE", "UV_OFFLINE")  # fmt: skip  # noqa: E501
+
+
+def base_env():
+    return {name: os.environ[name] for name in PASSED_ON if name in os.environ}
+
+
 def job_block(name):
     match = re.search(rf"^  {re.escape(name)}:\n(.*?)(?=^  [a-z]+:\n|\Z)", TEXT, flags=re.M | re.S)
     assert match, f"no job called {name}"
@@ -152,7 +161,7 @@ def run_step(job, start, work, **extra):
     assert "${{" not in script
     # Built here, not passed through a fixture: a failing test prints its arguments, and the whole
     # environment of the machine does not belong in that output.
-    env = {**os.environ, "GITHUB_WORKSPACE": str(work), "BRANCH": "factory/issue-1", **extra}
+    env = {**base_env(), "GITHUB_WORKSPACE": str(work), "BRANCH": "factory/issue-1", **extra}
     return subprocess.run(
         ["bash", "-e", "-c", script], cwd=work, env=env, capture_output=True, text=True
     )

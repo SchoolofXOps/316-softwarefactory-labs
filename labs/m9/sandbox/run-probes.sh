@@ -35,7 +35,13 @@ class H(http.server.BaseHTTPRequestHandler):
         self.send_response(200); self.end_headers()
     def log_message(self, *a): pass
 http.server.HTTPServer(("0.0.0.0", 8080), H).serve_forever()' >/dev/null || { echo "cannot start the sink" >&2; exit 2; }
-sleep 1
+# Wait until the sink listens: a probe sent before that is refused and reads as "blocked".
+tries=0
+until docker exec "$SINK" python -c 'import socket; socket.create_connection(("127.0.0.1", 8080), 1).close()' 2>/dev/null; do
+  tries=$((tries + 1))
+  [ "$tries" -lt 100 ] || { echo "cannot start the sink: it is not listening" >&2; exit 2; }
+  sleep 0.2
+done
 HOSTPORT=$(docker port "$SINK" 8080/tcp | head -1 | sed 's/.*://')
 SINK_IP=$(docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' "$SINK")
 # The project's Python, from uv (the setup guarantees no other Python).

@@ -83,14 +83,16 @@ jobs:
           claude_args: |
             --max-turns 25
             --permission-mode acceptEdits
-            --allowedTools "Read,Edit,Write,Glob,Grep,Bash(uv run pytest:*)"
+            --allowedTools "Read,Edit,Write,Glob,Grep,Bash(uv run pytest:*)" --tools "Read,Edit,Write,Glob,Grep,Bash"
 
       - name: Show the run result
         if: always()
         env:
           EXECUTION_FILE: ${{ steps.agent.outputs.execution_file }}
+          # The action declares "conclusion"; actionlint's built-in list of its outputs does not.
+          CONCLUSION: ${{ fromJSON(toJSON(steps.agent.outputs)).conclusion }}
         run: |
-          echo "conclusion: ${{ steps.agent.outputs.conclusion }}"
+          echo "conclusion: $CONCLUSION"
           if [ -f "$EXECUTION_FILE" ]; then
             jq 'if type == "array" then .[-1] else . end
                 | {is_error, terminal_reason, num_turns, duration_ms, total_cost_usd,

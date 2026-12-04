@@ -5,6 +5,7 @@ against the three edits that quietly weaken the workflow: an issue field pasted 
 an action left on a tag, and a fourth agent step.
 """
 
+import os
 import re
 from pathlib import Path
 
@@ -15,6 +16,15 @@ TEXT = WORKFLOW.read_text() if WORKFLOW.exists() else ""
 import pytest  # noqa: E402
 
 pytestmark = pytest.mark.skipif(not WORKFLOW.exists(), reason="implementer.yml is not installed")
+
+
+# Only these names reach a child process. A failing test prints what the child was given, so
+# the rest of this machine's environment (which can hold credentials) is never passed on.
+PASSED_ON = ("HOME", "PATH", "TMPDIR", "LANG", "LC_ALL", "UV_PROJECT_ENVIRONMENT", "UV_PYTHON_INSTALL_DIR", "UV_CACHE_DIR", "UV_LINK_MODE", "UV_PYTHON_PREFERENCE", "UV_OFFLINE")  # fmt: skip  # noqa: E501
+
+
+def base_env():
+    return {name: os.environ[name] for name in PASSED_ON if name in os.environ}
 
 
 def test_ticket_text_only_enters_through_env():
@@ -116,7 +126,7 @@ def save_the_attempt(tmp_path, change, outcome="gates_failed"):
     (temp / "run/agent-0/agent.patch").write_text("the refused patch\n")
 
     def sh(cmd, cwd=repo, **extra):
-        env = {**os.environ, "RUNNER_TEMP": str(temp), **extra}
+        env = {**base_env(), "RUNNER_TEMP": str(temp), **extra}
         return subprocess.run(["bash", "-ec", cmd], cwd=cwd, env=env, capture_output=True,
                               text=True, check=True)  # fmt: skip
 

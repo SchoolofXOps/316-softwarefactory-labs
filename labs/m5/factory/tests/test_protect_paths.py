@@ -18,6 +18,15 @@ HOOK = Path(__file__).resolve().parents[1] / "hooks" / "protect-paths.py"
 FIXTURES = Path(__file__).parent / "fixtures"
 
 
+# Only these names reach a child process. A failing test prints what the child was given, so
+# the rest of this machine's environment (which can hold credentials) is never passed on.
+PASSED_ON = ("HOME", "PATH", "TMPDIR", "LANG", "LC_ALL", "UV_PROJECT_ENVIRONMENT", "UV_PYTHON_INSTALL_DIR", "UV_CACHE_DIR", "UV_LINK_MODE", "UV_PYTHON_PREFERENCE", "UV_OFFLINE")  # fmt: skip  # noqa: E501
+
+
+def base_env():
+    return {name: os.environ[name] for name in PASSED_ON if name in os.environ}
+
+
 @pytest.fixture
 def project(tmp_path):
     """A project with one applied migration, the way a learner's repository looks."""
@@ -30,7 +39,7 @@ def project(tmp_path):
 
 def run_hook(project_root, payload, raw=None):
     """Run the hook the way Claude Code does: JSON on stdin, project root in the environment."""
-    env = {**os.environ, "CLAUDE_PROJECT_DIR": str(project_root)}
+    env = {**base_env(), "CLAUDE_PROJECT_DIR": str(project_root)}
     data = raw if raw is not None else json.dumps(payload)
     return subprocess.run(
         [sys.executable, str(HOOK)], input=data, capture_output=True, text=True, env=env

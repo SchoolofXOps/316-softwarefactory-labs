@@ -51,7 +51,9 @@ def test_the_agent_gets_an_explicit_permission_mode_and_tool_list_and_a_turn_lim
     assert TEXT.count("--allowedTools") == 3
     assert TEXT.count("--max-turns") == 3
     assert "Bash(uv run pytest:*)" in TEXT
-    assert "Bash(*)" not in TEXT and 'Bash"' not in TEXT
+    assert "Bash(*)" not in TEXT
+    for allowed in re.findall(r'--allowedTools "([^"]*)"', TEXT):
+        assert "Bash" not in allowed.split(",")
 
 
 def test_permissions_start_empty_and_only_publish_may_write_code():

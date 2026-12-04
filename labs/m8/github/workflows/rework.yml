@@ -195,7 +195,7 @@ jobs:
           claude_args: |
             --max-turns ${{ env.MAX_TURNS }}
             --permission-mode acceptEdits
-            --allowedTools "Read,Edit,Write,Glob,Grep,Bash(uv run pytest:*),Bash(uv run ruff:*),Bash(uv run python factory/lint_arch.py)"
+            --allowedTools "Read,Edit,Write,Glob,Grep,Bash(uv run pytest:*),Bash(uv run ruff:*),Bash(uv run python factory/lint_arch.py)" --tools "Read,Edit,Write,Glob,Grep,Bash,Skill"
             --include-hook-events
 
       - name: Check the agent's result

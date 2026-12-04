@@ -325,6 +325,10 @@ cmd_agent() {
   case "$MAX_TURNS$TIMEOUT" in ''|*[!0-9]*) refuse "--max-turns and --timeout must be whole numbers" ;; esac
   case "$CEILING$TASK_CEILING$BREAKER$REPEAT" in ''|*[!0-9]*) refuse "--ceiling, --task-ceiling, --breaker and --repeat must be whole numbers" ;; esac
   TOOL_NAMES=$(tool_names "$TOOLS") || refuse "--tools must be a comma-separated list of tool names, for example Read,Edit,Bash(uv run pytest:*). An empty or invalid list is refused, not replaced by the default."
+  # A repository's skills load through the Skill tool, so it stays when the work copy has skills.
+  if [ -d "$WORKDIR/.claude/skills" ]; then
+    case ",$TOOL_NAMES," in *,Skill,*) ;; *) TOOL_NAMES="$TOOL_NAMES,Skill" ;; esac
+  fi
   preflight
   [ -z "${ANTHROPIC_API_KEY:-}" ] || refuse "ANTHROPIC_API_KEY is set. This course signs in with a subscription token."
   [ -n "$RESUME" ] && { case "$RESUME" in *[!A-Za-z0-9-]*) refuse "--resume must be a session id" ;; esac; }

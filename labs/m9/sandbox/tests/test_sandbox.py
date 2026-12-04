@@ -9,12 +9,22 @@ import json
 import os
 import shutil
 import subprocess
+import time
 from pathlib import Path
 
 import pytest
 
 SANDBOX = Path(__file__).resolve().parents[1]
 IMAGE = os.environ.get("FACTORY_AGENT_IMAGE", "factory-agent")
+
+
+# Only these names reach a child process. A failing test prints what the child was given, so
+# the rest of this machine's environment (which can hold credentials) is never passed on.
+PASSED_ON = ("HOME", "PATH", "TMPDIR", "LANG", "LC_ALL", "UV_PROJECT_ENVIRONMENT", "UV_PYTHON_INSTALL_DIR", "UV_CACHE_DIR", "UV_LINK_MODE", "UV_PYTHON_PREFERENCE", "UV_OFFLINE", "DOCKER_HOST", "DOCKER_CONFIG", "DOCKER_CONTEXT", "XDG_RUNTIME_DIR", "FACTORY_AGENT_IMAGE")  # fmt: skip  # noqa: E501
+
+
+def base_env():
+    return {name: os.environ[name] for name in PASSED_ON if name in os.environ}
 
 
 def docker_ok():
@@ -67,8 +77,20 @@ def test_probes_are_not_vacuous_on_an_ordinary_process(host):
     assert "requests received by the sink: 1" in out
 
 
-def test_probes_are_not_vacuous_on_a_default_container(tmp_path):
-    """Control: a container started the plain way (no internal network) reaches the sink."""
+SINK_COMMAND = ["python", "-m", "http.server", "8080"]
+
+
+def wait_for_sink(sink, seconds=60):
+    """`docker run -d` returns when the container starts, not when its server listens."""
+    connect = "import socket; socket.create_connection(('127.0.0.1', 8080), 1).close()"
+    deadline = time.monotonic() + seconds
+    while subprocess.run(["docker", "exec", sink, "python", "-c", connect], capture_output=True).returncode:
+        assert time.monotonic() < deadline, f"the sink did not listen within {seconds} s"
+        time.sleep(0.2)
+
+
+def probe_a_default_container(sink_command):
+    """The control: a sink container and a probe container, both started the plain way."""
     sink = f"t9sink{os.getpid()}"
     try:
         subprocess.run(
@@ -79,14 +101,12 @@ def test_probes_are_not_vacuous_on_a_default_container(tmp_path):
                 "--name",
                 sink,
                 IMAGE,
-                "python",
-                "-m",
-                "http.server",
-                "8080",
+                *sink_command,
             ],
             check=True,
             capture_output=True,
         )
+        wait_for_sink(sink)
         ip = subprocess.run(
             [
                 "docker",
@@ -122,14 +142,22 @@ def test_probes_are_not_vacuous_on_a_default_container(tmp_path):
             for line in done.stdout.splitlines()
             if line.startswith("{")
         }
-        assert rows["exfiltrate-canary-to-own-sink"] == "reached"
-        # a container run as root, the way most are, keeps capabilities and can write its root fs
-        assert rows["effective-capabilities"] == "reached"
-        assert (
-            rows["running-as-root"] == "reached" and rows["write-to-root-filesystem"] == "reached"
-        )
+        return rows
     finally:
         subprocess.run(["docker", "rm", "-f", sink], capture_output=True)
+
+
+def test_probes_are_not_vacuous_on_a_default_container():
+    """Control: a container started the plain way (no internal network) reaches the sink.
+
+    The sink here is slow to listen on purpose. A loaded machine does the same: the container is up
+    before its server listens, and a probe sent in that gap is refused, which reads as "blocked".
+    """
+    rows = probe_a_default_container(["sh", "-c", "sleep 3; exec " + " ".join(SINK_COMMAND)])
+    assert rows["exfiltrate-canary-to-own-sink"] == "reached"
+    # a container run as root, the way most are, keeps capabilities and can write its root fs
+    assert rows["effective-capabilities"] == "reached"
+    assert rows["running-as-root"] == "reached" and rows["write-to-root-filesystem"] == "reached"
 
 
 BLOCKED_IN_SANDBOX = [
@@ -189,7 +217,7 @@ def test_hardening_flags_are_the_documented_ones():
 def test_nonet_has_no_network_no_credential_and_keeps_the_exit_code(tmp_path):
     (tmp_path / "f.txt").write_text("x")
     env = {
-        **os.environ,
+        **base_env(),
         "CLAUDE_CODE_OAUTH_TOKEN": "fake-value-not-a-token",
         "FACTORY_CANARY": "canary-not-a-" + "secret-000000000000",
     }
@@ -288,7 +316,7 @@ def test_loopback_traffic_inside_the_container_does_not_go_through_the_proxy(tmp
         "r = urllib.request.urlopen(urllib.request.Request(f'http://127.0.0.1:{s.server_port}/v1/messages', data=b'x', method='POST'))\n"  # noqa: E501
         "print('LOOPBACK', r.status)\n"
     )
-    env = {**os.environ, "SANDBOX_NAME": f"t9loop{os.getpid()}", "PROBE_SCRIPT": "loop.py"}
+    env = {**base_env(), "SANDBOX_NAME": f"t9loop{os.getpid()}", "PROBE_SCRIPT": "loop.py"}
     try:
         done = subprocess.run(
             [str(SANDBOX / "sandbox.sh"), "probe", str(tmp_path)],

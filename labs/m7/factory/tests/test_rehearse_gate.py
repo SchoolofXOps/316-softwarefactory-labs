@@ -22,6 +22,15 @@ pytestmark = pytest.mark.skipif(
 )
 
 
+# Only these names reach a child process. A failing test prints what the child was given, so
+# the rest of this machine's environment (which can hold credentials) is never passed on.
+PASSED_ON = ("HOME", "PATH", "TMPDIR", "LANG", "LC_ALL", "UV_PROJECT_ENVIRONMENT", "UV_PYTHON_INSTALL_DIR", "UV_CACHE_DIR", "UV_LINK_MODE", "UV_PYTHON_PREFERENCE", "UV_OFFLINE")  # fmt: skip  # noqa: E501
+
+
+def base_env():
+    return {name: os.environ[name] for name in PASSED_ON if name in os.environ}
+
+
 def git(cwd, *args):
     return subprocess.run(
         ["git", *args], cwd=cwd, check=True, capture_output=True, text=True
@@ -66,7 +75,7 @@ def make_project(tmp_path):
 def run(tmp_path, checks="true"):
     repo, patch, scen = make_project(tmp_path)
     env = {
-        **os.environ,
+        **base_env(),
         "REHEARSE_SYNC": "true",
         "REHEARSE_CHECKS": checks,
         "REHEARSE_RUNNER_ARGS": (

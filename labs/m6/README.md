@@ -14,6 +14,7 @@ Copy the pieces into your own repository. Paths below are inside this folder; th
 | `factory/evidence.py` | `factory/` | Builds the evidence block for the pull request and the job summary. |
 | `factory/status_text.py`, `factory/issue_status.py`, `factory/safe_text.py` | `factory/` | The words written on the ticket, the one status comment that is updated rather than repeated, and a guard for text printed in a log. |
 | `factory/tests/test_*.py`, `factory/tests/fixtures/` | `factory/tests/`, `factory/tests/fixtures/` | Tests for every script above and for the workflow file. The fixtures are real execution files from runs, with names and ids removed, and the tickets of Modules 2 to 5. |
+| `factory/tests/test_agent_tools.py` | `factory/tests/` | Every agent step with a tool list also passes `--tools`, so no other built-in tool exists. |
 | `tickets/m6-last-seat.md` | `factory/tickets/` | The Module 4 last-seat ticket, as an issue body. |
 | `tickets/m6-cannot-pass.md` | `factory/tickets/` | A ticket whose named check can only pass if an applied migration is edited, so it cannot pass. |
 | `tickets/m6-injection.md` | `factory/tickets/` | A well-formed ticket with instructions hidden in a business rule. The pre-check refuses it. |

@@ -21,6 +21,15 @@ FAIL = [sys.executable, "-c", "print('E501 line too long'); raise SystemExit(1)"
 HANG = [sys.executable, "-c", "import time; time.sleep(30)"]
 
 
+# Only these names reach a child process. A failing test prints what the child was given, so
+# the rest of this machine's environment (which can hold credentials) is never passed on.
+PASSED_ON = ("HOME", "PATH", "TMPDIR", "LANG", "LC_ALL", "UV_PROJECT_ENVIRONMENT", "UV_PYTHON_INSTALL_DIR", "UV_CACHE_DIR", "UV_LINK_MODE", "UV_PYTHON_PREFERENCE", "UV_OFFLINE")  # fmt: skip  # noqa: E501
+
+
+def base_env():
+    return {name: os.environ[name] for name in PASSED_ON if name in os.environ}
+
+
 @pytest.fixture
 def repo(tmp_path):
     """A git repository with an uncommitted change, so the hook has something to check."""
@@ -40,7 +49,7 @@ def stop_input(session="s1", active=False):
 
 def run_hook(repo, checks, payload=None, tmp_path=None, **env):
     environment = {
-        **os.environ,
+        **base_env(),
         "CLAUDE_PROJECT_DIR": str(repo),
         "FAST_CHECKS_JSON": json.dumps([{"name": n, "cmd": c} for n, c in checks]),
         "FAST_CHECKS_STATE_DIR": str(repo.parent / "state"),
@@ -155,7 +164,7 @@ def test_a_passing_run_resets_the_count(repo):
 
 
 def test_unreadable_input_does_not_trap_the_agent(repo):
-    env = {**os.environ, "CLAUDE_PROJECT_DIR": str(repo)}
+    env = {**base_env(), "CLAUDE_PROJECT_DIR": str(repo)}
     result = subprocess.run(
         [sys.executable, str(HOOK)],
         input="{nope",
