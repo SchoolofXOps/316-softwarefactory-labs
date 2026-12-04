@@ -1,0 +1,214 @@
+{
+  "apiVersion": "argoproj.io/v1alpha1",
+  "kind": "Rollout",
+  "metadata": {
+    "annotations": {
+      "argocd.argoproj.io/tracking-id": "courseflow:argoproj.io/Rollout:courseflow/courseflow",
+      "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"argoproj.io/v1alpha1\",\"kind\":\"Rollout\",\"metadata\":{\"annotations\":{\"argocd.argoproj.io/tracking-id\":\"courseflow:argoproj.io/Rollout:courseflow/courseflow\"},\"labels\":{\"app\":\"courseflow\"},\"name\":\"courseflow\",\"namespace\":\"courseflow\"},\"spec\":{\"replicas\":4,\"revisionHistoryLimit\":3,\"selector\":{\"matchLabels\":{\"app\":\"courseflow\"}},\"strategy\":{\"canary\":{\"steps\":[{\"setWeight\":25},{\"analysis\":{\"args\":[{\"name\":\"canary-hash\",\"valueFrom\":{\"podTemplateHashValue\":\"Latest\"}}],\"templates\":[{\"templateName\":\"success-rate\"}]}},{\"setWeight\":50},{\"pause\":{\"duration\":\"30s\"}},{\"setWeight\":100}]}},\"template\":{\"metadata\":{\"annotations\":{\"prometheus.io/path\":\"/metrics\",\"prometheus.io/port\":\"8000\",\"prometheus.io/scrape\":\"true\"},\"labels\":{\"app\":\"courseflow\"}},\"spec\":{\"automountServiceAccountToken\":false,\"containers\":[{\"env\":[{\"name\":\"COURSEFLOW_DB\",\"value\":\"/data/courseflow.db\"}],\"image\":\"ghcr.io/owner/repo@sha256:4a1daf069f374947e5a5fbdebbe0d71effbf7cf76a5996fdf0151a42591b3fa0\",\"name\":\"courseflow\",\"ports\":[{\"containerPort\":8000,\"name\":\"http\"}],\"readinessProbe\":{\"httpGet\":{\"path\":\"/healthz\",\"port\":\"http\"},\"periodSeconds\":5},\"resources\":{\"limits\":{\"memory\":\"160Mi\"},\"requests\":{\"cpu\":\"50m\",\"memory\":\"64Mi\"}},\"securityContext\":{\"allowPrivilegeEscalation\":false,\"capabilities\":{\"drop\":[\"ALL\"]},\"readOnlyRootFilesystem\":true},\"volumeMounts\":[{\"mountPath\":\"/data\",\"name\":\"data\"},{\"mountPath\":\"/tmp\",\"name\":\"tmp\"}]}],\"securityContext\":{\"runAsNonRoot\":true,\"runAsUser\":1000,\"seccompProfile\":{\"type\":\"RuntimeDefault\"}},\"volumes\":[{\"emptyDir\":{\"sizeLimit\":\"64Mi\"},\"name\":\"data\"},{\"emptyDir\":{\"sizeLimit\":\"16Mi\"},\"name\":\"tmp\"}]}}}}\n",
+      "rollout.argoproj.io/revision": "2"
+    },
+    "creationTimestamp": "2026-12-03T13:43:08Z",
+    "generation": 2,
+    "labels": {
+      "app": "courseflow"
+    },
+    "name": "courseflow",
+    "namespace": "courseflow",
+    "resourceVersion": "5278",
+    "uid": "4c022de7-0630-4486-a070-752ca6d37ce7"
+  },
+  "spec": {
+    "replicas": 4,
+    "revisionHistoryLimit": 3,
+    "selector": {
+      "matchLabels": {
+        "app": "courseflow"
+      }
+    },
+    "strategy": {
+      "canary": {
+        "steps": [
+          {
+            "setWeight": 25
+          },
+          {
+            "analysis": {
+              "args": [
+                {
+                  "name": "canary-hash",
+                  "valueFrom": {
+                    "podTemplateHashValue": "Latest"
+                  }
+                }
+              ],
+              "templates": [
+                {
+                  "templateName": "success-rate"
+                }
+              ]
+            }
+          },
+          {
+            "setWeight": 50
+          },
+          {
+            "pause": {
+              "duration": "30s"
+            }
+          },
+          {
+            "setWeight": 100
+          }
+        ]
+      }
+    },
+    "template": {
+      "metadata": {
+        "annotations": {
+          "prometheus.io/path": "/metrics",
+          "prometheus.io/port": "8000",
+          "prometheus.io/scrape": "true"
+        },
+        "labels": {
+          "app": "courseflow"
+        }
+      },
+      "spec": {
+        "automountServiceAccountToken": false,
+        "containers": [
+          {
+            "env": [
+              {
+                "name": "COURSEFLOW_DB",
+                "value": "/data/courseflow.db"
+              }
+            ],
+            "image": "ghcr.io/owner/repo@sha256:4a1daf069f374947e5a5fbdebbe0d71effbf7cf76a5996fdf0151a42591b3fa0",
+            "name": "courseflow",
+            "ports": [
+              {
+                "containerPort": 8000,
+                "name": "http",
+                "protocol": "TCP"
+              }
+            ],
+            "readinessProbe": {
+              "httpGet": {
+                "path": "/healthz",
+                "port": "http"
+              },
+              "periodSeconds": 5
+            },
+            "resources": {
+              "limits": {
+                "memory": "160Mi"
+              },
+              "requests": {
+                "cpu": "50m",
+                "memory": "64Mi"
+              }
+            },
+            "securityContext": {
+              "allowPrivilegeEscalation": false,
+              "capabilities": {
+                "drop": [
+                  "ALL"
+                ]
+              },
+              "readOnlyRootFilesystem": true
+            },
+            "volumeMounts": [
+              {
+                "mountPath": "/data",
+                "name": "data"
+              },
+              {
+                "mountPath": "/tmp",
+                "name": "tmp"
+              }
+            ]
+          }
+        ],
+        "securityContext": {
+          "runAsNonRoot": true,
+          "runAsUser": 1000,
+          "seccompProfile": {
+            "type": "RuntimeDefault"
+          }
+        },
+        "volumes": [
+          {
+            "emptyDir": {
+              "sizeLimit": "64Mi"
+            },
+            "name": "data"
+          },
+          {
+            "emptyDir": {
+              "sizeLimit": "16Mi"
+            },
+            "name": "tmp"
+          }
+        ]
+      }
+    }
+  },
+  "status": {
+    "HPAReplicas": 4,
+    "availableReplicas": 4,
+    "blueGreen": {},
+    "canary": {},
+    "conditions": [
+      {
+        "lastTransitionTime": "2026-12-03T14:15:37Z",
+        "lastUpdateTime": "2026-12-03T14:15:37Z",
+        "message": "Rollout is paused",
+        "reason": "RolloutPaused",
+        "status": "False",
+        "type": "Paused"
+      },
+      {
+        "lastTransitionTime": "2026-12-03T14:15:51Z",
+        "lastUpdateTime": "2026-12-03T14:15:51Z",
+        "message": "Rollout has minimum availability",
+        "reason": "AvailableReason",
+        "status": "True",
+        "type": "Available"
+      },
+      {
+        "lastTransitionTime": "2026-12-03T14:15:51Z",
+        "lastUpdateTime": "2026-12-03T14:15:51Z",
+        "message": "Rollout is healthy",
+        "reason": "RolloutHealthy",
+        "status": "True",
+        "type": "Healthy"
+      },
+      {
+        "lastTransitionTime": "2026-12-03T14:15:37Z",
+        "lastUpdateTime": "2026-12-03T14:15:51Z",
+        "message": "ReplicaSet \"courseflow-5bf74bdd47\" has successfully progressed.",
+        "reason": "NewReplicaSetAvailable",
+        "status": "True",
+        "type": "Progressing"
+      },
+      {
+        "lastTransitionTime": "2026-12-03T14:15:51Z",
+        "lastUpdateTime": "2026-12-03T14:15:51Z",
+        "message": "RolloutCompleted",
+        "reason": "RolloutCompleted",
+        "status": "True",
+        "type": "Completed"
+      }
+    ],
+    "currentPodHash": "5bf74bdd47",
+    "currentStepHash": "77f7cc8765",
+    "currentStepIndex": 5,
+    "observedGeneration": "2",
+    "phase": "Healthy",
+    "readyReplicas": 4,
+    "replicas": 4,
+    "selector": "app=courseflow",
+    "stableRS": "5bf74bdd47",
+    "updatedReplicas": 4
+  }
+}

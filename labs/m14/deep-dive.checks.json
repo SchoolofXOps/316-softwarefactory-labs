@@ -1,0 +1,41 @@
+{
+  "describe": "Checks of the Module 14 deep dive. Run them from your clone (COURSEFLOW_DIR, default: the current folder). M14_BUNDLE is the bundle trace_change.py collect wrote (default bundle.json); M14_RECORDED is this module's recorded-run folder (default: recorded-run next to it, labs/m14/recorded-run in the labs clone).",
+  "checks": [
+    {
+      "id": "dd-tests-pass",
+      "describe": "The deep dive's tool passes its tests",
+      "run": "cd \"${COURSEFLOW_DIR:-.}\" && uv run python -m pytest deep-dive/m14 -q -p no:cacheprovider 2>&1 | tail -1",
+      "assert": {
+        "matches": "^[0-9]+ passed in "
+      },
+      "weight": 2
+    },
+    {
+      "id": "dd-recorded-chain-holds",
+      "describe": "Every link of the recorded run's change holds: one commit, one tree, one digest from ticket to canary",
+      "run": "cd \"${COURSEFLOW_DIR:-.}\" && uv run python -I deep-dive/m14/trace_change.py show --bundle \"${M14_RECORDED:?set M14_RECORDED}/08-trace/bundle.json\" | grep -c '| ok |'",
+      "assert": {
+        "matches": "^10$"
+      },
+      "weight": 2
+    },
+    {
+      "id": "dd-a-moved-head-breaks-the-chain",
+      "describe": "The same bundle with the head's tree changed (as after an unreviewed push) breaks the scenario and checks links, and show exits 1",
+      "run": "cd \"${COURSEFLOW_DIR:-.}\" && T=$(mktemp -d) && jq '.head_tree = (\"0\" * 40)' \"${M14_RECORDED:?set M14_RECORDED}/08-trace/bundle.json\" > \"$T/b.json\" && uv run python -I deep-dive/m14/trace_change.py show --bundle \"$T/b.json\" | grep BROKEN | cut -d'|' -f2 | tr -d ' ' | paste -sd, -; echo \"exit=${PIPESTATUS[0]}\"; rm -rf \"${T:?}\"",
+      "assert": {
+        "matches": "^scenarios-on-the-head-tree,checks-on-the-head-tree\\nexit=1$"
+      },
+      "weight": 2
+    },
+    {
+      "id": "dd-your-chain-holds",
+      "describe": "Every link of your own change holds (needs your own runs and cluster: trace_change.py collect first)",
+      "run": "cd \"${COURSEFLOW_DIR:-.}\" && uv run python -I deep-dive/m14/trace_change.py show --bundle \"${M14_BUNDLE:-bundle.json}\" | grep -c '| ok |'",
+      "assert": {
+        "matches": "^10$"
+      },
+      "weight": 2
+    }
+  ]
+}

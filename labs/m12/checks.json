@@ -4,7 +4,7 @@
     {
       "id": "a-tests-pass",
       "describe": "The Module 12 tests pass",
-      "run": "cd \"${COURSEFLOW_DIR:-.}\" && uv run python -m pytest factory/tests/test_ticket_source.py factory/tests/test_typecheck_ratchet.py factory/tests/test_m12_maintenance.py factory/tests/test_m12_workflows.py factory/tests/test_m12_secfix.py factory/tests/test_m12_orgfilter.py tests/test_feedback.py deep-dive/m12 -q -p no:cacheprovider 2>&1 | tail -1",
+      "run": "cd \"${COURSEFLOW_DIR:-.}\" && uv run python -m pytest factory/tests/test_ticket_source.py factory/tests/test_typecheck_ratchet.py factory/tests/test_m12_maintenance.py factory/tests/test_m12_workflows.py factory/tests/test_m12_secfix.py factory/tests/test_m12_orgfilter.py tests/test_feedback.py -q -p no:cacheprovider 2>&1 | tail -1",
       "assert": {
         "matches": "^[0-9]+ passed in "
       },

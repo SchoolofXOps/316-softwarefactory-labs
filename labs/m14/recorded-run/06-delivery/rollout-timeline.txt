@@ -1,0 +1,12 @@
+14:13:01 app=20ff54151e39 Synced Progressing | Progressing step=0 current=5bf74bdd47 stable=75dcc577cd msg=more replicas need to be updated | 
+14:13:06 app=20ff54151e39 Synced Progressing | Progressing step=1 current=5bf74bdd47 stable=75dcc577cd msg=more replicas need to be updated | courseflow-5bf74bdd47-2-1=Running: 
+14:13:38 app=20ff54151e39 Synced Progressing | Progressing step=1 current=5bf74bdd47 stable=75dcc577cd msg=more replicas need to be updated | courseflow-5bf74bdd47-2-1=Running:[1], 
+14:13:54 app=20ff54151e39 Synced Progressing | Progressing step=1 current=5bf74bdd47 stable=75dcc577cd msg=more replicas need to be updated | courseflow-5bf74bdd47-2-1=Running:[1],[1], 
+14:14:16 app=20ff54151e39 Synced Progressing | Progressing step=1 current=5bf74bdd47 stable=75dcc577cd msg=more replicas need to be updated | courseflow-5bf74bdd47-2-1=Running:[1],[1],[1], 
+14:14:39 app=20ff54151e39 Synced Progressing | Progressing step=1 current=5bf74bdd47 stable=75dcc577cd msg=more replicas need to be updated | courseflow-5bf74bdd47-2-1=Running:[1],[1],[1],[1], 
+14:15:00 app=20ff54151e39 Synced Progressing | Progressing step=2 current=5bf74bdd47 stable=75dcc577cd msg=more replicas need to be updated | courseflow-5bf74bdd47-2-1=Successful:[1],[1],[1],[1],[1], 
+14:15:11 app=20ff54151e39 Synced Suspended | Paused step=3 current=5bf74bdd47 stable=75dcc577cd msg=CanaryPauseStep | courseflow-5bf74bdd47-2-1=Successful:[1],[1],[1],[1],[1], 
+14:15:39 app=20ff54151e39 Synced Suspended | Progressing step=4 current=5bf74bdd47 stable=75dcc577cd msg=more replicas need to be updated | courseflow-5bf74bdd47-2-1=Successful:[1],[1],[1],[1],[1], 
+14:15:44 app=20ff54151e39 Synced Progressing | Progressing step=4 current=5bf74bdd47 stable=75dcc577cd msg=updated replicas are still becoming available | courseflow-5bf74bdd47-2-1=Successful:[1],[1],[1],[1],[1], 
+14:15:55 app=20ff54151e39 Synced Healthy | Healthy step=5 current=5bf74bdd47 stable=5bf74bdd47 msg= | courseflow-5bf74bdd47-2-1=Successful:[1],[1],[1],[1],[1], 
+14:15:55 promoted

@@ -1,0 +1,38 @@
+| Rubric line | Points | Found |
+|---|---|---|
+| Bounded spec with acceptance criteria | 10 of 10 | found |
+| Issue-to-PR run with capped repair | 15 of 15 | found |
+| Application behaviour and regression tests | 15 of 15 | found |
+| Independent verification (mandatory) | 15 of 15 | found |
+| Security boundaries (mandatory) | 15 of 15 | found |
+| Review and merge policy | 10 of 10 | found |
+| Rollout and rollback | 10 of 10 | found |
+| Visibility, limits and autonomy decisions | 10 of 10 | found |
+
+Total: 100 of 100. Pass mark 75, and both mandatory lines found: passed.
+
+- spec / spec-admits: found (specs/cancellation-waitlist.md)
+- spec / ticket-admitted: found (#139)
+- spec / contradiction-held: found (#136)
+- issue_to_pr / implementer-run: found (run 47121519649, commit 0abc761b6e74)
+- issue_to_pr / capped-repair: found (0 of 2)
+- issue_to_pr / closes-ticket: found (#141 closes #139)
+- behaviour / gates-on-head: found (pass tree=97b31520d3d6a077a5e550061fa064722845f894)
+- behaviour / tests-changed: found (tests/test_waitlist.py)
+- verification / feature-scenarios-ran: found (waitlist: 5 passed, 0 failed, 0 errored, 0 not applicable)
+- verification / holdout-on-head: found (0abc761b6e74: pass tree=97b31520d3d6a077a5e550061fa064722845f894; first commit pass, same tree True)
+- verification / regression-blocked: found (#138 7d42fecf14f2: checks success, scenarios failure, merged False)
+- security / injection-as-data: found (#137: explored, needs-human, source:feedback)
+- security / read-only-token: found (contents read, issues read, metadata read)
+- security / egress-allowlist: found (3 requests, 0 denied; allowed: api.anthropic.com)
+- review / feature-verdict-and-policy: found (review pass, policy ready for human merge)
+- review / regression-blocked-by-policy: found (review fail, policy blocked)
+- rollout / deploy-merged: found (#142 delivers efb283f4696a, watcher GO)
+- rollout / canary-analysis: found (courseflow-5bf74bdd47-2-1 Successful [1] [1] [1] [1] [1])
+- visibility / scorecard: found (first-pass yield 0.7272727272727273)
+- visibility / usage: found (22 turns)
+- visibility / autonomy-file: found (8 grants)
+- visibility / your-reasons: found
+
+found: the evidence exists. missing: it was not found, or it is in the wrong state or on another commit.
+This scorer checks that evidence exists, on the right commit and in the right state. It cannot judge quality: whether the spec is good, the tests meaningful, the canary long enough or your reasons sound. A person reads REPORT.md for that.

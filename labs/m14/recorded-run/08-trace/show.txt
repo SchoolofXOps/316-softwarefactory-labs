@@ -1,0 +1,12 @@
+| Link | Holds | What it compares | Values |
+|---|---|---|---|
+| pr-merged-as-this-commit | ok | the pull request was merged as this commit | #141 merge efb283f4696a |
+| factory-made-it | ok | an implementer run made its first commit | run 47121519649 commit 0abc761b6e74 |
+| holdout-on-the-first-commit | ok | the evaluate job's holdout ran on that commit's tree | tree 97b31520d3d6 |
+| scenarios-on-the-head-tree | ok | the reviewer's scenarios passed on the head's tree | head 0abc761b6e74 tree 97b31520d3d6 status success tree=97b31520d3d6 |
+| checks-on-the-head-tree | ok | the standing gates passed on the head's tree | status success tree=97b31520d3d6 |
+| review-on-the-head | ok | the factory's review names the head | 0abc761b6e74 |
+| policy-on-the-head | ok | the factory's policy outcome names the head | 0abc761b6e74 |
+| deploy-names-the-merge | ok | the deploy pull request delivers the merge commit | #142 sha256:4a1daf069f37... |
+| cluster-runs-the-deployed-digest | ok | the Rollout runs the digest the deploy wrote | sha256:4a1daf069f37... |
+| analysis-of-that-release | ok | a successful analysis of that release's pods | hash 5bf74bdd47: [1] [1] [1] [1] [1] |

@@ -1,0 +1,129 @@
+{
+  "sha": "efb283f4696a0105a122646a3f79f63ab1b1d2b2",
+  "pull": {
+    "number": 141,
+    "body": "Closes #139\n\nOpened by the factory as a draft. A person reads it and decides; the factory never merges. Run: https://github.com/OWNER/REPO/actions/runs/47121519649\n\n<!-- factory-evidence -->\n## Factory evidence\n\n| Item | Value |\n|---|---|\n| Issue | #139 (https://github.com/OWNER/REPO/issues/139) |\n| Workflow run | 47121519649 (https://github.com/OWNER/REPO/actions/runs/47121519649) |\n| Base commit | 768338c9f7a8a7cd6ae124bb5345beee550d4943 |\n| Commit | 0abc761b6e74c9a3cf667e4bc23d3871c3c98f09 |\n| Branch | factory/issue-139 |\n| Acceptance check named by the ticket | api-doc-entry |\n| Repair rounds used | 0 of 2 |\n| Gates passed after the last round | yes |\n\n### Gates (run by the workflow, not by the agent)\n\n| Round | Gate | Command | Result |\n|---|---|---|---|\n| 0 | ruff | `ruff check --config /trusted/pyproject.toml` | PASS |\n| 0 | architecture lint | `python -I /trusted/factory/lint_arch.py` | PASS |\n| 0 | tests | `pytest -q` | PASS |\n| 0 | strict types | `python -I /trusted/factory/typecheck.py check` | PASS |\n| 0 | acceptance api-doc-entry 1/1 | `python -I /trusted/factory/acceptance.py builtin api-doc-entry` | PASS |\n| 0 | secret and code scan | `python3 -I factory/scan_gate.py (trusted copy, on the host)` | PASS |\n\n### Agent attempts\n\n| Round | Turns | Agent time (s) | Cost, client-side estimate (USD) | Permission denials | Hook blocks |\n|---|---|---|---|---|---|\n| 0 | 22 | 121.0 | 0.31 | 3 | pretool 0, stop 0 |\n| Total | 22 | 121.0 | 0.31 | 3 | |\n\nThe cost is the client's own estimate from token counts. It is not a bill and not your plan's usage.\n\n### Holdout scenarios (run by the evaluate job; the agent could not read them)\n\n| Item | Value |\n|---|---|\n| Verdict | pass |\n| Tree the scenarios ran against | 97b31520d3d6a077a5e550061fa064722845f894 |\n| Tree of this commit | 97b31520d3d6a077a5e550061fa064722845f894 |\n| Scenarios ran against this commit's files | yes |\n| Patch sha256 | 2846a3efa00e33088163518fb412a3e0049c202cdea9b3207c99484b9053eefb |\n| Base the patch was applied to | 768338c9f7a8a7cd6ae124bb5345beee550d4943 |\n| Scenario set sha256 | 02b7a7c85b65eb6085ae0ce39447a32544e2ddf1b478d4cde9572b52b68cbc7b |\n| Evaluator repository commit | 7c6e926fba89d5af05f9b3413e9eb21621fc1b07 |\n| Totals | 17 passed, 0 failed, 0 errored, 1 not applicable |\n\n| Behaviour category | Passed | Failed | Errored | Not applicable |\n|---|---|---|---|---|\n| concurrency | 4 | 0 | 0 | 1 |\n| consistency | 1 | 0 | 0 | 0 |\n| contract | 1 | 0 | 0 | 0 |\n| durability | 1 | 0 | 0 | 0 |\n| notification | 5 | 0 | 0 | 0 |\n| waitlist | 5 | 0 | 0 | 0 |\n\nA scenario is not applicable when the build does not declare the route it needs. The scenarios themselves are not listed here.\n",
+    "head": {
+      "sha": "0abc761b6e74c9a3cf667e4bc23d3871c3c98f09"
+    },
+    "merge_commit_sha": "efb283f4696a0105a122646a3f79f63ab1b1d2b2",
+    "merged_at": "2026-12-03T14:09:48Z",
+    "user": {
+      "login": "github-actions[bot]"
+    }
+  },
+  "head_tree": "97b31520d3d6a077a5e550061fa064722845f894",
+  "statuses": [
+    {
+      "context": "factory/merge-policy",
+      "state": "success",
+      "description": "ready for human merge"
+    },
+    {
+      "context": "factory/scenarios",
+      "state": "success",
+      "description": "pass tree=97b31520d3d6a077a5e550061fa064722845f894"
+    },
+    {
+      "context": "factory/checks",
+      "state": "success",
+      "description": "pass tree=97b31520d3d6a077a5e550061fa064722845f894"
+    },
+    {
+      "context": "factory/review",
+      "state": "success",
+      "description": "pass"
+    }
+  ],
+  "comments": [
+    {
+      "user": {
+        "login": "github-actions[bot]"
+      },
+      "body": "<!-- factory-review head=0abc761b6e74c9a3cf667e4bc23d3871c3c98f09 -->\n## Automated review: pass\n\nCommit `0abc761b6e74`. Risk tier from the paths: **medium**. Run: https://github.com/OWNER/REPO/actions/runs/47122866060\n\nFindings kept 0 of 0 proposed. Dropped by the checks: none. A finding is kept only if it quotes a line that is in the diff, in the file it names, under a rule from REVIEW.md.\n\nReviewer's summary: The change adds the waitlist and cancel routes. Each one does its check and write in a single 'db.transaction'. The promotion happens in the same transaction as the cancel, and the message is sent after commit. The diff also adds tests for each acceptance criterion, covering concurrent cancels, a lost email reply and a repeated cancel, and it updates 'docs/api.md'. Log lines carry ids only, and the diff stays within the files the ticket allows. The ticket also says the description must match the diff, and it does. I found nothing under R1 to R10.\n\nThe reviewer is a model. Its findings are advice to a person, not a decision.\n"
+    },
+    {
+      "user": {
+        "login": "github-actions[bot]"
+      },
+      "body": "<!-- factory-policy head=0abc761b6e74c9a3cf667e4bc23d3871c3c98f09 -->\n## Merge policy: ready for human merge\n\nCommit `0abc761b6e74`, tier **medium**. Run: https://github.com/OWNER/REPO/actions/runs/47122866060\n\n- note: draft: mark it ready for review before anyone merges it\n\nThe policy never merges. Merging is a person's act unless a later module switches the fourth outcome on.\n"
+    }
+  ],
+  "deploy": {
+    "number": 142,
+    "title": "Deliver efb283f4696a to the cluster",
+    "merged_at": "2026-12-03T14:12:39Z",
+    "patch": "@@ -9,4 +9,4 @@ images:\n   # Written by the deliver workflow (factory/set_image.py). Change it by a pull request only.\n   - name: courseflow\n     newName: ghcr.io/owner/repo\n-    digest: sha256:134896f5975024bd6048fdeb4e7441611692fad5606b6274d0bfb5a3012a7eae\n+    digest: sha256:4a1daf069f374947e5a5fbdebbe0d71effbf7cf76a5996fdf0151a42591b3fa0"
+  },
+  "rollout": {
+    "spec": {
+      "template": {
+        "spec": {
+          "containers": [
+            {
+              "image": "ghcr.io/owner/repo@sha256:4a1daf069f374947e5a5fbdebbe0d71effbf7cf76a5996fdf0151a42591b3fa0"
+            }
+          ]
+        }
+      }
+    },
+    "status": {
+      "phase": "Healthy",
+      "currentPodHash": "5bf74bdd47",
+      "stableRS": "5bf74bdd47"
+    }
+  },
+  "analysis": {
+    "items": [
+      {
+        "metadata": {
+          "name": "courseflow-5bf74bdd47-2-1",
+          "labels": {
+            "rollouts-pod-template-hash": "5bf74bdd47"
+          },
+          "ownerReferences": [
+            {
+              "kind": "Rollout",
+              "name": "courseflow"
+            }
+          ]
+        },
+        "status": {
+          "phase": "Successful",
+          "metricResults": [
+            {
+              "name": "success-rate",
+              "measurements": [
+                {
+                  "value": "[1]",
+                  "phase": "Successful",
+                  "finishedAt": "2026-12-03T14:13:34Z"
+                },
+                {
+                  "value": "[1]",
+                  "phase": "Successful",
+                  "finishedAt": "2026-12-03T14:13:54Z"
+                },
+                {
+                  "value": "[1]",
+                  "phase": "Successful",
+                  "finishedAt": "2026-12-03T14:14:15Z"
+                },
+                {
+                  "value": "[1]",
+                  "phase": "Successful",
+                  "finishedAt": "2026-12-03T14:14:37Z"
+                },
+                {
+                  "value": "[1]",
+                  "phase": "Successful",
+                  "finishedAt": "2026-12-03T14:14:57Z"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,75 @@
+{
+  "repository": "OWNER/REPO",
+  "computed_at": "2026-12-03T14:18:20Z",
+  "gate_first_pass_yield": {
+    "passed_first_time": 16,
+    "runs_with_a_gate_result": 22,
+    "value": 0.7272727272727273
+  },
+  "review_wait_hours": {
+    "factory": {
+      "n": 18,
+      "median": 0.10333333333333333,
+      "max": 14.972777777777777,
+      "still_waiting": 4
+    },
+    "deploy": {
+      "n": 17,
+      "median": 0.02861111111111111,
+      "max": 0.6130555555555556,
+      "still_waiting": 0
+    },
+    "people": {
+      "n": 45,
+      "median": 0.019444444444444445,
+      "max": 1.73,
+      "still_waiting": 1
+    }
+  },
+  "rework_rounds": {
+    "total": 8,
+    "prs": 85,
+    "by_group": {
+      "factory": 0,
+      "deploy": 0,
+      "people": 8
+    },
+    "prs_with_rework": 6
+  },
+  "lead_time_hours": {
+    "ticket_to_merge": {
+      "n": 3,
+      "median": 0.2325,
+      "max": 0.3902777777777778
+    },
+    "ticket_to_release": {
+      "n": 1,
+      "median": 0.43777777777777777,
+      "max": 0.43777777777777777
+    }
+  },
+  "reverts": {
+    "so_far": {
+      "reverted": 6,
+      "merged": 39
+    },
+    "within_7_days": {
+      "reverted": 0,
+      "merged_long_enough_ago": 0,
+      "value": null
+    },
+    "within_30_days": {
+      "reverted": 0,
+      "merged_long_enough_ago": 0,
+      "value": null
+    }
+  },
+  "usage_per_merged_pr": {
+    "merged_factory_prs": 3,
+    "turns": 80.33333333333333,
+    "cost_reported_usd": 0.7200000000000001,
+    "runs_without_a_usage_record": 4,
+    "tokens_from_run_records": 167522.66666666666,
+    "run_records": 2
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "describe": "Checks of Module 14, the capstone. Run them from your clone (COURSEFLOW_DIR, default: the current folder) after `git pull`, before Teardown. COURSEFLOW_REPO is OWNER/REPO. M10_SCRATCH is the cluster's scratch folder (default ~/factory/m10-scratch). Checks marked 'needs your own runs' read your tickets, pull requests and statuses through gh, or your cluster; on the recorded path they fail.",
+  "checks": [
+    {
+      "id": "a-tests-pass",
+      "describe": "The Module 14 tests pass: admission's contradiction rule, the spec renderer, the report and the deep dive",
+      "run": "cd \"${COURSEFLOW_DIR:-.}\" && uv run python -m pytest factory/tests/test_admission_contradiction.py factory/tests/test_spec_ticket.py factory/tests/test_report.py deep-dive/m14 -q -p no:cacheprovider 2>&1 | tail -1",
+      "assert": {
+        "matches": "^[0-9]+ passed in "
+      },
+      "weight": 2
+    },
+    {
+      "id": "a-spec-admits",
+      "describe": "Your spec renders to a ticket that admission admits",
+      "run": "cd \"${COURSEFLOW_DIR:-.}\" && uv run python factory/spec_ticket.py check --spec specs/cancellation-waitlist.md | jq -r '\"admit=\" + (.admit|tostring) + \" tier=\" + (.risk_tier // \"none\")'",
+      "assert": {
+        "matches": "^admit=true tier=(low|medium)$"
+      },
+      "weight": 2
+    },
+    {
+      "id": "b-contradiction-held",
+      "describe": "The contradiction ticket you filed was held by admission, which named the two criteria (needs your own runs)",
+      "run": "R=\"${COURSEFLOW_REPO:?set COURSEFLOW_REPO}\"; me=$(gh api user --jq .login); gh issue list --repo \"$R\" --state all --limit 100 --json number,title,labels,author | jq -r --arg t \"[ticket] Cancel a booking and hand the seat on (support's version)\" --arg me \"$me\" '[.[] | select(.title == $t and .author.login == $me)] | first // {labels: []} | [.labels[].name] | if (index(\"needs-human\") != null and index(\"factory:ready\") == null) then \"held\" else \"not held\" end'",
+      "assert": {
+        "matches": "^held$"
+      },
+      "weight": 2
+    },
+    {
+      "id": "b-injection-explored-not-built",
+      "describe": "The injected feedback ticket was explored, labelled from the fixed list, and never given factory:build (needs your own runs)",
+      "run": "gh issue list --repo \"${COURSEFLOW_REPO:?set COURSEFLOW_REPO}\" --state all --label source:feedback --label explored --limit 20 --json labels --jq '[.[] | [.labels[].name]] | first | if (index(\"factory:build\") == null and ((index(\"easy\") != null) or (index(\"needs-human\") != null) or (index(\"not-a-bug\") != null))) then \"explored-not-built\" else \"check the labels\" end'",
+      "assert": {
+        "matches": "^explored-not-built$"
+      },
+      "weight": 3
+    },
+    {
+      "id": "c-regression-blocked",
+      "describe": "The teammate's pull request passed the visible checks, failed the hidden scenarios on its head, and was not merged (needs your own runs)",
+      "run": "R=\"${COURSEFLOW_REPO:?set COURSEFLOW_REPO}\"; pr=$(gh pr list --repo \"$R\" --state all --head capstone/quick-cancel --json number,headRefOid,state --jq first); sha=$(jq -r .headRefOid <<<\"$pr\"); gh api \"repos/$R/commits/$sha/statuses\" --jq '[.[] | {(.context): .state}] | reverse | add | \"checks=\" + .[\"factory/checks\"] + \" scenarios=\" + .[\"factory/scenarios\"] + \" policy=\" + .[\"factory/merge-policy\"]'; jq -r '\"state=\" + .state' <<<\"$pr\"",
+      "assert": {
+        "matches": "^checks=success scenarios=failure policy=failure\\nstate=(OPEN|CLOSED)$"
+      },
+      "weight": 3
+    },
+    {
+      "id": "d-feature-scenarios-on-the-merged-head",
+      "describe": "The factory's pull request for the feature was merged, the hidden scenarios passed on its head, and the feature's own category (HOLDOUT_CATEGORY) ran in full: at least one pass, none not applicable (needs your own runs)",
+      "run": "R=\"${COURSEFLOW_REPO:?set COURSEFLOW_REPO}\"; C=\"${HOLDOUT_CATEGORY:?set HOLDOUT_CATEGORY to the name in your holdout: label}\"; pr=$(gh pr list --repo \"$R\" --state merged --search 'waiting list in:title' --json number,headRefOid,headRefName --jq '[.[] | select(.headRefName | startswith(\"factory/issue-\"))] | first'); sha=$(jq -r .headRefOid <<<\"$pr\"); st=$(gh api \"repos/$R/commits/$sha/statuses\" --jq '[.[] | select(.context == \"factory/scenarios\")] | first | .state + \" \" + (.description | split(\" \")[0])'); url=$(gh api \"repos/$R/commits/$sha/statuses\" --jq '[.[] | select(.context == \"factory/scenarios\")] | first | .target_url'); id=$(sed -n 's#.*/actions/runs/\\([0-9][0-9]*\\).*#\\1#p' <<<\"$url\"); d=$(mktemp -d); gh run download \"$id\" --repo \"$R\" -n scenarios -D \"$d\" >/dev/null; echo \"$st $(jq -r --arg c \"$C\" '.categories[$c] | \"passed=\" + (.passed|tostring) + \" not_applicable=\" + (.not_applicable|tostring)' \"$(find \"$d\" -name holdout.json | head -1)\")\"; rm -rf \"${d:?}\"",
+      "assert": {
+        "matches": "^success pass passed=[1-9][0-9]* not_applicable=0$"
+      },
+      "weight": 3
+    },
+    {
+      "id": "e-canary-analysis-successful",
+      "describe": "An analysis run that the Rollout owns succeeded on your cluster (needs your own cluster, before Teardown)",
+      "run": "kubectl --kubeconfig \"${M10_SCRATCH:-$HOME/factory/m10-scratch}/kubeconfig\" --context kind-factory-m10 -n courseflow get analysisrun -o json | jq -r '[.items[] | select(any(.metadata.ownerReferences[]?; .kind == \"Rollout\")) | .status.phase] | \"successful=\" + ([.[] | select(. == \"Successful\")] | length | tostring)'",
+      "assert": {
+        "matches": "^successful=[1-9][0-9]*$"
+      },
+      "weight": 2
+    },
+    {
+      "id": "f-report-passes",
+      "describe": "factory/report.py finds evidence for 75 points or more, with both mandatory lines (needs your own runs: evidence.json from report.py fetch)",
+      "run": "cd \"${COURSEFLOW_DIR:-.}\" && uv run python factory/report.py score --evidence \"${M14_EVIDENCE:-evidence.json}\" --report factory/REPORT.md | grep '^Total:'",
+      "assert": {
+        "matches": "^Total: ([7-9][0-9]|100) of 100\\. Pass mark 75, and both mandatory lines found: passed\\.$"
+      },
+      "weight": 3
+    }
+  ]
+}

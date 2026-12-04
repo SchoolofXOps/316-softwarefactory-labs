@@ -1,0 +1,123 @@
+{
+  "apiVersion": "v1",
+  "items": [
+    {
+      "apiVersion": "argoproj.io/v1alpha1",
+      "kind": "AnalysisRun",
+      "metadata": {
+        "annotations": {
+          "rollout.argoproj.io/revision": "2"
+        },
+        "creationTimestamp": "2026-12-03T14:13:04Z",
+        "generation": 7,
+        "labels": {
+          "app": "courseflow",
+          "rollout-type": "Step",
+          "rollouts-pod-template-hash": "5bf74bdd47",
+          "step-index": "1"
+        },
+        "name": "courseflow-5bf74bdd47-2-1",
+        "namespace": "courseflow",
+        "ownerReferences": [
+          {
+            "apiVersion": "argoproj.io/v1alpha1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "Rollout",
+            "name": "courseflow",
+            "uid": "4c022de7-0630-4486-a070-752ca6d37ce7"
+          }
+        ],
+        "resourceVersion": "5043",
+        "uid": "6e7f0899-f46d-49df-ad0f-9e8a17f770c0"
+      },
+      "spec": {
+        "args": [
+          {
+            "name": "canary-hash",
+            "value": "5bf74bdd47"
+          }
+        ],
+        "metrics": [
+          {
+            "count": 5,
+            "failureCondition": "len(result) > 0 && result[0] < 0.95",
+            "failureLimit": 0,
+            "initialDelay": "30s",
+            "interval": "20s",
+            "name": "success-rate",
+            "provider": {
+              "prometheus": {
+                "address": "http://prometheus.monitoring.svc:9090",
+                "authentication": {
+                  "oauth2": {},
+                  "sigv4": {}
+                },
+                "query": "sum(rate(courseflow_http_requests_total{rollouts_pod_template_hash=\"{{args.canary-hash}}\",status!~\"5..\"}[1m]))\n/\nsum(rate(courseflow_http_requests_total{rollouts_pod_template_hash=\"{{args.canary-hash}}\"}[1m]))\n"
+              }
+            },
+            "successCondition": "len(result) > 0 && result[0] >= 0.95"
+          }
+        ]
+      },
+      "status": {
+        "completedAt": "2026-12-03T14:14:57Z",
+        "dryRunSummary": {},
+        "metricResults": [
+          {
+            "consecutiveSuccess": 5,
+            "count": 5,
+            "measurements": [
+              {
+                "finishedAt": "2026-12-03T14:13:34Z",
+                "phase": "Successful",
+                "startedAt": "2026-12-03T14:13:34Z",
+                "value": "[1]"
+              },
+              {
+                "finishedAt": "2026-12-03T14:13:54Z",
+                "phase": "Successful",
+                "startedAt": "2026-12-03T14:13:54Z",
+                "value": "[1]"
+              },
+              {
+                "finishedAt": "2026-12-03T14:14:15Z",
+                "phase": "Successful",
+                "startedAt": "2026-12-03T14:14:14Z",
+                "value": "[1]"
+              },
+              {
+                "finishedAt": "2026-12-03T14:14:37Z",
+                "phase": "Successful",
+                "startedAt": "2026-12-03T14:14:35Z",
+                "value": "[1]"
+              },
+              {
+                "finishedAt": "2026-12-03T14:14:57Z",
+                "phase": "Successful",
+                "startedAt": "2026-12-03T14:14:57Z",
+                "value": "[1]"
+              }
+            ],
+            "metadata": {
+              "ResolvedPrometheusQuery": "sum(rate(courseflow_http_requests_total{rollouts_pod_template_hash=\"5bf74bdd47\",status!~\"5..\"}[1m]))\n/\nsum(rate(courseflow_http_requests_total{rollouts_pod_template_hash=\"5bf74bdd47\"}[1m]))\n"
+            },
+            "name": "success-rate",
+            "phase": "Successful",
+            "successful": 5
+          }
+        ],
+        "phase": "Successful",
+        "runSummary": {
+          "count": 1,
+          "successful": 1
+        },
+        "startedAt": "2026-12-03T14:13:04Z"
+      }
+    }
+  ],
+  "kind": "List",
+  "metadata": {
+    "resourceVersion": ""
+  }
+}

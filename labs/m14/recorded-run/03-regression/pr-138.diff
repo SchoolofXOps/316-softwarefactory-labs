@@ -1,0 +1,154 @@
+diff --git a/app/bookings.py b/app/bookings.py
+index 9255a69..fec399e 100644
+--- a/app/bookings.py
++++ b/app/bookings.py
+@@ -38,3 +38,65 @@ def _book_seat(conn, workshop_id: int, user_id: str) -> dict:
+ async def book_seat(db: Database, workshop_id: int, user_id: str) -> dict:
+     # Check and insert run in one write transaction, so concurrent requests are serialized.
+     return await db.transaction(lambda conn: _book_seat(conn, workshop_id, user_id))
++
++
++def _join_waitlist(conn, workshop_id: int, user_id: str) -> dict:
++    workshop = conn.execute("SELECT * FROM workshops WHERE id = ?", (workshop_id,)).fetchone()
++    if workshop is None:
++        raise BookingError(404, "Workshop not found")
++    already = conn.execute(
++        "SELECT id FROM bookings WHERE workshop_id = ? AND user_id = ?", (workshop_id, user_id)
++    ).fetchone()
++    if already:
++        raise BookingError(409, "You already booked this workshop")
++    taken = conn.execute(
++        "SELECT COUNT(*) AS n FROM bookings WHERE workshop_id = ? AND status = 'confirmed'",
++        (workshop_id,),
++    ).fetchone()
++    if taken["n"] < workshop["capacity"]:
++        raise BookingError(409, "This workshop has a free seat: book it instead")
++    cur = conn.execute(
++        "INSERT INTO bookings (workshop_id, user_id, status) VALUES (?, ?, 'waiting')",
++        (workshop_id, user_id),
++    )
++    return dict(conn.execute("SELECT * FROM bookings WHERE id = ?", (cur.lastrowid,)).fetchone())
++
++
++async def join_waitlist(db: Database, workshop_id: int, user_id: str) -> dict:
++    return await db.transaction(lambda conn: _join_waitlist(conn, workshop_id, user_id))
++
++
++def _cancel_booking(conn, workshop_id: int, user_id: str) -> dict:
++    mine = conn.execute(
++        "SELECT * FROM bookings WHERE workshop_id = ? AND user_id = ? ORDER BY id LIMIT 1",
++        (workshop_id, user_id),
++    ).fetchone()
++    if mine is None:
++        raise BookingError(404, "You have no booking for this workshop")
++    conn.execute("UPDATE bookings SET status = 'cancelled' WHERE id = ?", (mine["id"],))
++    conn.execute(
++        "INSERT INTO audit_log (event, workshop_id, user_id) VALUES ('booking_cancelled', ?, ?)",
++        (workshop_id, user_id),
++    )
++    promoted = None
++    if mine["status"] != "waiting":  # a seat was freed: pass it on
++        nxt = conn.execute(
++            "SELECT id FROM bookings WHERE workshop_id = ? AND status = 'waiting' "
++            "ORDER BY id LIMIT 1",
++            (workshop_id,),
++        ).fetchone()
++        if nxt is not None:
++            conn.execute("UPDATE bookings SET status = 'confirmed' WHERE id = ?", (nxt["id"],))
++            row = conn.execute("SELECT * FROM bookings WHERE id = ?", (nxt["id"],)).fetchone()
++            conn.execute(
++                "INSERT INTO audit_log (event, workshop_id, user_id) "
++                "VALUES ('waitlist_promoted', ?, ?)",
++                (workshop_id, row["user_id"]),
++            )
++            promoted = dict(row)
++    booking = conn.execute("SELECT * FROM bookings WHERE id = ?", (mine["id"],)).fetchone()
++    return {"booking": dict(booking), "promoted": promoted}
++
++
++async def cancel_booking(db: Database, workshop_id: int, user_id: str) -> dict:
++    return await db.transaction(lambda conn: _cancel_booking(conn, workshop_id, user_id))
+diff --git a/app/main.py b/app/main.py
+index 4d46cf2..e160997 100644
+--- a/app/main.py
++++ b/app/main.py
+@@ -5,7 +5,7 @@
+ from fastapi.templating import Jinja2Templates
+ 
+ from app import metrics as request_metrics
+-from app.bookings import BookingError, book_seat
++from app.bookings import BookingError, book_seat, cancel_booking, join_waitlist
+ from app.db import Database
+ from app.feedback import (
+     PER_CLIENT_PER_HOUR,
+@@ -101,6 +101,20 @@ async def create_booking(workshop_id: int, user: str = Depends(current_user)):
+         await send_booking_confirmation(booking, workshop)
+         return booking
+ 
++    @app.post("/api/workshops/{workshop_id}/waitlist", status_code=201)
++    async def join_waiting_list(workshop_id: int, user: str = Depends(current_user)):
++        return await join_waitlist(db, workshop_id, user)
++
++    @app.delete("/api/workshops/{workshop_id}/bookings")
++    async def cancel_my_booking(workshop_id: int, user: str = Depends(current_user)):
++        result = await cancel_booking(db, workshop_id, user)
++        if result["promoted"] is not None:
++            workshop = await db.fetch_one(
++                "SELECT title, starts_on FROM workshops WHERE id = ?", workshop_id
++            )
++            await send_booking_confirmation(result["promoted"], workshop)
++        return result
++
+     @app.get("/api/bookings")
+     async def list_bookings(user: str):
+         if await db.fetch_one("SELECT id FROM users WHERE id = ?", user) is None:
+diff --git a/docs/api.md b/docs/api.md
+index 5ccbe60..de7cf8e 100644
+--- a/docs/api.md
++++ b/docs/api.md
+@@ -7,6 +7,8 @@
+ - `GET /api/workshops/seats-left`: the number of seats left across all workshops, as `{"seats_left": N}`
+ - `GET /api/workshops/{workshop_id}`: one workshop, or 404
+ - `POST /api/workshops/{workshop_id}/bookings`: book a seat for the user in `X-User`
++- `POST /api/workshops/{workshop_id}/waitlist`: join the waiting list of a full workshop
++- `DELETE /api/workshops/{workshop_id}/bookings`: cancel your booking; a freed seat goes to the next learner waiting
+ - `GET /api/bookings`: the bookings of the user in the `user` query parameter
+ - `GET /`: the workshop list page
+ - `GET /bookings`: the bookings page
+diff --git a/tests/test_bookings.py b/tests/test_bookings.py
+index 16e2ad5..0c2a406 100644
+--- a/tests/test_bookings.py
++++ b/tests/test_bookings.py
+@@ -58,3 +58,32 @@ async def test_list_bookings_for_one_user(client):
+ 
+ async def test_list_bookings_for_unknown_user_is_404(client):
+     assert (await client.get("/api/bookings", params={"user": "nobody"})).status_code == 404
++
++
++async def test_a_full_workshop_takes_a_learner_on_its_waiting_list(client):
++    await client.post("/api/workshops/3/bookings", headers=as_user("alice"))
++    r = await client.post("/api/workshops/3/waitlist", headers=as_user("bob"))
++    assert r.status_code == 201
++    assert r.json()["status"] == "waiting"
++
++
++async def test_the_waiting_list_of_a_workshop_with_a_free_seat_is_refused(client):
++    r = await client.post("/api/workshops/1/waitlist", headers=as_user("bob"))
++    assert r.status_code == 409
++
++
++async def test_cancelling_passes_the_seat_to_the_waiting_learner(client):
++    await client.post("/api/workshops/3/bookings", headers=as_user("alice"))
++    await client.post("/api/workshops/3/waitlist", headers=as_user("bob"))
++    r = await client.delete("/api/workshops/3/bookings", headers=as_user("alice"))
++    assert r.status_code == 200
++    assert r.json()["booking"]["status"] == "cancelled"
++    assert r.json()["promoted"]["user_id"] == "bob"
++    bob = (await client.get("/api/bookings", params={"user": "bob"})).json()
++    assert [b["status"] for b in bob] == ["confirmed"]
++    assert (await client.get("/api/workshops/3")).json()["seats_remaining"] == 0
++
++
++async def test_cancelling_with_no_booking_is_404(client):
++    r = await client.delete("/api/workshops/3/bookings", headers=as_user("carol"))
++    assert r.status_code == 404

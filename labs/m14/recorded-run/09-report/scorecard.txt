@@ -1,0 +1,17 @@
+Factory scorecard for OWNER/REPO, computed 2026-12-03T14:18:20Z
+
+| Measure | Value | Based on |
+|---|---|---|
+| Gate first-pass yield | 73% | 16 of 22 runs passed in round 0 |
+| Review wait, factory pull requests (median) | 0.1 h | 18 decided, 4 still waiting, longest 15.0 h |
+| Review wait, deploy pull requests (median) | 0.0 h | 17 decided, 0 still waiting, longest 0.6 h |
+| Review wait, people pull requests (median) | 0.0 h | 45 decided, 1 still waiting, longest 1.7 h |
+| Rework rounds | 8 | over 85 pull requests, 6 with any (factory 0, people 8) |
+| Lead time, ticket to merge (median) | 0.2 h | 3 (small sample) changes |
+| Lead time, ticket to release (median) | 0.4 h | 1 (small sample) changes |
+| Reverted so far, at any age | 6 | of 39 merged pull requests (a floor, not a rate) |
+| Reverted within 7 days | no data | 0 of 0 merged at least 7 days ago |
+| Reverted within 30 days | no data | 0 of 0 merged at least 30 days ago |
+| Usage per merged factory pull request | 80.3 turns, client estimate 0.72 USD, 167523 tokens from 2 run records | 3 (small sample) merged; 4 escalated runs left no usage on GitHub |
+
+A small sample is fewer than 5. The cost is the client's own estimate, not a bill.

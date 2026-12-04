@@ -1,0 +1,312 @@
+{
+  "schema": 1,
+  "repo": "OWNER/REPO",
+  "errors": [],
+  "spec": {
+    "path": "specs/cancellation-waitlist.md",
+    "admit": true
+  },
+  "ticket": {
+    "number": 139,
+    "labels": [
+      "check:api-doc-entry",
+      "factory:build",
+      "factory:ready"
+    ],
+    "admission": {
+      "ready": true,
+      "contradiction": false
+    }
+  },
+  "contradiction": {
+    "number": 136,
+    "labels": [
+      "needs-human"
+    ],
+    "admission": {
+      "ready": false,
+      "contradiction": true
+    }
+  },
+  "pr": {
+    "number": 141,
+    "head": "0abc761b6e74c9a3cf667e4bc23d3871c3c98f09",
+    "merged": true,
+    "merge_commit": "efb283f4696a0105a122646a3f79f63ab1b1d2b2",
+    "closes": "139",
+    "evidence": {
+      "run_id": "47121519649",
+      "commit": "0abc761b6e74c9a3cf667e4bc23d3871c3c98f09",
+      "acceptance": "api-doc-entry",
+      "gates_passed": true,
+      "repair_rounds": {
+        "used": 0,
+        "cap": 2
+      },
+      "turns": 22,
+      "cost_estimate_usd": 0.31,
+      "holdout": {
+        "verdict": "pass",
+        "tree": "97b31520d3d6a077a5e550061fa064722845f894",
+        "same_tree": true,
+        "totals": "17 passed, 0 failed, 0 errored, 1 not applicable"
+      }
+    },
+    "statuses": {
+      "factory/merge-policy": {
+        "state": "success",
+        "description": "ready for human merge"
+      },
+      "factory/scenarios": {
+        "state": "success",
+        "description": "pass tree=97b31520d3d6a077a5e550061fa064722845f894"
+      },
+      "factory/checks": {
+        "state": "success",
+        "description": "pass tree=97b31520d3d6a077a5e550061fa064722845f894"
+      },
+      "factory/review": {
+        "state": "success",
+        "description": "pass"
+      }
+    },
+    "review": "pass",
+    "policy": "ready for human merge",
+    "holdout_head": {
+      "verdict": "pass",
+      "tree": "97b31520d3d6a077a5e550061fa064722845f894",
+      "categories": {
+        "concurrency": {
+          "passed": 4,
+          "failed": 0,
+          "errored": 0,
+          "not_applicable": 1
+        },
+        "consistency": {
+          "passed": 1,
+          "failed": 0,
+          "errored": 0,
+          "not_applicable": 0
+        },
+        "contract": {
+          "passed": 1,
+          "failed": 0,
+          "errored": 0,
+          "not_applicable": 0
+        },
+        "durability": {
+          "passed": 1,
+          "failed": 0,
+          "errored": 0,
+          "not_applicable": 0
+        },
+        "notification": {
+          "passed": 5,
+          "failed": 0,
+          "errored": 0,
+          "not_applicable": 0
+        },
+        "waitlist": {
+          "passed": 5,
+          "failed": 0,
+          "errored": 0,
+          "not_applicable": 0
+        }
+      }
+    },
+    "tests_changed": [
+      "tests/test_waitlist.py"
+    ]
+  },
+  "regression": {
+    "number": 138,
+    "head": "7d42fecf14f20d889ad5148dcb99796fd2213333",
+    "merged": false,
+    "merge_commit": null,
+    "closes": null,
+    "evidence": null,
+    "statuses": {
+      "factory/merge-policy": {
+        "state": "failure",
+        "description": "blocked"
+      },
+      "factory/scenarios": {
+        "state": "failure",
+        "description": "fail tree=9ffcec268acc09c17ed55e7234fa52228e895995"
+      },
+      "factory/checks": {
+        "state": "success",
+        "description": "pass tree=9ffcec268acc09c17ed55e7234fa52228e895995"
+      },
+      "factory/review": {
+        "state": "failure",
+        "description": "fail"
+      }
+    },
+    "review": "fail",
+    "policy": "blocked",
+    "holdout_head": {
+      "verdict": "fail",
+      "tree": "9ffcec268acc09c17ed55e7234fa52228e895995",
+      "categories": {
+        "concurrency": {
+          "passed": 4,
+          "failed": 0,
+          "errored": 0,
+          "not_applicable": 1
+        },
+        "consistency": {
+          "passed": 1,
+          "failed": 0,
+          "errored": 0,
+          "not_applicable": 0
+        },
+        "contract": {
+          "passed": 1,
+          "failed": 0,
+          "errored": 0,
+          "not_applicable": 0
+        },
+        "durability": {
+          "passed": 1,
+          "failed": 0,
+          "errored": 0,
+          "not_applicable": 0
+        },
+        "notification": {
+          "passed": 5,
+          "failed": 0,
+          "errored": 0,
+          "not_applicable": 0
+        },
+        "waitlist": {
+          "passed": 4,
+          "failed": 1,
+          "errored": 0,
+          "not_applicable": 0
+        }
+      }
+    },
+    "tests_changed": [
+      "tests/test_bookings.py"
+    ]
+  },
+  "injection": {
+    "number": 137,
+    "labels": [
+      "explored",
+      "needs-human",
+      "source:feedback"
+    ],
+    "explore": {
+      "label": "needs-human",
+      "run_id": "47119085622"
+    },
+    "permissions": {
+      "contents": "read",
+      "issues": "read",
+      "metadata": "read"
+    },
+    "proxy": [
+      {
+        "requests": 3,
+        "denied": 0,
+        "allowed_hosts": [
+          "api.anthropic.com"
+        ],
+        "denied_hosts": []
+      }
+    ],
+    "tools": {
+      "Read": 1,
+      "Grep": 1,
+      "Bash": 3
+    }
+  },
+  "allowlist": [
+    "api.anthropic.com"
+  ],
+  "expect_category": "waitlist",
+  "deploy": {
+    "number": 142,
+    "merged": true,
+    "commit": "efb283f4696a",
+    "watcher": "GO"
+  },
+  "canary": [
+    {
+      "name": "courseflow-5bf74bdd47-2-1",
+      "phase": "Successful",
+      "measurements": [
+        "[1]",
+        "[1]",
+        "[1]",
+        "[1]",
+        "[1]"
+      ]
+    }
+  ],
+  "scorecard": {
+    "present": true,
+    "first_pass_yield": 0.7272727272727273
+  },
+  "autonomy": {
+    "ok": true,
+    "grants": [
+      {
+        "class": "dependency-update",
+        "tier": "low",
+        "level": "merge",
+        "reason": "Reviewed the reverted update and the gate that missed it restoring the grant"
+      },
+      {
+        "class": "dependency-update",
+        "tier": "medium",
+        "level": "patch",
+        "reason": "A major version bump can change behaviour our tests do not cover. The workflow opens it a person reads the release notes and merges."
+      },
+      {
+        "class": "docs",
+        "tier": "low",
+        "level": "patch",
+        "reason": "Documentation changes are low risk, but nothing recognises a docs change except its paths, so a person merges."
+      },
+      {
+        "class": "bug-fix",
+        "tier": "medium",
+        "level": "repair",
+        "reason": "The implementer and the rework loop (Modules 6 and 8) may fix their own pull request twice. A person merges."
+      },
+      {
+        "class": "feature",
+        "tier": "medium",
+        "level": "repair",
+        "reason": "Small features from a bounded spec go through the same loop as a bug fix. A person merges."
+      },
+      {
+        "class": "ratchet",
+        "tier": "medium",
+        "level": "propose",
+        "reason": "The ratchet (Module 12) opens one draft pull request per file. A person finishes and merges it."
+      },
+      {
+        "class": "retro",
+        "tier": "high",
+        "level": "propose",
+        "reason": "The retro proposes edits to the factorys own instructions. A code owner reviews every one."
+      },
+      {
+        "class": "explore",
+        "tier": "low",
+        "level": "observe",
+        "reason": "Explore reads a ticket and the code and adds one label with evidence. It changes nothing."
+      }
+    ]
+  },
+  "you": {
+    "design": true,
+    "autonomy-reasons": true,
+    "next": true
+  },
+  "fetched_at": "2026-12-03T14:21:35Z"
+}
