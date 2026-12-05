@@ -23,7 +23,7 @@
 #     record outside this file that can only lower a level. Only a new grant (a new approved_at,
 #     in a new reviewed pull request) clears it.
 #   - Instruction files, factory policy, protected paths and high-tier changes never merge without
-#     a person, whatever this file says.
+#     a person, whatever this file says. One exception: a dependency update may change uv.lock.
 #
 # Promotion is a pull request to this file that a code owner approves. To have the factory open
 # one for you to review:

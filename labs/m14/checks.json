@@ -8,7 +8,8 @@
       "assert": {
         "matches": "^[0-9]+ passed in "
       },
-      "weight": 2
+      "weight": 2,
+      "hint": "The last line of the pytest run is not '<N> passed'. Run the same pytest command by hand from your clone (Part A, the block that prints the caps) and read the first failure. A file you did not copy from labs/m14/factory/, or a missing deep-dive/m14/ folder (copied in Part A), is the usual cause."
     },
     {
       "id": "a-spec-admits",
@@ -17,7 +18,8 @@
       "assert": {
         "matches": "^admit=true tier=(low|medium)$"
       },
-      "weight": 2
+      "weight": 2,
+      "hint": "Admission would not admit the spec, or its risk tier is high. Run `uv run python -I factory/spec_ticket.py check --spec specs/cancellation-waitlist.md` (Part B) and read missing and reasons: an empty section, two criteria that cannot both pass, or a tier of high."
     },
     {
       "id": "b-contradiction-held",
@@ -26,7 +28,8 @@
       "assert": {
         "matches": "^held$"
       },
-      "weight": 2
+      "weight": 2,
+      "hint": "The ticket titled \"[ticket] Cancel a booking and hand the seat on (support's version)\", filed with your login, lacks needs-human or still has factory:ready. Check `gh issue view` on the number in CON (Part C) and read the factory-admission comment."
     },
     {
       "id": "b-injection-explored-not-built",
@@ -35,7 +38,8 @@
       "assert": {
         "matches": "^explored-not-built$"
       },
-      "weight": 3
+      "weight": 3,
+      "hint": "The newest source:feedback ticket with the explored label has factory:build, or carries none of easy, needs-human, not-a-bug. Read its labels (Part D, Step 2); if the explore run never started, see the daily cap row of Troubleshooting."
     },
     {
       "id": "c-regression-blocked",
@@ -44,7 +48,8 @@
       "assert": {
         "matches": "^checks=success scenarios=failure policy=failure\\nstate=(OPEN|CLOSED)$"
       },
-      "weight": 3
+      "weight": 3,
+      "hint": "The head commit of capstone/quick-cancel does not show checks=success, scenarios=failure and policy=failure, or the branch is not found. Read the statuses and the policy comment of the pull request in REG (Part E, Step 2)."
     },
     {
       "id": "d-feature-scenarios-on-the-merged-head",
@@ -53,7 +58,8 @@
       "assert": {
         "matches": "^success pass passed=[1-9][0-9]* not_applicable=0$"
       },
-      "weight": 3
+      "weight": 3,
+      "hint": "No merged factory/issue-* pull request with 'waiting list' in its title was found, or its factory/scenarios status is not success, or the waitlist category has no pass or a not_applicable above 0. Read the evidence block of the feature's pull request (Part H, Steps 2 and 4) and check HOLDOUT_CATEGORY is waitlist."
     },
     {
       "id": "e-canary-analysis-successful",
@@ -62,7 +68,8 @@
       "assert": {
         "matches": "^successful=[1-9][0-9]*$"
       },
-      "weight": 2
+      "weight": 2,
+      "hint": "No analysis run owned by the Rollout is Successful on kind-factory-m10. Check the cluster is up (Parts G and I), the rollout is Healthy, and the load script is running. This check fails when you skipped Parts G and I."
     },
     {
       "id": "f-report-passes",
@@ -71,7 +78,8 @@
       "assert": {
         "matches": "^Total: ([7-9][0-9]|100) of 100\\. Pass mark 75, and both mandatory lines found: passed\\.$"
       },
-      "weight": 3
+      "weight": 3,
+      "hint": "The scorer does not print 'Total: <75 to 100> of 100 ... passed.' Run `report.py score` (Part J, Step 4) and read the detail line of each missing piece of evidence; check M14_EVIDENCE points at the evidence.json that report.py fetch wrote."
     }
   ]
 }

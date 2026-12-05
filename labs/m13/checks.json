@@ -8,7 +8,8 @@
       "assert": {
         "matches": "^[0-9]+ passed in "
       },
-      "weight": 3
+      "weight": 3,
+      "hint": "The last line of the pytest run is not '<N> passed'. Run the same pytest command by hand from your clone (Part A, third block) and read the first failure. A file you did not copy from labs/m13/factory/ is the usual cause."
     },
     {
       "id": "a-policy-checks",
@@ -17,7 +18,8 @@
       "assert": {
         "matches": "permissions_check: ok\\s+pins: ok"
       },
-      "weight": 2
+      "weight": 2,
+      "hint": "permissions_check or supply_chain_check pins did not print ok. A job not in factory/permissions-allowlist.json, or an unpinned action in the two copied workflows, is the usual cause: copy the overlay again (Part A)."
     },
     {
       "id": "a-autonomy-file-valid",
@@ -26,7 +28,8 @@
       "assert": {
         "matches": "^autonomy: ok \\([0-9]+ grants\\)$"
       },
-      "weight": 2
+      "weight": 2,
+      "hint": "autonomy.py check did not print 'autonomy: ok (N grants)'. Run 'uv run python -I factory/autonomy.py check' and read the ERROR lines: a grant lacks a reason, an approver or a date, or a level is unknown. Part C."
     },
     {
       "id": "b-unknown-level-fails-closed",
@@ -35,16 +38,18 @@
       "assert": {
         "matches": "^observe\\nexit=1$"
       },
-      "weight": 2
+      "weight": 2,
+      "hint": "Expected 'observe' then exit=1. If the effective level is not observe, factory/autonomy.py is not the copy from labs/m13/factory/; copy it again (Part A). The break-it block in Part C runs the same command."
     },
     {
       "id": "b-policy-paths-never-merge",
-      "describe": "Instruction files, factory policy and protected paths never merge on their own, whatever autonomy.yaml says",
+      "describe": "Instruction files, factory policy and protected paths (a dependency update's own uv.lock excepted) never merge on their own, whatever autonomy.yaml says",
       "run": "cd \"${COURSEFLOW_DIR:-.}\" && uv run python -m pytest factory/tests/test_m13_merge_policy.py -q -p no:cacheprovider -k 'never_merge or instruction' 2>&1 | tail -1",
       "assert": {
         "matches": "^[0-9]+ passed, [0-9]+ deselected in "
       },
-      "weight": 2
+      "weight": 2,
+      "hint": "A merge-policy test failed: instruction files, factory policy or protected paths could merge without a person. Copy factory/merge_policy.py, factory/merge-policy.json and factory/tests/ from labs/m13 again (Part A)."
     },
     {
       "id": "c-promotion-approved",
@@ -53,7 +58,8 @@
       "assert": {
         "matches": "^[1-9][0-9]*$"
       },
-      "weight": 2
+      "weight": 2,
+      "hint": "No merged pull request labelled autonomy:promotion has an APPROVED review. Run the promote workflow, approve the pull request as a code owner and merge it (Part E). Teardown deletes the label, so run the checks before it."
     },
     {
       "id": "c-merged-without-review",
@@ -62,7 +68,8 @@
       "assert": {
         "matches": "^([2-9]|[1-9][0-9]+)$"
       },
-      "weight": 2
+      "weight": 2,
+      "hint": "Fewer than two pull requests labelled autonomy:merged were merged by the Actions bot. The good update (Part F) and the bad update (Part G) are the two; look at their runs in the Actions tab."
     },
     {
       "id": "c-audit-ticket",
@@ -71,7 +78,8 @@
       "assert": {
         "matches": "^Sampling audit: read #[0-9]+ \\(dependency-update, 1 in [0-9]+\\)"
       },
-      "weight": 2
+      "weight": 2,
+      "hint": "No issue labelled autonomy:audit has a title starting 'Sampling audit: read #'. With FACTORY_AUDIT_EVERY at 2, the second autonomous merge opens it; check the variable (Part B) and the bad update's run (Part G)."
     },
     {
       "id": "c-demotion-record",
@@ -80,7 +88,8 @@
       "assert": {
         "matches": "^demote dependency-update low merge->repair grant=\\S+ pr=#[0-9]+$"
       },
-      "weight": 3
+      "weight": 3,
+      "hint": "The newest commit that changed factory/autonomy.yaml has no factory/autonomy-demotion status. Revert the bad update inside FACTORY_DEMOTION_WINDOW with 'This reverts commit SHA.' in the commit message, then read the autonomy run (Part H). After the optional new grant this check fails by design."
     },
     {
       "id": "c-class-dropped",
@@ -89,7 +98,8 @@
       "assert": {
         "matches": "^merge -> repair$"
       },
-      "weight": 3
+      "weight": 3,
+      "hint": "Expected 'merge -> repair'. 'merge -> merge' means no demotion record applies to the current grant: the revert came after the window, or the optional new grant has already been merged (Part H). A first word of 'patch' means the promotion was never merged (Part E)."
     }
   ]
 }

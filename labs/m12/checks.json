@@ -8,7 +8,8 @@
       "assert": {
         "matches": "^[0-9]+ passed in "
       },
-      "weight": 3
+      "weight": 3,
+      "hint": "The last line of the pytest run is not '<N> passed'. Run the same pytest command by hand from your clone and read the first failure; Part A, third block."
     },
     {
       "id": "a-policy-checks",
@@ -17,7 +18,8 @@
       "assert": {
         "matches": "permissions_check: ok\\s+pins: ok"
       },
-      "weight": 2
+      "weight": 2,
+      "hint": "permissions_check or supply_chain_check pins did not print ok. A job not in factory/permissions-allowlist.json, or an unpinned action in the three copied workflows, is the usual cause; Part A."
     },
     {
       "id": "a-checker-pinned",
@@ -26,7 +28,8 @@
       "assert": {
         "matches": "^1$"
       },
-      "weight": 1
+      "weight": 1,
+      "hint": "pyproject.toml has no single exact 'mypy==X.Y.Z' pin in the dev group. Copy pyproject.toml and uv.lock from labs/m12 again (Part A, first block)."
     },
     {
       "id": "b-strict-check-passes",
@@ -35,7 +38,8 @@
       "assert": {
         "matches": "^strict types: ok \\([0-9]+ strict, [0-9]+ on the exception list\\)$"
       },
-      "weight": 2
+      "weight": 2,
+      "hint": "typecheck.py check did not print 'strict types: ok'. A file off the exception list does not pass mypy --strict: run 'uv run python -I factory/typecheck.py check' and read the errors; Part D."
     },
     {
       "id": "b-list-only-shrinks",
@@ -44,7 +48,8 @@
       "assert": {
         "matches": "\"added\": \\[\"app/server.py\"\\][\\s\\S]*exit=1$"
       },
-      "weight": 2
+      "weight": 2,
+      "hint": "shrink-only did not exit 1 with the added name. Check factory/typecheck.py was copied from labs/m12; Part D, the break-it block."
     },
     {
       "id": "b-explore-never-builds",
@@ -53,7 +58,8 @@
       "assert": {
         "matches": "^[0-9]+ passed, [0-9]+ deselected in "
       },
-      "weight": 2
+      "weight": 2,
+      "hint": "A workflow test failed: explore.yml, ratchet.yml or retro.yml can add factory:build or dispatch a run. Copy the three workflows from labs/m12 again; Part A."
     },
     {
       "id": "c-monitor-one-ticket",
@@ -62,16 +68,8 @@
       "assert": {
         "matches": "^tickets=1 repeats=[1-9][0-9]*$"
       },
-      "weight": 3
-    },
-    {
-      "id": "c-feedback-ticket",
-      "describe": "Feedback became a ticket with the source label and the marker on its first line (needs your own runs)",
-      "run": "cd \"${COURSEFLOW_DIR:-.}\" && gh issue list --repo \"$COURSEFLOW_REPO\" --label source:feedback --state all --json body --jq '[.[] | select(.body | startswith(\"<!-- factory-ticket fingerprint=\"))] | length'",
-      "assert": {
-        "matches": "^[1-9][0-9]*$"
-      },
-      "weight": 2
+      "weight": 3,
+      "hint": "Expected exactly one open source:monitor ticket with at least one repeat comment. 'tickets=0' means the monitor never filed (Part B, monitor block); 'tickets=2' means a duplicate was filed, close the newer one; 'repeats=0' means the third monitor run did not comment."
     },
     {
       "id": "d-explore-labelled",
@@ -80,7 +78,8 @@
       "assert": {
         "matches": "(^|\\n)(easy|needs-human|not-a-bug)($|\\n)"
       },
-      "weight": 3
+      "weight": 3,
+      "hint": "No ticket carries 'explored' with a factory-explore comment naming easy, needs-human or not-a-bug. Look at the explore run for the monitor ticket in the Actions tab; Part C."
     },
     {
       "id": "e-ratchet-pull-request",
@@ -89,7 +88,8 @@
       "assert": {
         "matches": "^removed=1 added=0\\n1$"
       },
-      "weight": 3
+      "weight": 3,
+      "hint": "The newest factory:ratchet pull request does not change exactly one app/ file and remove exactly one name from factory/strict-exceptions.txt. Read its diff with 'gh pr diff'; Part D."
     },
     {
       "id": "e-no-review-or-rework-for-maintenance",
@@ -98,7 +98,8 @@
       "assert": {
         "matches": "^maintenance=[0-9|]+\\n0$"
       },
-      "weight": 3
+      "weight": 3,
+      "hint": "A reviewer.yml or rework.yml run exists for a ratchet or retro pull request. List the runs with 'gh run list --workflow reviewer.yml'; the pull request carries factory:no-chain and nothing should have chained."
     },
     {
       "id": "f-retro-gate-ran",
@@ -107,7 +108,8 @@
       "assert": {
         "matches": "^\\{\"go\": (true|false)$"
       },
-      "weight": 1
+      "weight": 1,
+      "hint": "No successful retro run has a gate job with a decision line. Open the newest retro run in the Actions tab and read the gate job's log; Part E."
     }
   ]
 }

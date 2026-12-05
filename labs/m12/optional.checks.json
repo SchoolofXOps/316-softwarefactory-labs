@@ -1,0 +1,75 @@
+{
+  "describe": "Checks of the optional sections of Module 12. Run them from your clone before Teardown, after you have done the sections you want checked. COURSEFLOW_REPO is OWNER/REPO. A red check is a warning, not a failure of the core lab.",
+  "checks": [
+    {
+      "id": "o-feedback-ticket",
+      "describe": "Feedback became a ticket with the source label and the marker on its first line",
+      "run": "cd \"${COURSEFLOW_DIR:-.}\" && gh issue list --repo \"$COURSEFLOW_REPO\" --label source:feedback --state all --json body --jq '[.[] | select(.body | startswith(\"<!-- factory-ticket fingerprint=\"))] | length'",
+      "assert": {
+        "matches": "^[1-9][0-9]*$"
+      },
+      "weight": 2,
+      "hint": "No source:feedback ticket has the marker on its first line. Run the feedback script again (optional section on the feedback button) and read its JSON output."
+    },
+    {
+      "id": "o-feedback-explored",
+      "describe": "The feedback ticket was explored: it has explored and the fixed explore comment",
+      "run": "cd \"${COURSEFLOW_DIR:-.}\" && for n in $(gh issue list --repo \"$COURSEFLOW_REPO\" --label source:feedback --label explored --state all --json number --jq '.[].number'); do gh api \"repos/$COURSEFLOW_REPO/issues/$n/comments\" --jq '.[] | select(.body | startswith(\"<!-- factory-explore -->\")) | .body' | sed -n 's/^\\*\\*Explore: `\\([a-z-]*\\)`\\*\\*$/\\1/p'; done | sort -u",
+      "assert": {
+        "matches": "(^|\\n)(easy|needs-human|not-a-bug)($|\\n)"
+      },
+      "weight": 2,
+      "hint": "No source:feedback ticket has the explored label with an explore comment. Open the explore run for it in the Actions tab; optional section on the feedback button."
+    },
+    {
+      "id": "o-explore-cap-comment",
+      "describe": "A source:monitor ticket has the fixed comment that explore did not start because of the daily cap",
+      "run": "cd \"${COURSEFLOW_DIR:-.}\" && for n in $(gh issue list --repo \"$COURSEFLOW_REPO\" --label source:monitor --state all --json number --jq '.[].number'); do gh api \"repos/$COURSEFLOW_REPO/issues/$n/comments\" --jq '.[] | select(.body | startswith(\"<!-- factory-explore -->\")) | .body'; done | grep -c 'The explore run did not start'",
+      "assert": {
+        "matches": "^[1-9][0-9]*$"
+      },
+      "weight": 1,
+      "hint": "No explore comment says the run did not start. Did FACTORY_EXPLORE_PER_DAY get set to 1 before the explore run for the monitor ticket? Optional section on the daily cap."
+    },
+    {
+      "id": "o-second-ratchet-skipped",
+      "describe": "A ratchet run picked a file and skipped publish while one pull request was open",
+      "run": "cd \"${COURSEFLOW_DIR:-.}\" && for id in $(gh run list --repo \"$COURSEFLOW_REPO\" --workflow ratchet.yml -L 10 --json databaseId --jq '.[].databaseId'); do gh api \"repos/$COURSEFLOW_REPO/actions/runs/$id/jobs\" --jq '[.jobs[] | select(.name == \"publish\" and .conclusion == \"skipped\")] | length'; done | sort -rn | head -n 1",
+      "assert": {
+        "matches": "^[1-9][0-9]*$"
+      },
+      "weight": 1,
+      "hint": "No recent ratchet run has a skipped publish job. The second run has to start while the first ratchet pull request is still open; optional section on one ratchet pull request at a time."
+    },
+    {
+      "id": "o-bot-pr-scan-no-jobs",
+      "describe": "The scan run for the ratchet pull request's branch has no jobs",
+      "run": "cd \"${COURSEFLOW_DIR:-.}\" && n=$(gh pr list --repo \"$COURSEFLOW_REPO\" --label factory:ratchet --state all --json headRefName --jq '.[0].headRefName') && id=$(gh run list --repo \"$COURSEFLOW_REPO\" --branch \"$n\" --workflow scan.yml --limit 1 --json databaseId --jq '.[0].databaseId // empty') && gh run view \"$id\" --repo \"$COURSEFLOW_REPO\" --json jobs --jq '.jobs | length'",
+      "assert": {
+        "matches": "^0$"
+      },
+      "weight": 1,
+      "hint": "The scan run on the ratchet pull request's branch shows jobs. Something other than the job token opened the pull request, or a person approved the scan run; optional section on nothing chained."
+    },
+    {
+      "id": "o-recorded-run-present",
+      "describe": "The recorded run and its single table are in the labs folder",
+      "run": "test -f \"${M12_LABS:-$HOME/factory/316-softwarefactory-labs/labs/m12}/recorded-run/RUNS.md\" && echo present",
+      "assert": {
+        "contains": "present"
+      },
+      "weight": 1,
+      "hint": "recorded-run/RUNS.md is missing from your copy of the labs folder. Pull the labs repository again."
+    },
+    {
+      "id": "o-no-duplicate-fingerprint",
+      "describe": "No fingerprint appears on two open source:monitor tickets",
+      "run": "cd \"${COURSEFLOW_DIR:-.}\" && gh issue list --repo \"$COURSEFLOW_REPO\" --label source:monitor --state open --json body --jq '[.[].body | capture(\"fingerprint=(?<f>[0-9a-f]+)\").f] | group_by(.) | map(length) | max'",
+      "assert": {
+        "matches": "^1$"
+      },
+      "weight": 1,
+      "hint": "Printed 2 or more: two runs filed back to back, as in the experiment. Close the newer ticket and keep the 20-second pause between runs."
+    }
+  ]
+}

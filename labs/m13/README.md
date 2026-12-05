@@ -15,6 +15,7 @@ Copy the pieces into your own repository. Paths below are inside this folder; th
 | `factory/permissions-allowlist.json`, `github/CODEOWNERS` | `factory/`, `.github/` | The reviewed entries for the four new jobs that write, and a code-owner line for `factory/autonomy.yaml`. Replace `@OWNER` with your login. Replace the earlier ones. |
 | `factory/tests/test_*.py` | `factory/tests/` | Tests for everything above. `test_merge_policy.py` and `test_m12_maintenance.py` replace the earlier ones: the class now comes from trusted code, not from a `class:` label. |
 | `deep-dive/m13/` | `deep-dive/m13/` | The demotion floor, the sampling arithmetic, and the cost of an error against the cost of checking, from the recorded runs. |
+| `lab-env.sh` | not copied: `source` it from the labs folder | **The lab's shell helpers**: the repository and login variables, `finish`, `newest_run`, `run_dep`, `pr_of`, `policy_of`, `level_now`, and the check that the earlier modules' files are in place. It reads no credential. |
 | `pilot-charter.md` | your notes | **A one-page charter** for a pilot on a repository from your own work: who owns specs, gates, the harness and the autonomy switch, and the adoption order. Not part of CourseFlow. |
 | `recorded-run/` | | One folder per real run, `RUNS.md`, and `runs.json` (what the cost model reads). |
 

@@ -1,0 +1,55 @@
+{
+  "describe": "Checks of the optional sections of Module 13. Run them from your clone after the sections you want checked and before Teardown. COURSEFLOW_REPO is OWNER/REPO. A red check is a warning, not a failure of the core lab. Run them in the order of the page: the check for the same update waiting reads the demoted class, and the check for the new grant reads the restored one, so they cannot both be green at the same moment.",
+  "checks": [
+    {
+      "id": "o-release-age-refuses",
+      "describe": "The release age rule refuses a release younger than the floor (read from the package index; a floor of ten years always refuses)",
+      "run": "cd \"${COURSEFLOW_DIR:-.}\" && uv run python -I factory/dep_update.py release --package uvicorn --version 0.55.0 --min-age 3650d | jq -r .ok",
+      "assert": {
+        "matches": "^false$"
+      },
+      "weight": 1,
+      "hint": "The release command did not answer false for a ten-year floor. 'true' means the rule is not reading the release age; copy factory/dep_update.py from labs/m13 again. No output means the package index was not reachable; try again with network access. Optional section on the release age rule."
+    },
+    {
+      "id": "o-same-update-waits",
+      "describe": "The same update, opened after the revert, waits for a person and the policy names the demotion (needs your own runs)",
+      "run": "cd \"${COURSEFLOW_DIR:-.}\" && n=$(gh pr list --repo \"${COURSEFLOW_REPO:?set COURSEFLOW_REPO}\" --head deps/uvicorn-0.55.0 --state open --json number --jq '.[0].number') && gh pr view \"$n\" --repo \"$COURSEFLOW_REPO\" --json comments --jq '[.comments[].body | select(contains(\"Merge policy:\"))] | last' | grep -E 'ready for human merge|demoted to repair'",
+      "assert": {
+        "matches": "ready for human merge[\\s\\S]*demoted to repair|demoted to repair[\\s\\S]*ready for human merge"
+      },
+      "weight": 2,
+      "hint": "No open pull request on deps/uvicorn-0.55.0 carries a policy comment that says 'ready for human merge' with the demotion note. Run the same update again after the revert (optional section on the same update waiting), and before the new grant. Teardown closes the pull request, so run this check before it."
+    },
+    {
+      "id": "o-new-grant-restores",
+      "describe": "After a reviewed new grant, dependency-update at tier low is back at merge, read live (needs your own runs)",
+      "run": "cd \"${COURSEFLOW_DIR:-.}\" && git fetch -q origin && T=$(mktemp -d) && git show origin/main:factory/autonomy.yaml > \"$T/a.yaml\" && git show origin/main:.github/CODEOWNERS > \"$T/CODEOWNERS\" && uv run python -I factory/autonomy_events.py collect --repo \"${COURSEFLOW_REPO:?set COURSEFLOW_REPO}\" --branch main --codeowners \"$T/CODEOWNERS\" --out \"$T/live.json\" > /dev/null && uv run python -I factory/autonomy.py level --file \"$T/a.yaml\" --live \"$T/live.json\" --class dependency-update --tier low | jq -r '.granted + \" -> \" + .effective'; rm -rf \"${T:?}\"",
+      "assert": {
+        "matches": "^merge -> merge$"
+      },
+      "weight": 2,
+      "hint": "Expected 'merge -> merge'. 'merge -> repair' means the new grant is not on main yet: approve and merge the autonomy/grant- pull request as a code owner (optional section on the new grant), or its approval did not count, and 'level_now' prints a note about provenance."
+    },
+    {
+      "id": "o-charter-filled",
+      "describe": "Your pilot charter has no cell left to fill in",
+      "run": "f=\"${PILOT_CHARTER:-$HOME/factory/pilot-charter.md}\"; [ -f \"$f\" ] && echo \"unfilled=$(grep -c '<fill in>' \"$f\")\" || echo \"unfilled=missing\"",
+      "assert": {
+        "matches": "^unfilled=0$"
+      },
+      "weight": 1,
+      "hint": "'unfilled=missing' means the charter was not copied to ~/factory/pilot-charter.md (set PILOT_CHARTER if you keep it elsewhere). A number above 0 is the count of lines that still hold a <fill in> cell: a cell you cannot fill yet is the first thing to settle."
+    },
+    {
+      "id": "o-recorded-run-present",
+      "describe": "The recorded run and its single table are in the labs folder",
+      "run": "test -f \"${M13_LABS:-$HOME/factory/316-softwarefactory-labs/labs/m13}/recorded-run/RUNS.md\" && echo present",
+      "assert": {
+        "contains": "present"
+      },
+      "weight": 1,
+      "hint": "recorded-run/RUNS.md is missing from your copy of the labs folder. Pull the labs repository again."
+    }
+  ]
+}

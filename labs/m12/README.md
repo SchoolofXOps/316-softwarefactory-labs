@@ -19,6 +19,7 @@ Copy the pieces into your own repository. Paths below are inside this folder; th
 | `factory/permissions-allowlist.json`, `github/CODEOWNERS` | `factory/`, `.github/` | The reviewed entries for the nine new jobs, and code owners for the three instruction documents. Replace the earlier ones. |
 | `pyproject.toml`, `uv.lock` | the repository root | mypy pinned in the dev group. A dependency change: read it before you merge it, and run `uv sync`. |
 | `factory/tests/test_*.py`, `tests/test_feedback.py` | with the code | Tests for everything above. `test_merge_policy.py` and `test_run_gates.py` replace the earlier ones: one new fact in the fixture, and the fourth gate. |
+| `lab-env.sh` | not copied: `source` it from the labs folder | **The lab's shell helpers**: the repository and login variables, `finish`, `newest_run`, `explore_run`, and the check that the Module 11 files are in place. It reads no credential. |
 | `deep-dive/m12/` | `deep-dive/m12/` | Fingerprint trade-offs, the ratchet's report, what the retros decided, and what "no chaining" looked like on GitHub. |
 | `recorded-run/` | | One folder per real run, and `RUNS.md`. |
 
